@@ -1,0 +1,12 @@
+vieneu-tts-go
+Bản chuyển sang Go không chính thức của VieNeu-TTS.
+
+Phần trong moc0/bench phỏng theo mã suy luận ONNX của VieNeu-TTS 3.9.2
+(https://github.com/pnnbao97/VieNeu-TTS), Apache License 2.0, viết lại bằng Go.
+NOTICE của dự án gốc:
+
+    VieNeu-TTS
+    Copyright 2025-2026 Pham Nguyen Ngoc Bao
+
+    This product includes software and models developed by
+    Pham Nguyen Ngoc Bao (https://github.com/pnnbao97/VieNeu-TTS).

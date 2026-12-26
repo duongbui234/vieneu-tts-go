@@ -1,0 +1,97 @@
+name: moc0
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["moc0/**", "go.mod", ".github/workflows/moc0.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: moc0
+  cancel-in-progress: true
+
+jobs:
+  model:
+    name: model ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: {go-version-file: go.mod}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-${{ runner.os }}-${{ runner.arch }}-v1
+      - name: Cài bản Python 3.9.2
+        run: |
+          python -m pip install -q -r moc0/py/requirements-cpu.txt
+          python -m pip install -q --no-deps -r moc0/py/requirements.txt
+      - name: Máy chạy
+        run: |
+          uname -a
+          (lscpu 2>/dev/null || sysctl machdep.cpu.brand_string hw.ncpu hw.memsize) | head -20
+      - name: Tải model
+        run: python moc0/py/fetch.py
+      - name: Python, temperature 0
+        run: python moc0/py/golden.py
+      - name: Go, cùng đầu vào
+        run: go build -o out/bench ./moc0/bench && out/bench
+      - name: Python đọc 10 câu
+        if: matrix.os == 'ubuntu-latest'
+        run: python moc0/py/say.py
+      - uses: actions/upload-artifact@v4
+        if: matrix.os == 'ubuntu-latest'
+        with:
+          name: wav
+          path: out/wav
+          retention-days: 3
+
+  g2p:
+    name: sea-g2p ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: {go-version-file: go.mod}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Chuỗi âm chuẩn từ Python
+        run: |
+          python -m pip install -q -r moc0/py/requirements-cpu.txt
+          python -m pip install -q --no-deps -r moc0/py/requirements.txt
+          cp "$(python moc0/py/phonemes.py)" out/sea_g2p.bin
+      - name: Build trên macOS
+        if: runner.os == 'macOS'
+        run: moc0/g2p/build.sh
+      - name: Build trên glibc 2.28
+        if: runner.os == 'Linux'
+        run: |
+          docker run --rm -v "$PWD:/src" -v "$(rustc --print sysroot):/rust:ro" -v "$(go env GOROOT):/go:ro" \
+            -e PATH=/rust/bin:/go/bin:/opt/rh/gcc-toolset-14/root/usr/bin:/usr/local/bin:/usr/bin:/bin \
+            "quay.io/pypa/manylinux_2_28_$(uname -m)" /src/moc0/g2p/build.sh
+          objdump -T out/g2p/libsea_g2p_rs.so | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1
+      - name: Chạy trên macOS
+        if: runner.os == 'macOS'
+        run: out/g2p/g2p out/sea_g2p.bin out/phonemes.json
+      - name: Chạy trên Debian 12 và Ubuntu 22.04
+        if: runner.os == 'Linux'
+        run: |
+          for img in debian:12 ubuntu:22.04; do
+            echo "== $img"
+            docker run --rm -v "$PWD/out:/out:ro" "$img" /out/g2p/g2p /out/sea_g2p.bin /out/phonemes.json
+          done

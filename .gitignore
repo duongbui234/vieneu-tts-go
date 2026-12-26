@@ -1,0 +1,7 @@
+/out/
+/models/
+*.wav
+*.onnx
+*.so
+*.dylib
+__pycache__/

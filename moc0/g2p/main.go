@@ -5,7 +5,6 @@ package main
 #cgo CFLAGS: -I${SRCDIR}/../../out/g2p
 #cgo LDFLAGS: -L${SRCDIR}/../../out/g2p -lsea_g2p_rs
 #cgo linux LDFLAGS: -Wl,-rpath,$ORIGIN
-#cgo darwin LDFLAGS: -Wl,-rpath,@executable_path
 #include <stdlib.h>
 #include "sea_g2p.h"
 */

@@ -3,6 +3,7 @@
 # Trên Linux, chạy trong container manylinux_2_28 để dùng được với glibc 2.28 trở lên.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+set --
 out=$PWD/out/g2p
 url=https://files.pythonhosted.org/packages/2a/29/3bd81e1c639266a86b5749cb812867d5ddeb42876fd933abf23f91dee934/sea_g2p-0.13.1.tar.gz
 sum=324b93f0ca7782ec796e521ba74c80423e76844d9ea5ca9d30f15e8b538665bc
@@ -17,8 +18,10 @@ case $(uname) in
 Darwin)
   cp "$src/target/release/libsea_g2p_rs.dylib" "$out/"
   install_name_tool -id @rpath/libsea_g2p_rs.dylib "$out/libsea_g2p_rs.dylib"
+  # Go không cho đặt @executable_path trong #cgo LDFLAGS, nên truyền lúc build.
+  set -- -ldflags "-extldflags=-Wl,-rpath,@executable_path"
   ;;
 *) cp "$src/target/release/libsea_g2p_rs.so" "$out/" ;;
 esac
-CGO_ENABLED=1 go build -buildvcs=false -o "$out/g2p" ./moc0/g2p
+CGO_ENABLED=1 go build -buildvcs=false "$@" -o "$out/g2p" ./moc0/g2p
 ls -l "$out"/libsea* "$out/g2p"

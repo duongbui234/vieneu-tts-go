@@ -11,7 +11,7 @@ Hiện repo chỉ có code thử của mốc 0, để trả lời hai câu hỏi
 
 | Thư mục | Việc |
 |---|---|
-| `py/` | Tải model, chạy bản Python 3.9.2 gốc làm chuẩn |
+| `py/` | Tải model, chạy bản Python 3.9.2 gốc làm chuẩn, ghép bộ nghe mù với Supertonic 3 |
 | `bench/` | Go chạy model thật qua ONNX Runtime, so từng token với Python |
 | `g2p/` | Go gọi C API của sea-g2p, so chuỗi âm với Python |
 

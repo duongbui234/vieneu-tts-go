@@ -4,14 +4,14 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["moc0/**", "go.mod", ".github/workflows/moc0.yml"]
+    paths: ["moc0/bench/**", "moc0/g2p/**", "moc0/py/fetch.py", "moc0/py/golden.py", "moc0/py/phonemes.py", "go.mod", ".github/workflows/moc0.yml"]
 
 permissions:
   contents: read
 
 concurrency:
   group: moc0
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   model:
@@ -46,15 +46,6 @@ jobs:
         run: python moc0/py/golden.py
       - name: Go, cùng đầu vào
         run: go build -o out/bench ./moc0/bench && out/bench
-      - name: Python đọc 10 câu
-        if: matrix.os == 'ubuntu-latest'
-        run: python moc0/py/say.py
-      - uses: actions/upload-artifact@v4
-        if: matrix.os == 'ubuntu-latest'
-        with:
-          name: wav
-          path: out/wav
-          retention-days: 3
 
   g2p:
     name: sea-g2p ${{ matrix.os }}

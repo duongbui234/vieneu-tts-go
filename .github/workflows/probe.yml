@@ -21,3 +21,12 @@ jobs:
       - uses: actions/setup-go@v7
         with: {go-version-file: go.mod, cache: false}
       - run: go run ./probe/dl
+      - run: |
+          pip install -q numpy
+          D=~/.cache/vieneu-tts-go
+          for v in q8_0 bf16; do
+            VIENEU_TEST_GGUF=$D/vieneu-v3-turbo-$v.gguf go test ./internal/gguf -run Local -v
+            go run ./probe/gg $D/vieneu-v3-turbo-$v.gguf > go.txt
+            python3 probe/gg.py $D/vieneu-v3-turbo-$v.gguf > py.txt
+            wc -l go.txt py.txt; cmp go.txt py.txt && echo "SAME $v"
+          done

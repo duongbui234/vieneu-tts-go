@@ -1,0 +1,82 @@
+//go:build goexperiment.simd && arm64
+
+package kernels
+
+import (
+	"simd/archsimd"
+	"unsafe"
+)
+
+const (
+	width   = 4
+	backend = "arm64-neon-archsimd"
+)
+
+type vec = archsimd.Float32x4
+
+func loadVec(s []float32) vec { return archsimd.LoadFloat32x4(s) }
+
+func loadPart(s []float32) vec {
+	v, _ := archsimd.LoadFloat32x4Part(s)
+	return v
+}
+
+func storePart(v vec, s []float32) { v.StorePart(s) }
+
+func splat(x float32) vec { return archsimd.BroadcastFloat32x4(x) }
+
+func endVec() {}
+
+func pow2(n vec) vec {
+	return n.ConvertToInt32().Add(expBias).ShiftAllLeft(23).ToBits().BitsToFloat32()
+}
+
+var expBias = archsimd.BroadcastInt32x4(127)
+
+func hsum(v vec) float32 {
+	h := v.ConcatAddPairs(v)
+	return h.ConcatAddPairs(h).GetElem(0)
+}
+
+func hmax(v vec) float32 { return v.ReduceMax() }
+
+func sum4(a, b, c, d vec, dst *[4]float32) {
+	a.ConcatAddPairs(b).ConcatAddPairs(c.ConcatAddPairs(d)).StoreArray(dst)
+}
+
+// q8Dot2 returns the products of x with two rows of Q8_0 blocks. The products
+// of a block are summed before its scale is applied.
+func q8Dot2(q0, q1 [][32]int8, s0, s1, x []float32) (float32, float32) {
+	n := len(q0)
+	q1, s0, s1, x = q1[:n], s0[:n], s1[:n], x[:32*n]
+	px, p0, p1 := start(x), unsafe.Pointer(unsafe.SliceData(q0)), unsafe.Pointer(unsafe.SliceData(q1))
+	var a0, a1 vec
+	for b := range n {
+		if b > 0 {
+			px, p0, p1 = skip(px, 8), unsafe.Add(p0, 32), unsafe.Add(p1, 32)
+		}
+		x0, x1, x2, x3 := vecAt(px, 0), vecAt(px, 1), vecAt(px, 2), vecAt(px, 3)
+		x4, x5, x6, x7 := vecAt(px, 4), vecAt(px, 5), vecAt(px, 6), vecAt(px, 7)
+
+		w0, w1, w2, w3 := widen(p0)
+		w4, w5, w6, w7 := widen(unsafe.Add(p0, 16))
+		t := w6.MulAdd(x6, w4.MulAdd(x4, w2.MulAdd(x2, w0.Mul(x0))))
+		u := w7.MulAdd(x7, w5.MulAdd(x5, w3.MulAdd(x3, w1.Mul(x1))))
+		a0 = t.Add(u).MulAdd(splat(s0[b]), a0)
+
+		w0, w1, w2, w3 = widen(p1)
+		w4, w5, w6, w7 = widen(unsafe.Add(p1, 16))
+		t = w6.MulAdd(x6, w4.MulAdd(x4, w2.MulAdd(x2, w0.Mul(x0))))
+		u = w7.MulAdd(x7, w5.MulAdd(x5, w3.MulAdd(x3, w1.Mul(x1))))
+		a1 = t.Add(u).MulAdd(splat(s1[b]), a1)
+	}
+	return hsum(a0), hsum(a1)
+}
+
+// widen converts the 16 values at q to float32.
+func widen(q unsafe.Pointer) (a, b, c, d vec) {
+	v := *(*archsimd.Int8x16)(q)
+	lo, hi := v.ExtendLo8ToInt16(), v.HiToLo().ExtendLo8ToInt16()
+	return lo.ExtendLo4ToInt32().ConvertToFloat32(), lo.HiToLo().ExtendLo4ToInt32().ConvertToFloat32(),
+		hi.ExtendLo4ToInt32().ConvertToFloat32(), hi.HiToLo().ExtendLo4ToInt32().ConvertToFloat32()
+}

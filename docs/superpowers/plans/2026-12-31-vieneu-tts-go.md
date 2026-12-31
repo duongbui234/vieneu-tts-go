@@ -37,6 +37,7 @@
 ## File Structure
 
 - `go.mod` / `go.sum` — clean pure-Go `go 1.27.5` module (remove `onnxruntime_go`, `moc0/`, `.github/workflows/moc0.yml`, `.github/workflows/nghe-mu.yml`).
+- `.github/workflows/ci.yml` — GitHub Actions CI running pure-Go SIMD, scalar, and `-race` tests on `ubuntu-latest` (Linux x64), `ubuntu-24.04-arm` (Linux ARM64), and `macos-latest` (Apple Silicon ARM64).
 - `.gitignore` — add `/.scratch/`.
 - `Makefile` — convenience `build`, `test`, `test-race`, `bench` targets with `GOAMD64=v3 GOEXPERIMENT=simd` (AMD64) / `GOEXPERIMENT=simd` (ARM64).
 - `NOTICE` / `README.md` — upstream attributions and v1 build/usage documentation.
@@ -49,9 +50,9 @@
   - `types.go` — `Q8Matrix` (aligned f32 scales + `[32]int8` blocks), `F32Matrix`, `F16`/`BF16` decoders.
 - `internal/kernels/`
   - `pool.go` — race-free bounded-spin goroutine pool (`SpinPool`).
-  - `kernels_simd_amd64.go` (`//go:build goexperiment.simd && amd64`) — AVX2+FMA `Float32x8`/`Int8x32` kernels (`SIMDEnabled() == true`, `KernelBackend() == "amd64-avx2-archsimd"`).
+  - `kernels_simd_amd64.go` (`//go:build goexperiment.simd && amd64.v3`) — AVX2+FMA `Float32x8`/`Int8x32` kernels (`SIMDEnabled() == true`, `KernelBackend() == "amd64-avx2-archsimd"`).
   - `kernels_simd_arm64.go` (`//go:build goexperiment.simd && arm64`) — NEON `Float32x4`/`Int8x16` kernels (`SIMDEnabled() == true`, `KernelBackend() == "arm64-neon-archsimd"`).
-  - `kernels_scalar.go` (`//go:build !(goexperiment.simd && (amd64 || arm64))`) — portable pure-Go scalar fallback (`SIMDEnabled() == false`, `KernelBackend() == "scalar"`).
+  - `kernels_scalar.go` (`//go:build !(goexperiment.simd && (amd64.v3 || arm64))`) — portable pure-Go scalar fallback (`SIMDEnabled() == false`, `KernelBackend() == "scalar"`).
   - `conv.go` — `Conv1D`, `Conv2D`, `BatchNorm1D`, `BatchNorm2D`, `AvgPool1D` (used by CAM++).
 - `internal/audio/`
   - `wav.go` — pure-Go WAV reader/writer (16-bit PCM & 32-bit float, mono/stereo mixdown) and `s16le` PCM encoding.
@@ -90,12 +91,12 @@
 
 ---
 
-### Task 1: Repository Cleanup, Build Makefile & Asset Manifest / Offline Cache (`internal/assets`)
+### Task 1: Repository Cleanup, CI Workflow, Build Makefile & Asset Manifest / Offline Cache (`internal/assets`)
 
 **Files:**
 - Delete: `moc0/` (entire directory), `.github/workflows/moc0.yml`, `.github/workflows/nghe-mu.yml`
 - Modify: `go.mod`, `go.sum`, `.gitignore`, `NOTICE`
-- Create: `Makefile`, `internal/assets/manifest.go`, `internal/assets/cache.go`, `internal/assets/download.go`
+- Create: `.github/workflows/ci.yml`, `Makefile`, `internal/assets/manifest.go`, `internal/assets/cache.go`, `internal/assets/download.go`
 - Test: `internal/assets/assets_test.go`
 
 **Interfaces:**
@@ -113,9 +114,12 @@
   - `func Download(ctx context.Context, opts DownloadOptions) error`
   - `func VerifySHA256(path, expectedHex string) error`
 
-- [ ] **Step 1: Remove `moc0/` + its workflows, update `.gitignore`, `go.mod`, `NOTICE`, and add `Makefile`**
+- [ ] **Step 1: Remove `moc0/` + its workflows, add `.github/workflows/ci.yml`, update `.gitignore`, `go.mod`, `NOTICE`, and add `Makefile`**
 
-Remove `moc0/`, `.github/workflows/moc0.yml`, and `.github/workflows/nghe-mu.yml`. Add `/.scratch/` to `.gitignore`. Drop `github.com/yalue/onnxruntime_go` from `go.mod` so `go.mod` contains only `module github.com/duongbui234/vieneu-tts-go` and `go 1.27.5`. Add upstream Apache-2.0 / attribution entries in `NOTICE` for VieNeu-TTS, MOSS-Audio-Tokenizer-Nano, `sea-g2p`, 3D-Speaker CAM++, and `VieNeu-TTS-Rust`. Add `Makefile` with `build`, `test`, `test-scalar`, `test-race`, `bench`, and `build-arm64` targets setting `GOAMD64=v3 GOEXPERIMENT=simd` on AMD64 and `GOEXPERIMENT=simd` on ARM64.
+Remove `moc0/`, `.github/workflows/moc0.yml`, and `.github/workflows/nghe-mu.yml`. Add `/.scratch/` to `.gitignore`. Drop `github.com/yalue/onnxruntime_go` from `go.mod` so `go.mod` contains only `module github.com/duongbui234/vieneu-tts-go` and `go 1.27.5`. Add upstream Apache-2.0 / attribution entries in `NOTICE` for VieNeu-TTS, MOSS-Audio-Tokenizer-Nano, `sea-g2p`, 3D-Speaker CAM++, and `VieNeu-TTS-Rust`. Add `Makefile` with `build`, `test`, `test-scalar`, `test-race`, `bench`, and `build-arm64` targets setting `GOAMD64=v3 GOEXPERIMENT=simd` on AMD64 and `GOEXPERIMENT=simd` on ARM64. Add `.github/workflows/ci.yml` triggered on `push` to `main` and `pull_request`, running on matrix `[ubuntu-latest, ubuntu-24.04-arm, macos-latest]` (all free on public GitHub repos; Go version from `go.mod`):
+- Verify zero `CgoFiles` across `./...`.
+- On `ubuntu-latest` (x64): run `CGO_ENABLED=0 GOAMD64=v3 GOEXPERIMENT=simd go test ./...`, `CGO_ENABLED=0 go test ./...`, `CGO_ENABLED=0 GOEXPERIMENT=simd go test ./internal/kernels` (verifies fallback to scalar without `v3`), and `CGO_ENABLED=1 GOAMD64=v3 GOEXPERIMENT=simd go test -race ./...`.
+- On `ubuntu-24.04-arm` and `macos-latest` (ARM64): run `CGO_ENABLED=0 GOEXPERIMENT=simd go test ./...`, `CGO_ENABLED=0 go test ./...`, and `CGO_ENABLED=1 GOEXPERIMENT=simd go test -race ./...`.
 
 - [ ] **Step 2: Write failing tests in `internal/assets/assets_test.go`**
 
@@ -161,8 +165,8 @@ Expected: PASS
 - [ ] **Step 6: Commit**
 
 ```bash
-git add -A moc0 .github/workflows/moc0.yml .github/workflows/nghe-mu.yml .gitignore go.mod go.sum NOTICE Makefile internal/assets
-git commit -m "feat(assets): clean up moc0 workflows, add Makefile and pinned offline-first asset cache"
+git add -A moc0 .github/workflows/moc0.yml .github/workflows/nghe-mu.yml .github/workflows/ci.yml .gitignore go.mod go.sum NOTICE Makefile internal/assets
+git commit -m "feat(assets): replace moc0 workflows with cross-platform CI, add Makefile and offline asset cache"
 ```
 
 ---
@@ -295,22 +299,23 @@ Expected: FAIL
 
 - [ ] **Step 3: Implement `pool.go`, `kernels_simd_amd64.go`, `kernels_simd_arm64.go`, `kernels_scalar.go`, and `conv.go`**
 
-- `kernels_simd_amd64.go` (`//go:build goexperiment.simd && amd64`): strictly zero scalar `float32` arithmetic inside AVX2 vector loops (`MatVecQ8F32` 2-row unrolled `Int8x32 -> Int16x16 -> Int32x8 -> Float32x8.MulAdd`, register-tiled `MatMulF32Transpose`, vectorized `Float32x8` degree-5 polynomial `FastExp` for `Softmax`/`SiLU`/`GELU`, `Dot`/`Axpy` AVX2).
+- `kernels_simd_amd64.go` (`//go:build goexperiment.simd && amd64.v3`): strictly zero scalar `float32` arithmetic inside AVX2 vector loops (`MatVecQ8F32` 2-row unrolled `Int8x32 -> Int16x16 -> Int32x8 -> Float32x8.MulAdd`, register-tiled `MatMulF32Transpose`, vectorized `Float32x8` degree-5 polynomial `FastExp` for `Softmax`/`SiLU`/`GELU`, `Dot`/`Axpy` AVX2). Using `amd64.v3` ensures building with `GOEXPERIMENT=simd` alone (default `GOAMD64=v1`) does NOT silently select AVX2 with scalar SSE stalls.
 - `kernels_simd_arm64.go` (`//go:build goexperiment.simd && arm64`): NEON `Float32x4`/`Int8x16` (`ExtendLo8ToInt16`, `HiToLo`, `ExtendLo4ToInt32`, `Float32x4.MulAdd`) implementations with identical exported signatures and math (covers macOS Apple Silicon & Linux ARM64).
-- `kernels_scalar.go` (`//go:build !(goexperiment.simd && (amd64 || arm64))`): exact portable scalar fallback reporting `SIMDEnabled() == false`, `KernelBackend() == "scalar"`.
+- `kernels_scalar.go` (`//go:build !(goexperiment.simd && (amd64.v3 || arm64))`): exact portable scalar fallback reporting `SIMDEnabled() == false`, `KernelBackend() == "scalar"`.
 - `pool.go`: atomic generation counter + bounded hot spin (~8000 iters) + `sync.Cond` park when idle (`waiters` atomic avoids missed wakeups and keeps hot path lock-free).
 
-- [ ] **Step 4: Run SIMD, scalar, race, and ARM64 cross-compile checks**
+- [ ] **Step 4: Run SIMD, `GOEXPERIMENT=simd` without `v3` fallback, scalar, race, and ARM64 cross-compile checks**
 
 Run:
 ```bash
 CGO_ENABLED=0 GOAMD64=v3 GOEXPERIMENT=simd go test ./internal/kernels -v
 CGO_ENABLED=1 GOAMD64=v3 GOEXPERIMENT=simd go test -race ./internal/kernels -v
 CGO_ENABLED=0 go test ./internal/kernels -v
+CGO_ENABLED=0 GOEXPERIMENT=simd go test ./internal/kernels -v   # must report KernelBackend()=="scalar" / SIMDEnabled()==false without GOAMD64=v3
 GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 GOEXPERIMENT=simd go build ./internal/kernels
 GOOS=linux GOARCH=arm64 CGO_ENABLED=0 GOEXPERIMENT=simd go build ./internal/kernels
 ```
-Expected: PASS on all 5 commands, `0 allocs/op` confirmed.
+Expected: PASS on all 6 commands, `0 allocs/op` confirmed, and `GOEXPERIMENT=simd` without `GOAMD64=v3` cleanly selects `"scalar"`.
 
 - [ ] **Step 5: Commit**
 
@@ -570,8 +575,10 @@ func TestSEAPv2SyntheticDict(t *testing.T) {
 }
 
 func TestUnicodeWordBoundaryAndLookaroundHelpers(t *testing.T) {
-	// Verify reutil.go handles non-ASCII Vietnamese boundaries where Go RE2 \b fails:
+	// Verify reutil.go matches Rust regex \w / \b semantics where Go RE2 \b fails:
 	// - "độ ẩm 80" matches word "ẩm" cleanly (unlike ASCII \bẩm\b)
+	// - "50m²" matches m\b and "1½" treats '²' and '½' as NON-word runes (IsDigit, NOT IsNumber)
+	// - combining marks (NFD accents) count as word runes via unicode.IsMark
 	// - "âm âm 5" collapses double âm
 	// - lookbehind/lookahead rules ("(a+b)!", "Q. 1", "10/02/2026", "-5%") match left-to-right without missed adjacent matches.
 }
@@ -607,7 +614,7 @@ Expected: FAIL
 
 Port strictly from upstream **`pnnbao97/sea-g2p` tag `v0.13.1`** (`src/{core/dict.rs,punc.rs,g2p/mod.rs,lang/vi/*,lang/en/top_words.rs}` — do NOT copy rules from `VieNeu-TTS-Rust`'s bundled `0.10.0`):
 - `seap.go`: read `SEAP` v1 (32-byte header) and v2 (48-byte header) via `os.ReadFile`, binary-search `merged` & `common` sorted offset tables.
-- `reutil.go`: implement `IsWordRune(r rune) bool` (`unicode.IsLetter(r) || unicode.IsNumber(r) || r == '_'`), `BoundaryRule` with `LeftWord`, `RightWord`, `Before func(prefix string) bool`, `After func(suffix string) bool`, and a left-to-right scanning `ReplaceAllFunc` that advances by 1 rune on rejected boundary checks and past `matchEnd` on accepted matches. Never use Go RE2 `\b` around Vietnamese or Unicode words.
+- `reutil.go`: implement `IsWordRune(r rune) bool` as `unicode.IsLetter(r) || unicode.IsMark(r) || unicode.IsDigit(r) || r == '_'` (matching Rust `regex` `\w` — specifically NOT `unicode.IsNumber`, so `'²'` and `'½'` in `"50m²"` stay non-word runes), `BoundaryRule` with `LeftWord`, `RightWord`, `Before func(prefix string) bool`, `After func(suffix string) bool`, and a left-to-right scanning `ReplaceAllFunc` that advances by 1 rune on rejected boundary checks and past `matchEnd` on accepted matches. Never use Go RE2 `\b` around Vietnamese or Unicode words.
 - `vi_*.go` & `g2p.go`: port all `v0.13.1` Vietnamese modules including `math.rs` (`vi_math.go`), `brands.tsv`, `punc.rs`, exact normalization pass order, `propagate_language`, and DP `segment_oov` with `EN_TOP_WORDS` and `VI_BIGRAMS`. Preserve recognized inline emotion cues (`[cười]`, `[hắng giọng]`, etc.) as their `<|emotion_N|>` special token strings so `v3turbo.Tokenizer.Encode` maps them directly to token IDs `8..15`.
 
 - [ ] **Step 4: Generate `testdata/vi_parity_v0131.json` from `libsea_g2p_rs.so` `v0.13.1` and achieve 100% corpus parity**

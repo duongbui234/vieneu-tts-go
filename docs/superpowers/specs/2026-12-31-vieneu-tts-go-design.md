@@ -40,7 +40,7 @@ Build `vieneu-tts-go` as a standalone, **100% pure-Go** counterpart to `VieNeu-T
 - **Built-in `ffmpeg` transcoding to MP3/Opus/FLAC** — v1 outputs 48 kHz WAV and raw 16-bit/float32 PCM natively in Go.
 - **JSON stdin/stdout worker protocol** — callers in Go import the SDK directly; other languages use the HTTP API or CLI.
 - **Web UI, audiobook chapters, or video dubbing** — deferred to Project 2.
-- **Keeping `moc0/` on `main`** — the old ONNX spike directory `moc0/`, its two GitHub Actions workflows (`.github/workflows/moc0.yml` and `.github/workflows/nghe-mu.yml`), and its `onnxruntime_go` dependency in `go.mod` will be removed when v1 begins (history remains in git), and `/.scratch/` will be added to `.gitignore`.
+- **Keeping `moc0/` on `main`** — the old ONNX spike directory `moc0/`, its two GitHub Actions workflows (`.github/workflows/moc0.yml` and `.github/workflows/nghe-mu.yml`), and its `onnxruntime_go` dependency in `go.mod` will be removed when v1 begins (history remains in git), replaced by `.github/workflows/ci.yml` running pure-Go tests across Linux x64, Linux ARM64, and macOS Apple Silicon, and `/.scratch/` will be added to `.gitignore`.
 
 ### Anti-Goals (Failure Modes to Avoid)
 - Introducing any `cgo`, native `.so`/`.dylib`/`.dll` loading, or hidden runtime subprocesses.
@@ -134,9 +134,9 @@ Text (+ voice name OR ref WAV)
 
 #### 5.2 Pure-Go Compute Kernels (`simd/archsimd` AMD64 + ARM64 + Scalar Fallback)
 - Build-tagged implementation:
-  - `amd64 && goexperiment.simd`: AVX2+FMA kernels using `simd/archsimd` (`Float32x8`, `Int8x32`), compiled with `GOAMD64=v3 GOEXPERIMENT=simd`.
-  - `arm64 && goexperiment.simd`: NEON kernels using `simd/archsimd` (`Float32x4`, `Int8x16`), compiled with `GOEXPERIMENT=simd` (covers macOS Apple Silicon & Linux ARM64).
-  - Fallback (`!(goexperiment.simd && (amd64 || arm64))`): portable pure-Go scalar kernels with identical math; exports `SIMDEnabled() bool` and `KernelBackend() string` so callers never hit slow scalar mode silently.
+  - `goexperiment.simd && amd64.v3`: AVX2+FMA kernels using `simd/archsimd` (`Float32x8`, `Int8x32`), requiring **both** `GOEXPERIMENT=simd` and `GOAMD64=v3` (or `v4`). Building with `GOEXPERIMENT=simd` alone (default `GOAMD64=v1`) automatically falls back to scalar so callers never silently hit the 8–10× AVX-SSE transition slowdown without a warning.
+  - `goexperiment.simd && arm64`: NEON kernels using `simd/archsimd` (`Float32x4`, `Int8x16`), compiled with `GOEXPERIMENT=simd` (covers macOS Apple Silicon & Linux ARM64).
+  - Fallback (`!(goexperiment.simd && (amd64.v3 || arm64))`): portable pure-Go scalar kernels with identical math; exports `SIMDEnabled() bool` and `KernelBackend() string` so callers never hit slow scalar mode silently.
 - Required kernels (all zero heap allocations in hot path):
   - `MatVecQ8F32` (backbone & acoustic decode steps).
   - `MatVecF32` & cache-tiled `MatMulF32Transpose` (MOSS decoder/encoder batched stages & prefill).
@@ -147,7 +147,7 @@ Text (+ voice name OR ref WAV)
 #### 5.3 Pure-Go Vietnamese `sea-g2p` (`v0.13.1`) & Tokenizer
 - Direct pure-Go port exclusively from upstream **`pnnbao97/sea-g2p` `v0.13.1`** (`src/{core/dict.rs,g2p/mod.rs,punc.rs,lang/vi/*,lang/en/top_words.rs}` — NOT `VieNeu-TTS-Rust`'s older `0.10.0` copy):
   - Pure-Go `SEAP` v1/v2 binary dictionary reader (~100 lines, `os.ReadFile` — zero `cgo`) loading `sea_g2p.bin` (48-byte header, NUL-terminated string pool, sorted binary-search `merged` and `common` tables) for Vietnamese + English code-switching lookups (`propagate_language`, `segment_oov`).
-  - Dedicated regex boundary/lookaround helper layer (`reutil.go`) compensating for Go `regexp` (RE2) limitations: explicit Unicode word-boundary checks (`unicode.IsLetter(r) || unicode.IsNumber(r) || r == '_'`, never ASCII-only `\b` on Vietnamese words like `"độ ẩm 80"`) and left-to-right scanning wrappers for `sea-g2p`'s `fancy_regex` lookahead/lookbehind patterns.
+  - Dedicated regex boundary/lookaround helper layer (`reutil.go`) compensating for Go `regexp` (RE2) limitations: explicit Unicode word-boundary checks matching Rust `regex` `\w` (`unicode.IsLetter(r) || unicode.IsMark(r) || unicode.IsDigit(r) || r == '_'`, NOT `unicode.IsNumber` which erroneously treats superscripts/fractions like `'²'` and `'½'` in `"50m²"` as word runes, and never ASCII-only `\b` on Vietnamese words like `"độ ẩm 80"`) and left-to-right scanning wrappers for `sea-g2p`'s `fancy_regex` lookahead/lookbehind patterns.
   - Text cleanup, Unicode NFC normalization, punctuation handling (`punc.rs`), inline emotion cues (`[cười]`, `[hắng giọng]`, etc. mapped to model emotion token IDs `8..15`).
   - Vietnamese normalizers matching `v0.13.1`: numbers (`num2vi`, `num2en`, `numerical`), math (`math.rs`), dates & times (`datestime`), units (`units`), brands/abbreviations/currency/symbols (`misc`, `brands.tsv`), URLs/emails/technical tokens (`technical`), transliteration (`translit`), and word disambiguation using embedded `vi_bigrams` & `vi_top_syllables` tables.
   - Grapheme-to-phoneme conversion producing the exact phoneme string expected by `tokenizer.json` (419-token vocab).
@@ -209,7 +209,7 @@ Text (+ voice name OR ref WAV)
 During development, the existing `.scratch/vieneu-app/engine/` (`audio.cpp` + `libsea_g2p`) and `VieNeu-TTS-Rust` / Python reference outputs act strictly as **external offline test oracles** (never imported or required by `vieneu-tts-go` builds):
 
 1. **G2P parity test:** automated differential test porting the Vietnamese test corpus from upstream `pnnbao97/sea-g2p` `v0.13.1` (`tests/python/test_normalize.py`, `test_phonemize.py`, `test_punc_norm.py`, `test_math.py`, `test_bilingual_phonemize.py`, `test_vi_*.py`, `tests/vi_*.rs` + real Vietnamese novel excerpts — hundreds of cases covering Unicode word boundaries like `"độ ẩm 80"`, lookarounds, `"Đi đâu thế?"`, numbers, math, dates, units, brands, technical tokens, emotion tags, and En–Vi code-switching) against `libsea_g2p_rs.so` `v0.13.1`, requiring exact phoneme parity.
-2. **Kernel & zero-alloc tests:** unit tests checking `simd/archsimd` vs scalar parity (`maxAbs < 1e-5` / `cosine > 0.999999`), `testing.AllocsPerRun == 0` on hot GEMV/attention kernels, and ARM64 cross-compile verification (`GOOS=darwin GOARCH=arm64 GOEXPERIMENT=simd`).
+2. **Kernel & zero-alloc tests:** unit tests checking `simd/archsimd` vs scalar parity (`maxAbs < 1e-5` / `cosine > 0.999999`), `testing.AllocsPerRun == 0` on hot GEMV/attention kernels, `GOEXPERIMENT=simd` without `GOAMD64=v3` falling back to scalar cleanly, and CI test execution across Linux x64, Linux ARM64, and macOS Apple Silicon (`.github/workflows/ci.yml`).
 3. **CAM++ parity test:** run pure-Go Kaldi fbank + CAM++ on sample WAVs and compare 192-dim output against reference embeddings (`cosine >= 0.9999`).
 4. **MOSS Encoder & Decoder parity tests:** verify pure-Go MOSS Decoder against reference audio from identical RVQ codes (`cosine >= 0.999`, streaming vs full-utterance continuity without boundary clicks), and verify MOSS Encoder round-trip codes + voice cloning audio similarity.
 5. **Backbone + Acoustic parity test:** compare logits (`cosine >= 0.9999`) and greedy-decoded token frames for fixed seed/prompt against reference model output, plus an early full-pipeline audio + RTF/TTFA benchmark from pre-phonemized input before building G2P/cloning/server.
@@ -223,4 +223,4 @@ The builder is free to choose:
 - CLI flag parsing implementation (stdlib `flag` vs lightweight subcommand helper) and `net/http.ServeMux` routing details.
 - Text chunking max-character threshold (~200–256 chars), pause durations, and crossfade window length.
 - Optional idle-unload timer for `vieneu serve` and exact cache directory layout.
-- Clean removal of `moc0/`, `.github/workflows/moc0.yml`, `.github/workflows/nghe-mu.yml`, and old `onnxruntime_go` dependency in `go.mod`, plus adding `/.scratch/` to `.gitignore` at the start of implementation.
+- Clean removal of `moc0/`, `.github/workflows/moc0.yml`, `.github/workflows/nghe-mu.yml`, and old `onnxruntime_go` dependency in `go.mod`, plus adding `.github/workflows/ci.yml` and `/.scratch/` to `.gitignore` at the start of implementation.

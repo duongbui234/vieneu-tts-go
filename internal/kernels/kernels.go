@@ -22,6 +22,8 @@ import (
 //	hsum, hmax, sum4                     reduce vectors
 //	pow2                                 computes 2^n for integral n in [-127, 127],
 //	                                     with 0 for -127
+//	keepNaN                              replaces what fastExp returned by NaN
+//	                                     where its argument is NaN
 //	q8Dot2                               multiplies two Q8_0 rows by a vector
 //	endVec                               ends vector code before scalar float
 //	                                     code, on every path
@@ -62,7 +64,7 @@ func badShape(kernel string, dims ...int) {
 	panic(fmt.Sprintf("kernels: %s: shapes and slice lengths %v do not match", kernel, dims))
 }
 
-// MatVecQ8F32 computes y = w * x.
+// MatVecQ8F32 computes y = w * x. y must not overlap x.
 func MatVecQ8F32(p *Pool, w *gguf.Q8Matrix, x, y []float32) {
 	n := w.Rows * w.Blocks
 	if w.Cols != 32*w.Blocks || len(w.Scales) != n || len(w.Qs) != n || len(x) != w.Cols || len(y) != w.Rows {
@@ -86,7 +88,7 @@ func q8Rows(w *gguf.Q8Matrix, x, y []float32, lo, hi int) {
 	}
 }
 
-// MatVecF32 computes y = w * x.
+// MatVecF32 computes y = w * x. y must not overlap x.
 func MatVecF32(p *Pool, w *gguf.F32Matrix, x, y []float32) {
 	if len(w.Data) != w.Rows*w.Cols || len(x) != w.Cols || len(y) != w.Rows {
 		badShape("MatVecF32", w.Rows, w.Cols, len(w.Data), len(x), len(y))
@@ -94,7 +96,7 @@ func MatVecF32(p *Pool, w *gguf.F32Matrix, x, y []float32) {
 	mulTranspose(p, x, 1, w, y)
 }
 
-// MatMulF32Transpose computes y[M,N] = x[M,K] * w[N,K]^T.
+// MatMulF32Transpose computes y[M,N] = x[M,K] * w[N,K]^T. y must not overlap x.
 func MatMulF32Transpose(p *Pool, x []float32, M int, w *gguf.F32Matrix, y []float32) {
 	if M < 0 || len(w.Data) != w.Rows*w.Cols || len(x) != M*w.Cols || len(y) != M*w.Rows {
 		badShape("MatMulF32Transpose", M, w.Rows, w.Cols, len(w.Data), len(x), len(y))
@@ -386,7 +388,7 @@ var (
 func init() { endVec() } // after the splats above
 
 // fastExp computes e^x. The result is 0 below about -87.7 and stays finite for
-// large x.
+// large x. For NaN it depends on the backend: see keepNaN.
 func fastExp(x vec) vec {
 	x = x.Max(expMin).Min(expMax)
 	n := x.Mul(perLn2).Round()
@@ -396,7 +398,8 @@ func fastExp(x vec) vec {
 }
 
 // SoftmaxInPlace replaces x by e^x[i] / sum(e^x[j]). A value of -Inf gives 0;
-// if there are only such values the result is NaN, as in PyTorch.
+// if there are only such values or any value is NaN, all results are NaN, as in
+// PyTorch.
 func SoftmaxInPlace(x []float32) { softmax(x, 1) }
 
 // softmax computes the softmax of scale * x in place.
@@ -421,12 +424,14 @@ func softmax(x []float32, scale float32) {
 	peak = splat(hmax(peak))
 	var sum vec
 	for i := 0; i < full; i += width {
-		v := fastExp(loadVec(x[i:]).Sub(peak))
+		d := loadVec(x[i:]).Sub(peak)
+		v := keepNaN(fastExp(d), d)
 		v.Store(x[i:])
 		sum = sum.Add(v)
 	}
 	if full < len(x) {
-		v := fastExp(loadPart(x[full:]).Sub(peak).Add(unused))
+		d := loadPart(x[full:]).Sub(peak).Add(unused)
+		v := keepNaN(fastExp(d), d)
 		storePart(v, x[full:])
 		sum = sum.Add(v)
 	}
@@ -485,7 +490,8 @@ func gelu(x vec) vec {
 // CausalAttnHead computes the attention of one query over the cached positions
 // [kStart, kEnd): out = sum of softmax(scale * q.k_t)[t] * v_t. kBuf and vBuf
 // hold headDim values for each position, starting with position 0. scores is
-// scratch space for kEnd-kStart values. No positions give zeros.
+// scratch space for kEnd-kStart values. No positions give zeros, and a score of
+// NaN gives only NaN.
 func CausalAttnHead(q, kBuf, vBuf, out, scores []float32, kStart, kEnd, headDim int, scale float32) {
 	if headDim <= 0 || kStart < 0 || kEnd < kStart || len(q) != headDim || len(out) != headDim ||
 		len(kBuf) < kEnd*headDim || len(vBuf) < kEnd*headDim || len(scores) < kEnd-kStart {

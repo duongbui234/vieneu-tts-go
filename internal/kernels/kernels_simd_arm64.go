@@ -33,6 +33,9 @@ func pow2(n vec) vec {
 
 var expBias = archsimd.BroadcastInt32x4(127)
 
+// keepNaN has nothing to do, as FMAX and FMIN pass NaN on.
+func keepNaN(y, _ vec) vec { return y }
+
 func hsum(v vec) float32 {
 	h := v.ConcatAddPairs(v)
 	return h.ConcatAddPairs(h).GetElem(0)

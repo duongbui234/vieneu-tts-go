@@ -344,6 +344,36 @@ func TestSoftmaxExtremes(t *testing.T) {
 	}
 }
 
+// A NaN must reach the output instead of turning into a plausible weight.
+func TestSoftmaxPropagatesNaN(t *testing.T) {
+	nan, negInf := float32(math.NaN()), float32(math.Inf(-1))
+	allNaN := func(name string, x []float32) {
+		t.Helper()
+		if i := slices.IndexFunc(x, func(v float32) bool { return v == v }); i >= 0 {
+			t.Errorf("%s: got %g at %d, want only NaN", name, x[i], i)
+		}
+	}
+	rng := rand.New(rand.NewPCG(15, 16))
+	const headDim = 5
+	for n := 1; n <= 40; n++ {
+		x := slices.Repeat([]float32{negInf}, n)
+		SoftmaxInPlace(x)
+		allNaN(fmt.Sprintf("SoftmaxInPlace n=%d of -Inf", n), x)
+		for bad := range n {
+			x := randVec(rng, n, 1)
+			x[bad] = nan
+			SoftmaxInPlace(x)
+			allNaN(fmt.Sprintf("SoftmaxInPlace n=%d NaN at %d", n, bad), x)
+
+			q, k, v := randVec(rng, headDim, 1), randVec(rng, headDim*n, 1), randVec(rng, headDim*n, 1)
+			k[bad*headDim+bad%headDim] = nan
+			out := make([]float32, headDim)
+			CausalAttnHead(q, k, v, out, make([]float32, n), 0, n, headDim, 0.5)
+			allNaN(fmt.Sprintf("CausalAttnHead n=%d NaN in key %d", n, bad), out)
+		}
+	}
+}
+
 func TestRoPE(t *testing.T) {
 	const theta = 1e6
 	rng := rand.New(rand.NewPCG(3, 4))
@@ -540,6 +570,31 @@ func TestPoolSurvivesCallerPanic(t *testing.T) {
 	p.Run(func(int, int) { n.Add(1) })
 	if n.Load() != 4 {
 		t.Errorf("%d workers ran after a panic, want 4", n.Load())
+	}
+}
+
+func TestPoolRejectsNilFunc(t *testing.T) {
+	for _, threads := range []int{0, 1, 4} { // 0 is the nil pool
+		var p *Pool
+		if threads > 0 {
+			p = NewPool(threads) // not newTestPool, whose Close would hang too
+		}
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			mustPanic(t, "kernels: Run of a nil function", func() { p.Run(nil) })
+			var n atomic.Int32
+			p.Run(func(int, int) { n.Add(1) })
+			if int(n.Load()) != p.Threads() {
+				t.Errorf("%d workers ran after Run(nil), want %d", n.Load(), p.Threads())
+			}
+			p.Close()
+		}()
+		select {
+		case <-done:
+		case <-time.After(10 * time.Second):
+			t.Fatalf("threads=%d: Run(nil) or what follows it hangs", threads)
+		}
 	}
 }
 

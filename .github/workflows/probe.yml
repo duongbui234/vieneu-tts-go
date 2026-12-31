@@ -3,30 +3,21 @@ on: {push: {branches: [claude/project-thread-3m3sp6]}}
 permissions: {contents: read}
 concurrency: {group: probe, cancel-in-progress: true}
 jobs:
-  test:
-    strategy: {fail-fast: false, matrix: {os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest], t: [test, test-scalar, test-race]}}
+  kernels:
+    strategy: {fail-fast: false, matrix: {os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]}}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 15
+    env: {CGO_ENABLED: 0, GOEXPERIMENT: simd}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with: {go-version-file: go.mod, cache: false}
-      - run: make ${{ matrix.t }}
-      - run: CGO_ENABLED=1 go vet ./...
-  real:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
-        with: {go-version-file: go.mod, cache: false}
-      - run: go run ./probe/dl
-      - run: |
-          pip install -q numpy
-          D=~/.cache/vieneu-tts-go
-          for v in q8_0 bf16; do
-            VIENEU_TEST_GGUF=$D/vieneu-v3-turbo-$v.gguf go test ./internal/gguf -run Local -v
-            go run ./probe/gg $D/vieneu-v3-turbo-$v.gguf > go.txt
-            python3 probe/gg.py $D/vieneu-v3-turbo-$v.gguf > py.txt
-            wc -l go.txt py.txt; cmp go.txt py.txt && echo "SAME $v"
-          done
+      - if: runner.arch == 'X64'
+        run: echo GOAMD64=v3 >> $GITHUB_ENV
+      - run: go vet ./internal/kernels && go test ./internal/kernels -v
+      - if: always()
+        run: CGO_ENABLED=1 go test -race ./internal/kernels
+      - if: always()
+        run: GOEXPERIMENT= go test ./internal/kernels
+      - if: always()
+        run: (lscpu || sysctl -n machdep.cpu.brand_string hw.ncpu) | head -20; go test ./internal/kernels -run '^$' -bench . -benchmem -benchtime 300ms

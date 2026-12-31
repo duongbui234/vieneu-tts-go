@@ -19,9 +19,15 @@ type vec = archsimd.Float32x8
 
 func loadVec(s []float32) vec { return archsimd.LoadFloat32x8(s) }
 
+// loadPart does not use archsimd.LoadFloat32x8Part, which in Go 1.27.5 loads all
+// 8 lanes before it masks them, and so crashes next to an unmapped page.
 func loadPart(s []float32) vec {
-	v, _ := archsimd.LoadFloat32x8Part(s)
-	return v
+	if len(s) >= width {
+		return loadVec(s)
+	}
+	var buf [width]float32
+	copy(buf[:], s)
+	return archsimd.LoadFloat32x8Array(&buf)
 }
 
 func storePart(v vec, s []float32) { v.StorePart(s) }

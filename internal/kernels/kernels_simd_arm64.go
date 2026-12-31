@@ -46,10 +46,15 @@ func sum4(a, b, c, d vec, dst *[4]float32) {
 
 // q8Dot2 returns the products of x with two rows of Q8_0 blocks. The products
 // of a block are summed before its scale is applied.
+//
+// The int8 values are widened by moving each to the top byte of a 32-bit lane,
+// which takes half as many instructions as extending them twice. This makes them
+// 2^24 times as large, and that is exact, so it is undone at the end.
 func q8Dot2(q0, q1 [][32]int8, s0, s1, x []float32) (float32, float32) {
 	n := len(q0)
 	q1, s0, s1, x = q1[:n], s0[:n], s1[:n], x[:32*n]
 	px, p0, p1 := start(x), unsafe.Pointer(unsafe.SliceData(q0)), unsafe.Pointer(unsafe.SliceData(q1))
+	i0, i1, i2, i3 := topBytes(0), topBytes(4), topBytes(8), topBytes(12)
 	var a0, a1 vec
 	for b := range n {
 		if b > 0 {
@@ -58,25 +63,26 @@ func q8Dot2(q0, q1 [][32]int8, s0, s1, x []float32) (float32, float32) {
 		x0, x1, x2, x3 := vecAt(px, 0), vecAt(px, 1), vecAt(px, 2), vecAt(px, 3)
 		x4, x5, x6, x7 := vecAt(px, 4), vecAt(px, 5), vecAt(px, 6), vecAt(px, 7)
 
-		w0, w1, w2, w3 := widen(p0)
-		w4, w5, w6, w7 := widen(unsafe.Add(p0, 16))
-		t := w6.MulAdd(x6, w4.MulAdd(x4, w2.MulAdd(x2, w0.Mul(x0))))
-		u := w7.MulAdd(x7, w5.MulAdd(x5, w3.MulAdd(x3, w1.Mul(x1))))
+		q, r := *(*archsimd.Int8x16)(p0), *(*archsimd.Int8x16)(unsafe.Add(p0, 16))
+		t := widen(r, i2).MulAdd(x6, widen(r, i0).MulAdd(x4, widen(q, i2).MulAdd(x2, widen(q, i0).Mul(x0))))
+		u := widen(r, i3).MulAdd(x7, widen(r, i1).MulAdd(x5, widen(q, i3).MulAdd(x3, widen(q, i1).Mul(x1))))
 		a0 = t.Add(u).MulAdd(splat(s0[b]), a0)
 
-		w0, w1, w2, w3 = widen(p1)
-		w4, w5, w6, w7 = widen(unsafe.Add(p1, 16))
-		t = w6.MulAdd(x6, w4.MulAdd(x4, w2.MulAdd(x2, w0.Mul(x0))))
-		u = w7.MulAdd(x7, w5.MulAdd(x5, w3.MulAdd(x3, w1.Mul(x1))))
+		q, r = *(*archsimd.Int8x16)(p1), *(*archsimd.Int8x16)(unsafe.Add(p1, 16))
+		t = widen(r, i2).MulAdd(x6, widen(r, i0).MulAdd(x4, widen(q, i2).MulAdd(x2, widen(q, i0).Mul(x0))))
+		u = widen(r, i3).MulAdd(x7, widen(r, i1).MulAdd(x5, widen(q, i3).MulAdd(x3, widen(q, i1).Mul(x1))))
 		a1 = t.Add(u).MulAdd(splat(s1[b]), a1)
 	}
-	return hsum(a0), hsum(a1)
+	return hsum(a0) * 0x1p-24, hsum(a1) * 0x1p-24
 }
 
-// widen converts the 16 values at q to float32.
-func widen(q unsafe.Pointer) (a, b, c, d vec) {
-	v := *(*archsimd.Int8x16)(q)
-	lo, hi := v.ExtendLo8ToInt16(), v.HiToLo().ExtendLo8ToInt16()
-	return lo.ExtendLo4ToInt32().ConvertToFloat32(), lo.HiToLo().ExtendLo4ToInt32().ConvertToFloat32(),
-		hi.ExtendLo4ToInt32().ConvertToFloat32(), hi.HiToLo().ExtendLo4ToInt32().ConvertToFloat32()
+// topBytes returns the indices with which widen picks values i to i+3.
+func topBytes(i int8) archsimd.Int8x16 {
+	return archsimd.LoadInt8x16Array(&[16]int8{-1, -1, -1, i, -1, -1, -1, i + 1, -1, -1, -1, i + 2, -1, -1, -1, i + 3})
+}
+
+// widen returns four values of q as float32, times 2^24. An index of -1 gives a
+// zero byte.
+func widen(q, indices archsimd.Int8x16) vec {
+	return q.LookupOrZero(indices).ToBits().ReshapeToUint32s().BitsToInt32().ConvertToFloat32()
 }

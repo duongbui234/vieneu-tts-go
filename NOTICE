@@ -1,12 +1,34 @@
 vieneu-tts-go
 Bản chuyển sang Go không chính thức của VieNeu-TTS.
 
-Phần trong moc0/bench phỏng theo mã suy luận ONNX của VieNeu-TTS 3.9.2
-(https://github.com/pnnbao97/VieNeu-TTS), Apache License 2.0, viết lại bằng Go.
-NOTICE của dự án gốc:
+Dự án này dựa trên hoặc tham khảo các dự án sau. Model và từ điển được tải từ
+nguồn gốc lúc dùng, không nằm trong repo.
+
+1. VieNeu-TTS (Apache License 2.0)
+   https://github.com/pnnbao97/VieNeu-TTS
+   Model, các giọng có sẵn và cách suy luận. NOTICE của dự án gốc:
 
     VieNeu-TTS
     Copyright 2025-2026 Pham Nguyen Ngoc Bao
 
     This product includes software and models developed by
     Pham Nguyen Ngoc Bao (https://github.com/pnnbao97/VieNeu-TTS).
+
+2. MOSS-Audio-Tokenizer-Nano (họ MOSS-Audio-Tokenizer, Apache License 2.0)
+   https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano
+   https://github.com/OpenMOSS/MOSS-Audio-Tokenizer
+   Copyright 2025 OpenMOSS Team, Fudan University, SII and MOSI
+   Bộ mã hoá và giải mã âm thanh 48 kHz.
+
+3. sea-g2p (Apache License 2.0)
+   https://github.com/pnnbao97/sea-g2p
+   Chuẩn hoá văn bản, chuyển chữ thành âm và từ điển sea_g2p.bin.
+
+4. 3D-Speaker, CAM++ (Apache License 2.0)
+   https://github.com/modelscope/3D-Speaker
+   Copyright 3D-Speaker (https://github.com/alibaba-damo-academy/3D-Speaker)
+   Kiến trúc bộ trích đặc trưng giọng nói dùng để nhân bản giọng.
+
+5. VieNeu-TTS-Rust (Apache License 2.0)
+   https://github.com/vuisme/VieNeu-TTS-Rust
+   Tham khảo cách tổ chức engine.

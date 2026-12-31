@@ -1,2 +1,0 @@
-# Cài với --no-deps: chỉ những gì đường CPU cần, bỏ gradio và librosa.
-vieneu==3.9.2

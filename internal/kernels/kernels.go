@@ -31,7 +31,7 @@ import (
 
 const (
 	// minParallelWork is the number of multiply-adds from which a kernel uses the
-	// pool: 5 to 10 µs of work for one core, where a dispatch takes about 1 µs.
+	// pool: about 5 µs of work for one core, where a dispatch takes 0.5 to 1 µs.
 	minParallelWork = 1 << 16
 	// rowGroup is the number of rows that the matrix kernels compute at a time.
 	// Splitting work at its multiples keeps results independent of the split.
@@ -279,11 +279,11 @@ func LayerNorm(dst, x, weight, bias []float32, eps float32) {
 		badShape("LayerNorm", len(dst), len(x), len(weight), len(bias))
 	}
 	dst, weight, bias = dst[:len(x)], weight[:len(x)], bias[:len(x)]
+	perLen := splat(1 / float32(len(x)))
 	var sum vec
 	for i := 0; i < len(x); i += width {
 		sum = sum.Add(loadPart(x[i:]))
 	}
-	perLen := splat(1 / float32(len(x)))
 	mean := splat(hsum(sum)).Mul(perLen)
 	var squares vec
 	i := 0
@@ -383,6 +383,8 @@ var (
 	erf5 = splat(1.061405429 / 2)
 )
 
+func init() { endVec() } // after the splats above
+
 // fastExp computes e^x. The result is 0 below about -87.7 and stays finite for
 // large x.
 func fastExp(x vec) vec {
@@ -393,7 +395,8 @@ func fastExp(x vec) vec {
 	return p.Mul(pow2(n))
 }
 
-// SoftmaxInPlace replaces x by e^x[i] / sum(e^x[j]). A value of -Inf gives 0.
+// SoftmaxInPlace replaces x by e^x[i] / sum(e^x[j]). A value of -Inf gives 0;
+// if there are only such values the result is NaN, as in PyTorch.
 func SoftmaxInPlace(x []float32) { softmax(x, 1) }
 
 // softmax computes the softmax of scale * x in place.

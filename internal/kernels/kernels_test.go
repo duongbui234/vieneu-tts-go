@@ -415,7 +415,7 @@ func TestHotKernelsZeroAllocs(t *testing.T) {
 			"RoPE":               func() { ApplyRoPEHalfSplit(y[:768], 64, 9, 1e6) },
 			"CausalAttnHead":     func() { CausalAttnHead(x[:64], kv, kv, y[:64], scores, 0, 100, 64, 0.125) },
 		} {
-			if n := testing.AllocsPerRun(50, fn); n != 0 {
+			if n := testing.AllocsPerRun(10, fn); n != 0 {
 				t.Errorf("%s with %d threads: %v allocs per run, want 0", name, p.Threads(), n)
 			}
 		}

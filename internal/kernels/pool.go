@@ -8,9 +8,10 @@ import (
 	"github.com/duongbui234/vieneu-tts-go/internal/gguf"
 )
 
-// spinLimit is how often a waiting goroutine polls before it parks. Polling
-// bridges the gaps between the kernels of one frame; waking a parked goroutine
-// takes longer than most kernels run.
+// spinLimit is how often a waiting goroutine polls before it parks, which is 25
+// to 50 µs. That bridges the gaps between the kernels of one frame. Waking a
+// parked goroutine takes about as long, and workers that park between kernels
+// make the next one slower than a single thread would be.
 const spinLimit = 100_000
 
 // Pool runs functions on a fixed set of worker goroutines. A nil *Pool runs

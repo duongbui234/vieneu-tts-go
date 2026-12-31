@@ -1,0 +1,49 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          # The module has no dependencies, so there is no go.sum to key a cache on.
+          cache: false
+      # CGO_ENABLED=1, because Go hides cgo files when it is 0.
+      - name: No cgo files
+        run: |
+          files=$(CGO_ENABLED=1 go list -f '{{if .CgoFiles}}{{.ImportPath}}{{end}}' ./...)
+          if [ -n "$files" ]; then
+            echo "packages with cgo files:"
+            echo "$files"
+            exit 1
+          fi
+      - name: SIMD tests (x64)
+        if: runner.arch == 'X64'
+        run: CGO_ENABLED=0 GOAMD64=v3 GOEXPERIMENT=simd go test ./...
+      - name: SIMD tests (ARM64)
+        if: runner.arch == 'ARM64'
+        run: CGO_ENABLED=0 GOEXPERIMENT=simd go test ./...
+      - name: Scalar tests
+        run: CGO_ENABLED=0 go test ./...
+      - name: Race tests (x64)
+        if: runner.arch == 'X64'
+        run: CGO_ENABLED=1 GOAMD64=v3 GOEXPERIMENT=simd go test -race ./...
+      - name: Race tests (ARM64)
+        if: runner.arch == 'ARM64'
+        run: CGO_ENABLED=1 GOEXPERIMENT=simd go test -race ./...

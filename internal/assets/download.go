@@ -127,8 +127,8 @@ func transfer(ctx context.Context, spec AssetSpec, target string, progress func(
 	if err := checkSum(spec.URL, h.Sum(nil), spec.SHA256); err != nil {
 		return err
 	}
-	// Resolve trusts any file at target, so its bytes must be on disk before
-	// the name is.
+	// Resolve trusts any file of the right size at target, so its bytes must be
+	// on disk before the name is.
 	if err := f.Sync(); err != nil {
 		return err
 	}

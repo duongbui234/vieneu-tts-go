@@ -86,9 +86,13 @@ func (p *Pool) worthwhile(work int) bool {
 
 // Run calls fn once for each workerID in [0, numWorkers), concurrently, and
 // returns when all calls have. The caller runs worker 0. Concurrent Runs take
-// turns, so fn must not call Run or a kernel with the same pool: that
-// deadlocks. Run panics if the pool is closed.
+// turns, so fn must not call Run, Close or a kernel with the same pool: that
+// deadlocks. Run panics if fn is nil or the pool is closed.
 func (p *Pool) Run(fn func(workerID, numWorkers int)) {
+	if fn == nil {
+		// To the workers a nil fn means Close, so they would never signal done.
+		panic("kernels: Run of a nil function")
+	}
 	if p == nil {
 		fn(0, 1)
 		return
@@ -158,7 +162,7 @@ func (p *Pool) work(id int) {
 }
 
 // Close stops the workers after the Run in progress, if any, and waits for them
-// to exit. Further calls do nothing.
+// to exit. Further calls do nothing. Calling it from inside fn deadlocks.
 func (p *Pool) Close() {
 	if p == nil {
 		return

@@ -42,6 +42,11 @@ func pow2(n vec) vec {
 
 var expBias = archsimd.BroadcastInt32x8(127)
 
+// keepNaN returns y with NaN in the lanes where x is NaN. fastExp loses it
+// there, as VMAXPS returns its second operand if either is NaN, and Go 1.27.5
+// may swap the operands.
+func keepNaN(y, x vec) vec { return x.IfElse(x.IsNaN(), y) }
+
 func hsum(v vec) float32 {
 	h := v.GetLo().Add(v.GetHi())
 	h = h.ConcatAddPairs(h)

@@ -37,6 +37,9 @@ func endVec()                      {}
 
 func pow2(n vec) vec { return vec(math.Float32frombits(uint32(int32(n)+127) << 23)) }
 
+// keepNaN has nothing to do, as max and min pass NaN on.
+func keepNaN(y, _ vec) vec { return y }
+
 func sum4(a, b, c, d vec, dst *[4]float32) {
 	*dst = [4]float32{float32(a), float32(b), float32(c), float32(d)}
 }

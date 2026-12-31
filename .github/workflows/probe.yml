@@ -1,10 +1,23 @@
 name: probe
 on: {push: {branches: [claude/project-thread-3m3sp6]}}
 permissions: {contents: read}
+concurrency: {group: probe, cancel-in-progress: true}
 jobs:
-  probe:
+  test:
+    strategy: {fail-fast: false, matrix: {os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest], t: [test, test-scalar, test-race]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with: {go-version-file: go.mod, cache: false}
+      - run: make ${{ matrix.t }}
+      - run: CGO_ENABLED=1 go vet ./...
+  real:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - run: python3 probe/probe2.py
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with: {go-version-file: go.mod, cache: false}
+      - run: go run ./probe/dl

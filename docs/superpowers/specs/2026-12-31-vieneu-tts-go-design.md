@@ -19,13 +19,13 @@ Build `vieneu-tts-go` as a standalone, **100% pure-Go** counterpart to `VieNeu-T
 
 ### Goals
 - **100% pure Go at runtime (`CGO_ENABLED=0`):** single Go binary with no `cgo`, no `purego` calls to native shared libraries, and no subprocess calls to Python/Rust/ONNX Runtime.
-- **Real-time CPU synthesis on Linux AMD64:** under normal CPU load on the author's i7-12700H using Go 1.27's `simd/archsimd` (`GOAMD64=v3 GOEXPERIMENT=simd`), target:
+- **Real-time CPU synthesis on AMD64 & ARM64:** under normal CPU load using Go 1.27.5's `simd/archsimd` (`GOAMD64=v3 GOEXPERIMENT=simd` on AMD64; `GOEXPERIMENT=simd` on ARM64, including macOS Apple Silicon & Linux ARM64), target on the author's i7-12700H:
   - Full-utterance (`Synthesize`): **RTF ≤ 0.50**
   - Intra-sentence streaming (`SynthesizeStream`): **TTFA ≤ 500 ms** and **RTF ≤ 0.70** *(designer's call: concrete latency budgets aligned with spike measurements)*
-  - Plus a build-tagged pure-Go scalar fallback so non-SIMD / ARM64 builds compile and pass tests cleanly.
+  - Plus a build-tagged pure-Go scalar fallback that never runs silently: `Open` and CLI commands warn clearly to stderr when built without `GOEXPERIMENT=simd` (pointing to the exact build flags), and callers can enforce SIMD via `Options{RequireSIMD: true}`.
 - **Complete VieNeu-TTS v3-Turbo (48 kHz) inference** from the upstream packed `audiocpp` GGUF files (`vieneu-v3-turbo-q8_0.gguf`, 180 MB; and `vieneu-v3-turbo-bf16.gguf`, 278 MB).
-- **Preset voices + pure-Go zero-shot voice cloning:** support built-in preset voices (`ref_codes.txt` + `speaker.emb.txt`), instant cloning from a 3–8 s WAV clip, and saving cloned voices locally for reuse. Voice cloning runs 100% in pure Go using the MOSS Encoder (already packed inside the GGUF) and a pure-Go **CAM++ (`CAMPPlus`)** speaker encoder reading weights directly from upstream `speaker_encoder.onnx` (28.3 MB).
-- **Pure-Go Vietnamese G2P:** port the Vietnamese pipeline of `sea-g2p` (text normalization for numbers, dates, times, units, currency, abbreviations, technical tokens, inline emotion tags, English code-switching words, bigram table, and phoneme conversion) directly to Go, backed by a pure-Go `SEAP` v1/v2 reader for the upstream `sea_g2p.bin` (60 MB) phoneme lexicon.
+- **Preset voices + pure-Go zero-shot voice cloning:** support built-in preset voices (`ref_codes.txt` + `speaker.emb.txt`), instant cloning from a WAV clip (trimming leading/trailing silence and valley-trimming clips > 8 s before encoding), and saving cloned voices locally for reuse. Voice cloning runs 100% in pure Go using the MOSS Encoder (already packed inside the GGUF) and a pure-Go **CAM++ (`CAMPPlus`)** speaker encoder reading weights directly from upstream `speaker_encoder.onnx` (28.3 MB).
+- **Pure-Go Vietnamese G2P:** port the Vietnamese pipeline exclusively from upstream **`pnnbao97/sea-g2p` `v0.13.1`** (NOT `VieNeu-TTS-Rust`'s bundled `0.10.0`, which differs on cases like `"Đi đâu thế?"`) — covering text normalization for numbers, math (`math.rs`), dates, times, units, currency, brands/abbreviations, technical tokens, inline emotion tags, English code-switching words, bigram table, and phoneme conversion — with explicit Unicode word-boundary and lookaround helpers (avoiding Go RE2's ASCII-only `\b`), backed by a pure-Go `SEAP` v1/v2 reader for the upstream `sea_g2p.bin` (60 MB) phoneme lexicon.
 - **Ergonomic 3-way interface:**
   1. Importable Go SDK (`vieneu`).
   2. Standalone CLI (`vieneu speak`, `vieneu stream`, `vieneu clone`, `vieneu voices`, `vieneu download`, `vieneu serve`).
@@ -40,7 +40,7 @@ Build `vieneu-tts-go` as a standalone, **100% pure-Go** counterpart to `VieNeu-T
 - **Built-in `ffmpeg` transcoding to MP3/Opus/FLAC** — v1 outputs 48 kHz WAV and raw 16-bit/float32 PCM natively in Go.
 - **JSON stdin/stdout worker protocol** — callers in Go import the SDK directly; other languages use the HTTP API or CLI.
 - **Web UI, audiobook chapters, or video dubbing** — deferred to Project 2.
-- **Keeping `moc0/` on `main`** — the old ONNX spike directory `moc0/` (and its `onnxruntime_go` dependency in `go.mod`) will be removed when v1 begins so `go.mod` has zero C/ONNX bindings (history remains in git).
+- **Keeping `moc0/` on `main`** — the old ONNX spike directory `moc0/`, its two GitHub Actions workflows (`.github/workflows/moc0.yml` and `.github/workflows/nghe-mu.yml`), and its `onnxruntime_go` dependency in `go.mod` will be removed when v1 begins (history remains in git), and `/.scratch/` will be added to `.gitignore`.
 
 ### Anti-Goals (Failure Modes to Avoid)
 - Introducing any `cgo`, native `.so`/`.dylib`/`.dll` loading, or hidden runtime subprocesses.
@@ -51,11 +51,12 @@ Build `vieneu-tts-go` as a standalone, **100% pure-Go** counterpart to `VieNeu-T
 ## 3. Constraints & Verified Technical Findings
 
 ### Toolchain & Hardware
-- Local toolchain: `go 1.27.5` (`linux/amd64`), `CGO_ENABLED=0`.
+- Local toolchain: `go 1.27.5` (`linux/amd64`); production binaries and pure-Go tests build with `CGO_ENABLED=0` (zero `import "C"` in repository code). Race-detector tests (`go test -race`) require `CGO_ENABLED=1` on Linux because Go's race runtime uses cgo.
 - Author's target machine: Intel Core i7-12700H (6 P-cores / 12 threads + 8 E-cores = 20 logical CPUs, AVX2 + FMA + F16C + AVX-VNNI, **no AVX-512**), 38 GB RAM, Linux x86_64.
 - **Verified SIMD constraint (from throwaway spike in `.scratch/vieneu-app/spike-purego/`):**
-  - Go 1.27 provides `simd/archsimd` under `GOEXPERIMENT=simd` (experimental, AMD64-only).
-  - **Must build with `GOAMD64=v3 GOEXPERIMENT=simd`** and **must not mix scalar Go `float32` arithmetic inside AVX2 vector loops**, because Go emits legacy non-VEX SSE (`MOVSS`/`MULSS`) for scalar floats, triggering Intel AVX-SSE transition penalties (measured 8–10× slowdown in the spike).
+  - Go 1.27.5 provides `simd/archsimd` under `GOEXPERIMENT=simd` for **both AMD64 (`ops_amd64.go`: AVX2/AVX-512 `Float32x8`/`Int8x32`) and ARM64 (`ops_arm64.go`: NEON `Float32x4`/`Int8x16`, enabling macOS Apple Silicon & Linux ARM64)**, despite an outdated comment in `archsimd/doc.go`.
+  - On AMD64, **must build with `GOAMD64=v3 GOEXPERIMENT=simd`** and **must not mix scalar Go `float32` arithmetic inside AVX2 vector loops**, because Go emits legacy non-VEX SSE (`MOVSS`/`MULSS`) for scalar floats, triggering Intel AVX-SSE transition penalties (measured 8–10× slowdown in the spike).
+  - Because `go get` / plain `go build` defaults to `GOEXPERIMENT` unset (falling back to scalar kernels that are ~6–10× slower and may miss real-time), the SDK and CLI must surface scalar mode visibly (warning on startup + `SIMDEnabled()`/`KernelBackend()` + `Options.RequireSIMD`), and the repo must include a `Makefile` and build docs with the exact flags.
   - `Q8_0 × FP32` (`q8f32_simd`) outperformed `Q8_0 × Q8_0` multi-threaded while achieving exact FP32 numerical parity (`maxAbs=0.000000`, `cosine=1.0000000`, `0.0 allocs/op`).
   - Under heavy background load (`load average ~16.7`) on 8 threads, the unoptimized spike measured:
     - GGUF load (`q8.gguf`, 180 MB, 539 tensors, 5 embedded files): **161 ms**
@@ -83,7 +84,7 @@ All data artifacts are downloaded explicitly via `vieneu download` (or SDK `Down
 
 | Approach | Summary | Trade-offs | Decision |
 |---|---|---|---|
-| **1. 100% Pure Go (All-at-once v1)** | Write GGUF loader, Go 1.27 `simd/archsimd` kernels, Qwen3 + Acoustic + MOSS (Decoder & Encoder), CAM++ ONNX-weight runner, Vietnamese `sea-g2p` port, SDK, CLI & HTTP server in Go (`CGO_ENABLED=0`). | Largest implementation effort; CPU-only (slows under heavy host load); AMD64-only SIMD until Go adds ARM64. Gives 100% pure Go single binary with zero native dependencies and full ownership. | **Chosen by user** (after spike proved real-time feasibility). |
+| **1. 100% Pure Go (All-at-once v1)** | Write GGUF loader, Go 1.27 `simd/archsimd` kernels (AMD64 + ARM64), Qwen3 + Acoustic + MOSS (Decoder & Encoder), CAM++ ONNX-weight runner, Vietnamese `sea-g2p` v0.13.1 port, SDK, CLI & HTTP server in Go (`CGO_ENABLED=0`). | Largest implementation effort; CPU-only (slows under heavy host load); requires `GOEXPERIMENT=simd` at build time for real-time speed (non-SIMD `go get` builds warn loudly instead of failing silently). Gives 100% pure Go single binary with zero native dependencies and full ownership. | **Chosen by user** (after spike proved real-time feasibility). |
 | **1b. Pure Go in 2 stages** | Stage 1 builds pure-Go model + MOSS while temporarily calling `libsea_g2p` via `purego`; Stage 2 ports `sea-g2p` to Go. | Isolates neural-net math bugs from G2P bugs earlier, but introduces temporary native `.so` glue in Stage 1. | Rejected by user (wants pure Go from start; `.scratch` binaries still serve as external offline test oracles). |
 | **2. Dual-backend Go (Pure Go + optional `audio.cpp` GPU)** | Pure-Go engine as default + optional `purego` adapter to `libaudiocpp` for Intel Iris Xe Vulkan GPU under heavy load. | Keeps smooth playback during heavy test/Docker runs, but retains C++ shared library coupling inside the repo. | Rejected by user. |
 | **3. Ollama-style Go wrapper over `audio.cpp`** | Go for SDK/CLI/API only; C++ `audio.cpp` for all inference and G2P. | Fastest to ship and keeps Vulkan GPU, but contradicts the core goal of building everything in Go. | Rejected by user. |
@@ -131,22 +132,24 @@ Text (+ voice name OR ref WAV)
   - Runtime calls (`Open`, `Synthesize`, `CloneVoice`, `vieneu serve`, `vieneu speak`) perform **strictly local disk I/O** and never initiate network connections unless the caller explicitly sets `Options{AutoDownload: true}`. Missing assets return a typed error (`ErrAssetMissing`) naming the file and instructing `vieneu download`.
   - Explicit `Download(ctx, opts)` SDK function and `vieneu download` CLI download `vieneu-v3-turbo-q8_0.gguf` (or `bf16`), preset voices, `sea_g2p.bin`, and `speaker_encoder.onnx` from the pinned upstream manifest with SHA-256 verification, lockfile safety, and atomic rename.
 
-#### 5.2 Pure-Go Compute Kernels (`simd/archsimd` + Scalar Fallback)
+#### 5.2 Pure-Go Compute Kernels (`simd/archsimd` AMD64 + ARM64 + Scalar Fallback)
 - Build-tagged implementation:
-  - `amd64 && goexperiment.simd`: AVX2+FMA kernels using `simd/archsimd` (compiled with `GOAMD64=v3 GOEXPERIMENT=simd`).
-  - Fallback (`!(amd64 && goexperiment.simd)`): portable pure-Go scalar kernels with identical math.
+  - `amd64 && goexperiment.simd`: AVX2+FMA kernels using `simd/archsimd` (`Float32x8`, `Int8x32`), compiled with `GOAMD64=v3 GOEXPERIMENT=simd`.
+  - `arm64 && goexperiment.simd`: NEON kernels using `simd/archsimd` (`Float32x4`, `Int8x16`), compiled with `GOEXPERIMENT=simd` (covers macOS Apple Silicon & Linux ARM64).
+  - Fallback (`!(goexperiment.simd && (amd64 || arm64))`): portable pure-Go scalar kernels with identical math; exports `SIMDEnabled() bool` and `KernelBackend() string` so callers never hit slow scalar mode silently.
 - Required kernels (all zero heap allocations in hot path):
   - `MatVecQ8F32` (backbone & acoustic decode steps).
   - `MatVecF32` & cache-tiled `MatMulF32Transpose` (MOSS decoder/encoder batched stages & prefill).
   - `Conv1D` & `Conv2D` + `BatchNorm` (for CAM++ speaker encoder; only runs once per cloned clip).
-  - Vectorized `Dot`, `Axpy`, `RMSNorm`, `LayerNorm`, `RoPE`, `FastExp` (AVX2 degree-5 minimax polynomial replacing scalar `math.Exp` in softmax/SiLU/GELU), and causal sliding-window attention.
+  - Vectorized `Dot`, `Axpy`, `RMSNorm`, `LayerNorm`, `RoPE`, `FastExp` (vectorized degree-5 minimax polynomial replacing scalar `math.Exp` in softmax/SiLU/GELU), and causal sliding-window attention.
 - Reusable bounded-spin goroutine pool (`SpinPool`) with configurable thread count (defaulting to physical/P-core friendly count, overridable via option/env).
 
-#### 5.3 Pure-Go Vietnamese `sea-g2p` & Tokenizer
-- Direct pure-Go port of `sea-g2p`'s Vietnamese pipeline (`crates/sea-g2p/src/{core/dict.rs,g2p,punc,lang/vi}`):
-  - Pure-Go `SEAP` v1/v2 binary dictionary reader (~100 lines, `os.ReadFile` or `syscall.Mmap` — zero `cgo`) loading `sea_g2p.bin` (48-byte header, NUL-terminated string pool, sorted binary-search `merged` and `common` tables) for Vietnamese + English code-switching lookups (`propagate_language`, `segment_oov`).
-  - Text cleanup, Unicode NFC normalization, punctuation handling, inline emotion cues (`[cười]`, `[hắng giọng]`, etc. mapped to model emotion token IDs `8..15`).
-  - Vietnamese normalizers: numbers (`num2vi`, `num2en`, `numerical`), dates & times (`datestime`), units (`units`), abbreviations/currency/symbols (`misc`), URLs/emails/technical tokens (`technical`), transliteration (`translit`), and word disambiguation using embedded `vi_bigrams` & `vi_top_syllables` tables.
+#### 5.3 Pure-Go Vietnamese `sea-g2p` (`v0.13.1`) & Tokenizer
+- Direct pure-Go port exclusively from upstream **`pnnbao97/sea-g2p` `v0.13.1`** (`src/{core/dict.rs,g2p/mod.rs,punc.rs,lang/vi/*,lang/en/top_words.rs}` — NOT `VieNeu-TTS-Rust`'s older `0.10.0` copy):
+  - Pure-Go `SEAP` v1/v2 binary dictionary reader (~100 lines, `os.ReadFile` — zero `cgo`) loading `sea_g2p.bin` (48-byte header, NUL-terminated string pool, sorted binary-search `merged` and `common` tables) for Vietnamese + English code-switching lookups (`propagate_language`, `segment_oov`).
+  - Dedicated regex boundary/lookaround helper layer (`reutil.go`) compensating for Go `regexp` (RE2) limitations: explicit Unicode word-boundary checks (`unicode.IsLetter(r) || unicode.IsNumber(r) || r == '_'`, never ASCII-only `\b` on Vietnamese words like `"độ ẩm 80"`) and left-to-right scanning wrappers for `sea-g2p`'s `fancy_regex` lookahead/lookbehind patterns.
+  - Text cleanup, Unicode NFC normalization, punctuation handling (`punc.rs`), inline emotion cues (`[cười]`, `[hắng giọng]`, etc. mapped to model emotion token IDs `8..15`).
+  - Vietnamese normalizers matching `v0.13.1`: numbers (`num2vi`, `num2en`, `numerical`), math (`math.rs`), dates & times (`datestime`), units (`units`), brands/abbreviations/currency/symbols (`misc`, `brands.tsv`), URLs/emails/technical tokens (`technical`), transliteration (`translit`), and word disambiguation using embedded `vi_bigrams` & `vi_top_syllables` tables.
   - Grapheme-to-phoneme conversion producing the exact phoneme string expected by `tokenizer.json` (419-token vocab).
 - Pure-Go JSON tokenizer reader parsing `tokenizer.json` embedded inside the GGUF.
 
@@ -166,20 +169,21 @@ Text (+ voice name OR ref WAV)
   - `sampling_rate=48000, downsample_rate=3840 (80 ms/frame), number_channels=2, enable_channel_interleave=true, code_dim=768, quantizer_type="rlfq" (16 quantizers, codebook_size=1024, codebook_dim=8, rvq_dim=512)`.
   - **Decoder:** RLFQ dequantize → 4 Patch/Unpatch + Causal Transformer stages (`patch 4 → 4L d=256 ctx=10s → patch 2 → 2L ctx=8s → patch 2 → 2L ctx=6s → patch 2 → 4L ctx=4s → patch 240 → stereo 48 kHz → mono float32 mixdown`).
     - Supports both **full-utterance decode** (highest throughput) and **stateful streaming chunk decode** (maintains per-stage sliding causal KV-cache capped at each stage's `context_duration` so chunks emit continuously with low time-to-first-audio and no boundary clicks).
-  - **Encoder (for voice cloning):** Symmetric 4-stage encoder (`48 kHz mono/stereo → patch 240 → 4L → patch 2 → 2L → patch 2 → 2L → patch 2 → 4L → patch 4 → RLFQ quantize`) producing `[T, 16]` discrete reference codes directly from user WAV audio (capped to ≤ 8 s for prompt efficiency).
+  - **Encoder (for voice cloning):** Symmetric 4-stage encoder (`48 kHz mono/stereo → leading/trailing silence trim + valley-cut to ≤ 8 s → patch 240 → 4L → patch 2 → 2L → patch 2 → 2L → patch 2 → 4L → patch 4 → RLFQ quantize`) producing `[T, 16]` discrete reference codes directly from user WAV audio.
 
 #### 5.6 Pure-Go CAM++ Speaker Encoder (`speaker_encoder.onnx`)
 - Minimal pure-Go protobuf reader extracting all 617 FP32 weight initializers directly from upstream `speaker_encoder.onnx` (no ONNX Runtime, no external conversion step, no extra generated model file format).
 - Preprocessing matching `VieNeu-TTS-Rust` / `torchaudio.compliance.kaldi.fbank`:
-  - Cap reference audio to 30 s, sinc-resample mono to 16 kHz.
+  - Trim leading/trailing silence (`TrimSilence`), cap reference audio to 30 s, sinc-resample mono to 16 kHz.
   - 80-bin Kaldi log-mel filterbank (25 ms frame, 10 ms shift, pre-emphasis 0.97, Povey window, 20–8000 Hz, pure-Go radix-2 FFT).
   - Per-mel-bin utterance mean normalization.
 - Pure-Go **CAM++ (`CAMPPlus`)** forward pass: 2D FCM residual blocks → 3 dense TDNN blocks with Context-Aware Masking (global mean + segment avg pool + 1×1 conv + sigmoid) → Transit layers → StatsPool (mean + std) → final linear projection → `[192]float32` speaker embedding.
 
 #### 5.7 Audio Post-Processing, Public Go SDK, CLI & HTTP API
-- **Audio:** pure-Go WAV read/write (48 kHz 16-bit PCM & 32-bit float), raw 48 kHz `s16le` mono PCM streaming, crossfading & pause insertion between chunks, and pure-Go pitch-preserving speed scaling (`0.5×–2.0×`, WSOLA / TD-PICOLA) supporting both full-buffer mode and a **stateful streaming overlap-add processor** for `SynthesizeStream` (bypassed with zero overhead when `speed == 1.0`).
+- **Audio:** pure-Go WAV read/write (48 kHz 16-bit PCM & 32-bit float), raw 48 kHz `s16le` mono PCM streaming, reference silence trimming (`TrimSilence` + `TrimRefAudio` valley-cut ≤ 8 s), crossfading & pause insertion between chunks, and pure-Go pitch-preserving speed scaling (`0.5×–2.0×`, WSOLA / TD-PICOLA) supporting both full-buffer mode and a **stateful streaming overlap-add processor** for `SynthesizeStream` (bypassed with zero overhead when `speed == 1.0`).
 - **Go SDK (`vieneu`):**
-  - `Open(ctx, Options)` loads GGUF and `sea_g2p.bin` once (offline by default; `AutoDownload: true` opts into downloading missing assets), exposes a thread-safe serialized synthesis queue so multiple goroutines can safely share one `Engine` (and cancel queued/running calls via `ctx`).
+  - `SIMDEnabled() bool` and `KernelBackend() string` expose whether the binary was built with `GOEXPERIMENT=simd`.
+  - `Open(ctx, Options)` loads GGUF and `sea_g2p.bin` once (offline by default; `AutoDownload: true` opts into downloading missing assets; warns visibly on scalar builds unless `AllowScalar: true`; returns `ErrSIMDRequired` when `RequireSIMD: true` on a scalar build), exposes a thread-safe serialized synthesis queue so multiple goroutines can safely share one `Engine` (and cancel queued/running calls via `ctx`).
   - `Synthesize(ctx, Request) (*Audio, error)` — full-utterance synthesis with retry safeguards.
   - `SynthesizeStream(ctx, Request, func(Chunk) error) error` — true intra-sentence low-latency streaming synthesis (stateful MOSS KV-cache + streaming WSOLA when `speed != 1.0`).
   - `CloneVoice(ctx, refAudio) (*Voice, error)` (lazily loads `speaker_encoder.onnx` from local cache on first use) and `SaveVoice(name, voice)` / `DeleteVoice(name)` / `ListVoices()`.
@@ -204,12 +208,12 @@ Text (+ voice name OR ref WAV)
 
 During development, the existing `.scratch/vieneu-app/engine/` (`audio.cpp` + `libsea_g2p`) and `VieNeu-TTS-Rust` / Python reference outputs act strictly as **external offline test oracles** (never imported or required by `vieneu-tts-go` builds):
 
-1. **G2P parity test:** automated differential test running a comprehensive Vietnamese corpus (numbers, currency, dates, units, acronyms, technical strings, emotion tags, En–Vi code-switching, novel excerpts) against `libsea_g2p`, requiring exact phoneme parity on the corpus.
-2. **Kernel & zero-alloc tests:** unit tests checking `simd/archsimd` vs scalar parity (`maxAbs < 1e-5` / `cosine > 0.999999`) and `testing.AllocsPerRun == 0` on hot GEMV/attention kernels.
+1. **G2P parity test:** automated differential test porting the Vietnamese test corpus from upstream `pnnbao97/sea-g2p` `v0.13.1` (`tests/python/test_normalize.py`, `test_phonemize.py`, `test_punc_norm.py`, `test_math.py`, `test_bilingual_phonemize.py`, `test_vi_*.py`, `tests/vi_*.rs` + real Vietnamese novel excerpts — hundreds of cases covering Unicode word boundaries like `"độ ẩm 80"`, lookarounds, `"Đi đâu thế?"`, numbers, math, dates, units, brands, technical tokens, emotion tags, and En–Vi code-switching) against `libsea_g2p_rs.so` `v0.13.1`, requiring exact phoneme parity.
+2. **Kernel & zero-alloc tests:** unit tests checking `simd/archsimd` vs scalar parity (`maxAbs < 1e-5` / `cosine > 0.999999`), `testing.AllocsPerRun == 0` on hot GEMV/attention kernels, and ARM64 cross-compile verification (`GOOS=darwin GOARCH=arm64 GOEXPERIMENT=simd`).
 3. **CAM++ parity test:** run pure-Go Kaldi fbank + CAM++ on sample WAVs and compare 192-dim output against reference embeddings (`cosine >= 0.9999`).
 4. **MOSS Encoder & Decoder parity tests:** verify pure-Go MOSS Decoder against reference audio from identical RVQ codes (`cosine >= 0.999`, streaming vs full-utterance continuity without boundary clicks), and verify MOSS Encoder round-trip codes + voice cloning audio similarity.
-5. **Backbone + Acoustic parity test:** compare logits (`cosine >= 0.9999`) and greedy-decoded token frames for fixed seed/prompt against reference model output.
-6. **End-to-end quality, concurrency & speed tests:** `go test -race ./...`, cancellation latency test (`ctx` cancel stops generation in < 100 ms), voice-switch isolation test, and RTF / time-to-first-audio benchmark on i7-12700H (`GOAMD64=v3 GOEXPERIMENT=simd`).
+5. **Backbone + Acoustic parity test:** compare logits (`cosine >= 0.9999`) and greedy-decoded token frames for fixed seed/prompt against reference model output, plus an early full-pipeline audio + RTF/TTFA benchmark from pre-phonemized input before building G2P/cloning/server.
+6. **End-to-end quality, concurrency & speed tests:** pure-Go tests (`CGO_ENABLED=0 GOAMD64=v3 GOEXPERIMENT=simd go test ./...` and scalar `CGO_ENABLED=0 go test ./...`), race-detector tests (`CGO_ENABLED=1 GOAMD64=v3 GOEXPERIMENT=simd go test -race ./...`, verifying zero `CgoFiles` in repo packages), cancellation latency test (`ctx` cancel stops generation in < 100 ms), voice-switch isolation test, and RTF / time-to-first-audio benchmark on i7-12700H.
 
 ## 7. Decisions Left to the Builder
 
@@ -219,4 +223,4 @@ The builder is free to choose:
 - CLI flag parsing implementation (stdlib `flag` vs lightweight subcommand helper) and `net/http.ServeMux` routing details.
 - Text chunking max-character threshold (~200–256 chars), pause durations, and crossfade window length.
 - Optional idle-unload timer for `vieneu serve` and exact cache directory layout.
-- Clean removal of `moc0/` and old `onnxruntime_go` dependency in `go.mod` at the start of implementation.
+- Clean removal of `moc0/`, `.github/workflows/moc0.yml`, `.github/workflows/nghe-mu.yml`, and old `onnxruntime_go` dependency in `go.mod`, plus adding `/.scratch/` to `.gitignore` at the start of implementation.

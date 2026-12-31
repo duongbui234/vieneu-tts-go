@@ -28,15 +28,16 @@ func (e *ErrAssetMissing) Is(target error) bool {
 	return ok && (t.Name == "" || t.Name == e.Name) && (t.Path == "" || t.Path == e.Path)
 }
 
-// Paths is where the engine reads its files. Resolve has checked that they
-// exist, except CustomVoicesDir, which is created on the first saved voice, and
-// a default SpeakerEncoderPath, which ResolveSpeakerEncoder checks.
+// Paths is where the engine reads its files. Resolve has checked that overrides
+// exist and that cached files have their pinned size, except CustomVoicesDir,
+// which is created on the first saved voice, and a default SpeakerEncoderPath,
+// which ResolveSpeakerEncoder checks.
 type Paths struct {
 	Home, ModelPath, DictPath, VoicesDir, CustomVoicesDir, SpeakerEncoderPath string
 }
 
 // ResolveOptions selects the cache home and overrides single paths. An override
-// must exist: it is never replaced by a download.
+// must exist, with any size: it is never replaced by a download.
 type ResolveOptions struct {
 	Home, ModelVariant, ModelPath, DictPath, VoicesDir, SpeakerEncoderPath string
 
@@ -67,8 +68,9 @@ func homeOrDefault(home string) (string, error) {
 }
 
 // Resolve finds the files that speech with a preset voice needs. It only looks
-// at the local disk, and checks existence but not hashes, unless AutoDownload
-// is set: then it downloads the pinned files that are missing.
+// at the local disk, and checks that cached files have their pinned size but not
+// their hashes, unless AutoDownload is set: then it downloads the pinned files
+// that are missing or have the wrong size.
 func Resolve(ctx context.Context, opts ResolveOptions) (Paths, error) {
 	set, err := pinnedSet(opts.ModelVariant)
 	if err != nil {
@@ -96,7 +98,7 @@ func resolve(ctx context.Context, opts ResolveOptions, set assetSet) (Paths, err
 		if o.path == "" {
 			continue
 		}
-		if err := checkExists(o.name, o.path, o.dir); err != nil {
+		if _, err := checkExists(o.name, o.path, o.dir); err != nil {
 			return Paths{}, err
 		}
 	}
@@ -135,7 +137,7 @@ func ResolveSpeakerEncoder(ctx context.Context, opts ResolveOptions) (string, er
 
 func resolveSpeakerEncoder(ctx context.Context, opts ResolveOptions, spec AssetSpec) (string, error) {
 	if path := opts.SpeakerEncoderPath; path != "" {
-		if err := checkExists(spec.ID, path, false); err != nil {
+		if _, err := checkExists(spec.ID, path, false); err != nil {
 			return "", err
 		}
 		return path, nil
@@ -150,27 +152,35 @@ func resolveSpeakerEncoder(ctx context.Context, opts ResolveOptions, spec AssetS
 	return spec.pathIn(home), nil
 }
 
+// ensurePinned checks the size too, which catches a cut-off file without the
+// cost of a full hash on every start.
 func ensurePinned(ctx context.Context, home string, spec AssetSpec, download bool) error {
-	err := checkExists(spec.ID, spec.pathIn(home), false)
-	if download && errors.Is(err, &ErrAssetMissing{}) {
+	path := spec.pathIn(home)
+	info, err := checkExists(spec.ID, path, false)
+	wrongSize := err == nil && info.Size() != spec.Size
+	switch {
+	case download && (wrongSize || errors.Is(err, &ErrAssetMissing{})):
 		return fetchAsset(ctx, home, spec, nil)
+	case wrongSize:
+		return fmt.Errorf("vieneu: %s at %s has the wrong size: got %d bytes, want %d; run `vieneu download`",
+			spec.ID, path, info.Size(), spec.Size)
 	}
 	return err
 }
 
-func checkExists(name, path string, wantDir bool) error {
+func checkExists(name, path string, wantDir bool) (fs.FileInfo, error) {
 	info, err := os.Stat(path)
 	switch {
 	case errors.Is(err, fs.ErrNotExist):
-		return &ErrAssetMissing{Name: name, Path: path}
+		return nil, &ErrAssetMissing{Name: name, Path: path}
 	case err != nil:
-		return fmt.Errorf("vieneu: %s: %w", name, err)
+		return nil, fmt.Errorf("vieneu: %s: %w", name, err)
 	case wantDir && !info.IsDir():
-		return fmt.Errorf("vieneu: %s: %s is not a directory", name, path)
+		return nil, fmt.Errorf("vieneu: %s: %s is not a directory", name, path)
 	case !wantDir && info.IsDir():
-		return fmt.Errorf("vieneu: %s: %s is a directory, not a file", name, path)
+		return nil, fmt.Errorf("vieneu: %s: %s is a directory, not a file", name, path)
 	}
-	return nil
+	return info, nil
 }
 
 // VerifySHA256 reads the whole file and compares its SHA-256 with expectedHex.

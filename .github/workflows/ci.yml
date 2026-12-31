@@ -41,6 +41,10 @@ jobs:
         run: CGO_ENABLED=0 GOEXPERIMENT=simd go test ./...
       - name: Scalar tests
         run: CGO_ENABLED=0 go test ./...
+      # Without GOAMD64=v3 the kernels must fall back to scalar code.
+      - name: Scalar fallback without GOAMD64=v3
+        if: matrix.os == 'ubuntu-latest'
+        run: CGO_ENABLED=0 GOEXPERIMENT=simd go test ./internal/kernels
       - name: Race tests (x64)
         if: runner.arch == 'X64'
         run: CGO_ENABLED=1 GOAMD64=v3 GOEXPERIMENT=simd go test -race ./...

@@ -354,7 +354,7 @@ func TestResolveUsesCacheOffline(t *testing.T) {
 	set, hits := fakeSet(t)
 	home := t.TempDir()
 	for _, s := range set.core() {
-		writeFile(t, s.pathIn(home), []byte("local")) // existence only, not hashed
+		writeFile(t, s.pathIn(home), []byte("DATA")) // right size, not hashed
 	}
 	got, err := resolve(context.Background(), ResolveOptions{Home: home}, set)
 	if err != nil {
@@ -384,15 +384,71 @@ func TestResolveUsesCacheOffline(t *testing.T) {
 func TestResolveAutoDownloadFetchesOnlyMissing(t *testing.T) {
 	set, hits := fakeSet(t)
 	home := t.TempDir()
-	writeFile(t, set.model.pathIn(home), []byte("local"))
+	writeFile(t, set.model.pathIn(home), []byte("DATA")) // right size, not hashed
 	if _, err := resolve(context.Background(), ResolveOptions{Home: home, AutoDownload: true}, set); err != nil {
 		t.Fatal(err)
 	}
 	if n := hits.Load(); n != 3 { // dict + two voice files, no speaker encoder
 		t.Fatalf("made %d requests, want 3", n)
 	}
-	wantContent(t, set.model.pathIn(home), []byte("local"))
+	wantContent(t, set.model.pathIn(home), []byte("DATA"))
 	wantContent(t, set.dict.pathIn(home), []byte("data"))
+}
+
+func TestCachedFileWithWrongSize(t *testing.T) {
+	ctx := context.Background()
+	set, hits := fakeSet(t)
+	core := func(opts ResolveOptions) error {
+		_, err := resolve(ctx, opts, set)
+		return err
+	}
+	encoder := func(opts ResolveOptions) error {
+		_, err := resolveSpeakerEncoder(ctx, opts, set.speakerEncoder)
+		return err
+	}
+	for _, c := range []struct {
+		spec    AssetSpec
+		resolve func(ResolveOptions) error
+	}{
+		{set.model, core},
+		{set.dict, core},
+		{set.voices[1], core},
+		{set.speakerEncoder, encoder},
+	} {
+		for name, content := range map[string]string{"empty": "", "short": "dat", "long": "data+"} {
+			t.Run(c.spec.ID+" "+name, func(t *testing.T) {
+				home := t.TempDir()
+				for _, s := range append(set.core(), set.speakerEncoder) {
+					writeFile(t, s.pathIn(home), []byte("data"))
+				}
+				path := c.spec.pathIn(home)
+				writeFile(t, path, []byte(content))
+				before := hits.Load()
+
+				err := c.resolve(ResolveOptions{Home: home})
+				if err == nil || errors.Is(err, &ErrAssetMissing{}) {
+					t.Fatalf("offline: got %v, want a wrong size error", err)
+				}
+				for _, want := range []string{c.spec.ID, path, fmt.Sprintf("%d bytes", len(content)), "want 4", "`vieneu download`"} {
+					if !strings.Contains(err.Error(), want) {
+						t.Errorf("offline: error lacks %q: %v", want, err)
+					}
+				}
+				wantContent(t, path, []byte(content))
+				if n := hits.Load() - before; n != 0 {
+					t.Fatalf("offline: made %d requests", n)
+				}
+
+				if err := c.resolve(ResolveOptions{Home: home, AutoDownload: true}); err != nil {
+					t.Fatal(err)
+				}
+				wantContent(t, path, []byte("data"))
+				if n := hits.Load() - before; n != 1 {
+					t.Fatalf("AutoDownload: made %d requests, want 1", n)
+				}
+			})
+		}
+	}
 }
 
 func TestResolveOverrides(t *testing.T) {

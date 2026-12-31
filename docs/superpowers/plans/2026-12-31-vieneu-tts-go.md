@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- `go 1.27.5`, **zero** `import "C"` (`go list -f '{{.CgoFiles}}' ./...` must be empty), **zero** `purego`/`.so`/`.dylib`/`.dll` loading, **zero** subprocess calls to Python/Rust/ONNX Runtime/ffmpeg at runtime.
+- `go 1.27.5`, **zero** `import "C"` (`CGO_ENABLED=1 go list -f '{{if .CgoFiles}}{{.ImportPath}}{{end}}' ./...` must print nothing; with `CGO_ENABLED=0` Go hides cgo files, so that form of the check always passes), **zero** `purego`/`.so`/`.dylib`/`.dll` loading, **zero** subprocess calls to Python/Rust/ONNX Runtime/ffmpeg at runtime.
 - **Test & build commands (do not mix `CGO_ENABLED=0` with `-race`):**
   - Pure-Go SIMD tests & production builds (AMD64): `CGO_ENABLED=0 GOAMD64=v3 GOEXPERIMENT=simd go test|build ./...`
   - Pure-Go SIMD builds (ARM64 / Apple Silicon): `CGO_ENABLED=0 GOEXPERIMENT=simd go test|build ./...` (cross-compile verified via `GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 GOEXPERIMENT=simd go build ./...`)
@@ -49,6 +49,7 @@
   - `gguf.go` — GGUF v2/v3 parser (`audiocpp.tensor_names`/`ranks`/`shapes`, `audiocpp.embedded_files.*`).
   - `types.go` — `Q8Matrix` (aligned f32 scales + `[32]int8` blocks), `F32Matrix`, `F16`/`BF16` decoders.
 - `internal/kernels/`
+  - `kernels.go` — exported entry points shared by every backend.
   - `pool.go` — race-free bounded-spin goroutine pool (`SpinPool`).
   - `kernels_simd_amd64.go` (`//go:build goexperiment.simd && amd64.v3`) — AVX2+FMA `Float32x8`/`Int8x32` kernels (`SIMDEnabled() == true`, `KernelBackend() == "amd64-avx2-archsimd"`).
   - `kernels_simd_arm64.go` (`//go:build goexperiment.simd && arm64`) — NEON `Float32x4`/`Int8x16` kernels (`SIMDEnabled() == true`, `KernelBackend() == "arm64-neon-archsimd"`).
@@ -95,7 +96,7 @@
 
 **Files:**
 - Delete: `moc0/` (entire directory), `.github/workflows/moc0.yml`, `.github/workflows/nghe-mu.yml`
-- Modify: `go.mod`, `go.sum`, `.gitignore`, `NOTICE`
+- Modify: `go.mod`, `go.sum`, `.gitignore`, `NOTICE`, `README.md` (only the parts that describe `moc0/`)
 - Create: `.github/workflows/ci.yml`, `Makefile`, `internal/assets/manifest.go`, `internal/assets/cache.go`, `internal/assets/download.go`
 - Test: `internal/assets/assets_test.go`
 
@@ -117,8 +118,8 @@
 - [ ] **Step 1: Remove `moc0/` + its workflows, add `.github/workflows/ci.yml`, update `.gitignore`, `go.mod`, `NOTICE`, and add `Makefile`**
 
 Remove `moc0/`, `.github/workflows/moc0.yml`, and `.github/workflows/nghe-mu.yml`. Add `/.scratch/` to `.gitignore`. Drop `github.com/yalue/onnxruntime_go` from `go.mod` so `go.mod` contains only `module github.com/duongbui234/vieneu-tts-go` and `go 1.27.5`. Add upstream Apache-2.0 / attribution entries in `NOTICE` for VieNeu-TTS, MOSS-Audio-Tokenizer-Nano, `sea-g2p`, 3D-Speaker CAM++, and `VieNeu-TTS-Rust`. Add `Makefile` with `build`, `test`, `test-scalar`, `test-race`, `bench`, and `build-arm64` targets setting `GOAMD64=v3 GOEXPERIMENT=simd` on AMD64 and `GOEXPERIMENT=simd` on ARM64. Add `.github/workflows/ci.yml` triggered on `push` to `main` and `pull_request`, running on matrix `[ubuntu-latest, ubuntu-24.04-arm, macos-latest]` (all free on public GitHub repos; Go version from `go.mod`):
-- Verify zero `CgoFiles` across `./...`.
-- On `ubuntu-latest` (x64): run `CGO_ENABLED=0 GOAMD64=v3 GOEXPERIMENT=simd go test ./...`, `CGO_ENABLED=0 go test ./...`, `CGO_ENABLED=0 GOEXPERIMENT=simd go test ./internal/kernels` (verifies fallback to scalar without `v3`), and `CGO_ENABLED=1 GOAMD64=v3 GOEXPERIMENT=simd go test -race ./...`.
+- Verify zero `CgoFiles` across `./...` (run `go list` with `CGO_ENABLED=1`, see Global Constraints).
+- On `ubuntu-latest` (x64): run `CGO_ENABLED=0 GOAMD64=v3 GOEXPERIMENT=simd go test ./...`, `CGO_ENABLED=0 go test ./...`, and `CGO_ENABLED=1 GOAMD64=v3 GOEXPERIMENT=simd go test -race ./...`. (The `./internal/kernels` scalar-fallback line is added in Task 3, when that package exists.)
 - On `ubuntu-24.04-arm` and `macos-latest` (ARM64): run `CGO_ENABLED=0 GOEXPERIMENT=simd go test ./...`, `CGO_ENABLED=0 go test ./...`, and `CGO_ENABLED=1 GOEXPERIMENT=simd go test -race ./...`.
 
 - [ ] **Step 2: Write failing tests in `internal/assets/assets_test.go`**
@@ -155,7 +156,7 @@ Expected: FAIL (`undefined: Resolve`, etc.)
 
 - [ ] **Step 4: Implement `manifest.go`, `cache.go`, and `download.go` in `internal/assets/`**
 
-Pin HF commit `b5daee790bf7f94da74232259b4d8388dd2b80a7` (`vieneu-v3-turbo-q8_0.gguf` SHA-256 `a60569e5d7dd6f24cbb7bb2e7c472bb988ad19563a4e78f0cc67cc53fd189bb4`, `vieneu-v3-turbo-bf16.gguf`, `speaker_encoder.onnx`, and all 25 preset voice IDs from `gguf/voices/` — populate the remaining pinned LFS SHA-256s directly from HF commit `b5daee790bf7f94da74232259b4d8388dd2b80a7`'s `lfs.oid` metadata) plus `https://github.com/pnnbao97/sea-g2p/releases/download/v0.13.1/sea_g2p.bin` (SHA-256 `4346e690d0711ebc5231e7a42c5c88aaf6e40377e894b4617c018fd81c6f4096`). Download to `<target>.tmp.<pid>` under an exclusive lock file, stream-hash SHA-256 while writing, reject mismatch and remove temp file before atomic `os.Rename`.
+Pin HF commit `b5daee790bf7f94da74232259b4d8388dd2b80a7` (`vieneu-v3-turbo-q8_0.gguf` SHA-256 `a60569e5d7dd6f24cbb7bb2e7c472bb988ad19563a4e78f0cc67cc53fd189bb4`, `vieneu-v3-turbo-bf16.gguf`, `speaker_encoder.onnx`, and all 25 preset voice IDs from `gguf/voices/` — populate the remaining pinned SHA-256s from HF commit `b5daee790bf7f94da74232259b4d8388dd2b80a7`: `lfs.oid` for the LFS files; the voice `.txt` files are plain git files with no `lfs.oid`, so hash the downloaded bytes after checking them against the tree's git blob id) plus `https://github.com/pnnbao97/sea-g2p/releases/download/v0.13.1/sea_g2p.bin` (SHA-256 `4346e690d0711ebc5231e7a42c5c88aaf6e40377e894b4617c018fd81c6f4096`). Download to `<target>.tmp.<pid>` under an exclusive lock file, stream-hash SHA-256 while writing, reject mismatch and remove temp file before atomic `os.Rename`.
 
 - [ ] **Step 5: Run pure-Go and race tests**
 
@@ -165,7 +166,7 @@ Expected: PASS
 - [ ] **Step 6: Commit**
 
 ```bash
-git add -A moc0 .github/workflows/moc0.yml .github/workflows/nghe-mu.yml .github/workflows/ci.yml .gitignore go.mod go.sum NOTICE Makefile internal/assets
+git add -A moc0 .github/workflows/moc0.yml .github/workflows/nghe-mu.yml .github/workflows/ci.yml .gitignore go.mod go.sum NOTICE README.md Makefile internal/assets
 git commit -m "feat(assets): replace moc0 workflows with cross-platform CI, add Makefile and offline asset cache"
 ```
 
@@ -186,7 +187,7 @@ git commit -m "feat(assets): replace moc0 workflows with cross-platform CI, add 
   - `type File struct { Architecture, WeightType string; EmbeddedFiles map[string][]byte; Tensors map[string]*Tensor; TensorOrder []string }`
   - `func Load(path string) (*File, error)`
   - `func Parse(raw []byte) (*File, error)`
-  - `type Q8Matrix struct { Rows, Cols, Blocks int; Scales []float32; Qs [][32]int8 }`
+  - `type Q8Matrix struct { Rows, Cols, Blocks int; Scales []float32; Qs [][32]int8 }` (`Blocks` = blocks per row = `Cols/32`; block `b` of row `r` is at `r*Blocks+b`)
   - `type F32Matrix struct { Rows, Cols int; Data []float32 }`
   - `func (t *Tensor) ToQ8Matrix() (*Q8Matrix, error)`
   - `func (t *Tensor) ToF32Matrix() (*F32Matrix, error)`
@@ -241,7 +242,8 @@ git commit -m "feat(gguf): add pure-Go GGUF v2/v3 parser and Q8_0/F16/BF16 tenso
 ### Task 3: Pure-Go Compute Kernels (AMD64 + ARM64 SIMD + Scalar) & Worker Pool (`internal/kernels`)
 
 **Files:**
-- Create: `internal/kernels/pool.go`, `internal/kernels/kernels_simd_amd64.go`, `internal/kernels/kernels_simd_arm64.go`, `internal/kernels/kernels_scalar.go`, `internal/kernels/conv.go`
+- Create: `internal/kernels/kernels.go`, `internal/kernels/pool.go`, `internal/kernels/kernels_simd_amd64.go`, `internal/kernels/kernels_simd_arm64.go`, `internal/kernels/kernels_scalar.go`, `internal/kernels/conv.go`
+- Modify: `.github/workflows/ci.yml`
 - Test: `internal/kernels/kernels_test.go`
 
 **Interfaces:**
@@ -297,11 +299,13 @@ func TestConvAndBatchNorm(t *testing.T) {
 Run: `CGO_ENABLED=0 GOAMD64=v3 GOEXPERIMENT=simd go test ./internal/kernels -v`
 Expected: FAIL
 
-- [ ] **Step 3: Implement `pool.go`, `kernels_simd_amd64.go`, `kernels_simd_arm64.go`, `kernels_scalar.go`, and `conv.go`**
+- [ ] **Step 3: Implement `kernels.go`, `pool.go`, `kernels_simd_amd64.go`, `kernels_simd_arm64.go`, `kernels_scalar.go`, and `conv.go`**
 
 - `kernels_simd_amd64.go` (`//go:build goexperiment.simd && amd64.v3`): strictly zero scalar `float32` arithmetic inside AVX2 vector loops (`MatVecQ8F32` 2-row unrolled `Int8x32 -> Int16x16 -> Int32x8 -> Float32x8.MulAdd`, register-tiled `MatMulF32Transpose`, vectorized `Float32x8` degree-5 polynomial `FastExp` for `Softmax`/`SiLU`/`GELU`, `Dot`/`Axpy` AVX2). Using `amd64.v3` ensures building with `GOEXPERIMENT=simd` alone (default `GOAMD64=v1`) does NOT silently select AVX2 with scalar SSE stalls.
 - `kernels_simd_arm64.go` (`//go:build goexperiment.simd && arm64`): NEON `Float32x4`/`Int8x16` (`ExtendLo8ToInt16`, `HiToLo`, `ExtendLo4ToInt32`, `Float32x4.MulAdd`) implementations with identical exported signatures and math (covers macOS Apple Silicon & Linux ARM64).
 - `kernels_scalar.go` (`//go:build !(goexperiment.simd && (amd64.v3 || arm64))`): exact portable scalar fallback reporting `SIMDEnabled() == false`, `KernelBackend() == "scalar"`.
+- `kernels.go`: build-tag-free exported entry points (shape checks, row partitioning, math shared by every backend) so the three backends only hold their own primitives.
+- `.github/workflows/ci.yml`: on `ubuntu-latest` add `CGO_ENABLED=0 GOEXPERIMENT=simd go test ./internal/kernels` (verifies fallback to scalar without `v3`).
 - `pool.go`: atomic generation counter + bounded hot spin (~8000 iters) + `sync.Cond` park when idle (`waiters` atomic avoids missed wakeups and keeps hot path lock-free).
 
 - [ ] **Step 4: Run SIMD, `GOEXPERIMENT=simd` without `v3` fallback, scalar, race, and ARM64 cross-compile checks**
@@ -320,7 +324,7 @@ Expected: PASS on all 6 commands, `0 allocs/op` confirmed, and `GOEXPERIMENT=sim
 - [ ] **Step 5: Commit**
 
 ```bash
-git add internal/kernels
+git add internal/kernels .github/workflows/ci.yml
 git commit -m "feat(kernels): add Go 1.27 archsimd AMD64+ARM64 kernels, scalar fallback, and SpinPool"
 ```
 

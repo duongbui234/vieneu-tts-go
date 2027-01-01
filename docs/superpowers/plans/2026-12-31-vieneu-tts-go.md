@@ -57,7 +57,7 @@
   - `conv.go` — `Conv1D`, `Conv2D`, `BatchNorm1D`, `BatchNorm2D` (used by CAM++); `AvgPool1D` is added in Task 8.
 - `internal/audio/`
   - `wav.go` — pure-Go WAV reader/writer (16-bit PCM & 32-bit float, mono/stereo mixdown) and `s16le` PCM encoding.
-  - `resample.go` — pure-Go Kaiser-windowed sinc resampler.
+  - `resample.go` — pure-Go Blackman-Harris windowed-sinc resampler (same kernel as `VieNeu-TTS-Rust`'s `resample_sinc_mono`).
   - `trim.go` — leading/trailing silence trimming (`TrimSilence`) and valley-cut reference trimmer ≤ 8 s (`TrimRefAudio`).
   - `fbank.go` — pure-Go radix-2 FFT + 80-bin Kaldi log-mel filterbank (16 kHz, Povey window, per-bin mean norm).
   - `wsola.go` — pure-Go pitch-preserving speed scaling (`0.5×–2.0×`): full-buffer `TimeScale` + stateful `StreamTimeScaler`, plus chunk crossfade/pause helpers.
@@ -334,6 +334,8 @@ git commit -m "feat(kernels): add Go 1.27 archsimd AMD64+ARM64 kernels, scalar f
 
 **Files:**
 - Create: `internal/audio/wav.go`, `internal/audio/resample.go`, `internal/audio/trim.go`, `internal/audio/fbank.go`, `internal/audio/wsola.go`
+- Create: `internal/audio/testdata/` (small reference outputs of `VieNeu-TTS-Rust`, raw binary, no `.wav`: `.gitignore` blocks it)
+- Modify: `NOTICE` (which files are ported from `VieNeu-TTS-Rust`)
 - Test: `internal/audio/audio_test.go`
 
 **Interfaces:**
@@ -391,7 +393,7 @@ Expected: FAIL
 
 - [ ] **Step 3: Implement `wav.go`, `resample.go`, `trim.go`, `fbank.go`, and `wsola.go`**
 
-Match `VieNeu-TTS-Rust`'s `ort_runtime.rs` (`kaldi_fbank` with Povey window `pow(0.5 - 0.5*cos(2πn/(N-1)), 0.85)`, frame length 400, shift 160, FFT size 512, pre-emphasis 0.97, DC removal, mel 20–8000 Hz, log energy floor `1e-10`, per-mel-bin mean norm), `engine.rs` (`edge_silence` / `trim_long_reference_at_valley` for leading/trailing silence trim + valley cut ≤ 8 s), and `wsola.rs` (monotonic forward-cursor TD-PICOLA / WSOLA pitch-period overlap-add, supporting both batch and streaming chunk push/flush).
+Match `VieNeu-TTS-Rust`'s `ort_runtime.rs` (`kaldi_fbank` with Povey window `pow(0.5 - 0.5*cos(2πn/(N-1)), 0.85)`, frame length 400, shift 160, FFT size 512, pre-emphasis 0.97, DC removal, mel 20–8000 Hz, log energy floor `1.1920929e-07` (float32 epsilon, as in `torchaudio`), per-mel-bin mean norm), `engine.rs` (`resample_sinc_mono`; `edge_silence` / `trim_long_reference_at_valley` for leading/trailing silence trim + valley cut ≤ 8 s), and `wsola.rs` (monotonic forward-cursor TD-PICOLA / WSOLA pitch-period overlap-add, supporting both batch and streaming chunk push/flush).
 
 - [ ] **Step 4: Run pure-Go and race tests**
 
@@ -401,7 +403,7 @@ Expected: PASS
 - [ ] **Step 5: Commit**
 
 ```bash
-git add internal/audio
+git add internal/audio NOTICE
 git commit -m "feat(audio): add pure-Go WAV, sinc resampler, silence trimmer, Kaldi fbank, and streaming WSOLA"
 ```
 

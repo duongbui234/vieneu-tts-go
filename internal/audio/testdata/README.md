@@ -7,7 +7,7 @@ needing Rust. All are raw, little-endian and mono; `.s16` is 16-bit integer
 `voice_24k.s16` is the input: 1 s at 24 kHz, made by a script out of harmonics
 and noise, not a recording. It has silence at both ends, a low rising tone, a
 closure with a plosive burst, a falling tone, a fricative, a short pause and a
-high tone.
+high tone. The script is not kept, so the file cannot be made again, only used.
 
 The other files come from functions of
 https://github.com/vuisme/VieNeu-TTS-Rust (Apache-2.0) at commit `b2fbe1b`,

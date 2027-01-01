@@ -12,6 +12,7 @@ import (
 	"strings"
 	"testing"
 	"testing/iotest"
+	"time"
 )
 
 // Helpers.
@@ -60,6 +61,16 @@ func wantFinite(t *testing.T, name string, x []float32) {
 	for i, v := range x {
 		if math.IsNaN(float64(v)) || math.IsInf(float64(v), 0) {
 			t.Fatalf("%s: [%d] = %v", name, i, v)
+		}
+	}
+}
+
+// wantFullScale checks that x is in [-1, 1], which NaN is not.
+func wantFullScale(t *testing.T, name string, x []float32) {
+	t.Helper()
+	for i, v := range x {
+		if !(v >= -1 && v <= 1) {
+			t.Fatalf("%s: [%d] = %v is outside [-1, 1]", name, i, v)
 		}
 	}
 }
@@ -219,7 +230,9 @@ func TestReadWAVLayouts(t *testing.T) {
 		{"incomplete last frame", wav(fmtBody(1, 2, 16000, 16), s16(16384, 16384, 1)), []float32{0.5}},
 		{"half a sample at the end", wav(pcm, append(slices.Clone(two), 7)), want},
 		{"no samples", wav(pcm, nil), nil},
-		{"huge float frames average without overflow", wav(fmtBody(3, 2, 16000, 32), f32(math.MaxFloat32, math.MaxFloat32)), []float32{math.MaxFloat32}},
+		{"less than one frame", wav(fmtBody(3, 2, 16000, 32), f32(0.5)), nil},
+		{"float overshoot is clamped", wav(fmtBody(3, 1, 16000, 32), f32(1.0001, -1.25, 8, -8, 1)), []float32{1, -1, 1, -1, 1}},
+		{"clamped after the mixdown", wav(fmtBody(3, 2, 16000, 32), f32(1.5, -0.5, -8, 2)), []float32{0.5, -1}},
 	} {
 		got, rate, err := ReadWAV(bytes.NewReader(c.file))
 		if err != nil || rate != 16000 || !slices.Equal(got, c.want) {
@@ -232,6 +245,7 @@ func TestReadWAVErrors(t *testing.T) {
 	badGUID := extensible(1, 1, 16000, 16)
 	badGUID[39]++
 	nan := float32(math.NaN())
+	above8 := math.Nextafter32(8, 9)
 	for _, c := range []struct {
 		name, want string
 		file       []byte
@@ -256,6 +270,10 @@ func TestReadWAVErrors(t *testing.T) {
 		{"384001 Hz", "384001", wav(fmtBody(1, 1, 384001, 16), nil)},
 		{"NaN sample", "finite", wav(fmtBody(3, 1, 16000, 32), f32(0, nan))},
 		{"opposite infinities", "finite", wav(fmtBody(3, 2, 16000, 32), f32(float32(math.Inf(1)), float32(math.Inf(-1))))},
+		{"int16 values stored as floats", "not scaled to [-1, 1]", wav(fmtBody(3, 1, 16000, 32), f32(0, 12000, -32768))},
+		{"just above 8", "not scaled to [-1, 1]", wav(fmtBody(3, 1, 16000, 32), f32(above8))},
+		{"just below -8", "not scaled to [-1, 1]", wav(fmtBody(3, 1, 16000, 32), f32(-above8))},
+		{"huge samples that cancel out", "not scaled to [-1, 1]", wav(fmtBody(3, 2, 16000, 32), f32(math.MaxFloat32, -math.MaxFloat32))},
 	} {
 		got, _, err := ReadWAV(bytes.NewReader(c.file))
 		if err == nil || !strings.Contains(err.Error(), c.want) || got != nil {
@@ -292,8 +310,36 @@ func FuzzReadWAV(f *testing.F) {
 		if rate < 8000 || rate > 384000 || 2*len(samples) > len(file) {
 			t.Fatalf("got %d samples at %d Hz from %d bytes", len(samples), rate, len(file))
 		}
-		wantFinite(t, "samples", samples)
+		wantFullScale(t, "samples", samples)
 	})
+}
+
+// The loudest file that ReadWAV accepts must stay finite all the way.
+func TestLoudFloatWAVStaysFinite(t *testing.T) {
+	for _, half := range []int{1, 50} { // samples between sign changes: 22050 and 441 Hz
+		stored := make([]float32, 44100)
+		for i := range stored {
+			stored[i] = 8
+			if i/half%2 == 1 {
+				stored[i] = -8
+			}
+		}
+		x, rate, err := ReadWAV(bytes.NewReader(wav(fmtBody(3, 1, 44100, 32), f32(stored...))))
+		if err != nil || rate != 44100 || len(x) != 44100 {
+			t.Fatalf("got %d samples at %d Hz, error %v", len(x), rate, err)
+		}
+		wantFullScale(t, "read", x)
+		x = ResampleSinc(x, rate, 16000)
+		wantFinite(t, "resampled", x)
+		for _, speed := range []float64{0.6, 1.5} {
+			y, err := TimeScale(x, 16000, speed)
+			if err != nil || len(y) == 0 {
+				t.Fatalf("speed %v: got %d samples, error %v", speed, len(y), err)
+			}
+			wantFinite(t, "scaled", y)
+			wantFinite(t, "crossfaded", CrossfadeAppend(slices.Clone(y), y, 320))
+		}
+	}
 }
 
 func TestEncodePCM16LE(t *testing.T) {
@@ -548,6 +594,24 @@ func TestStreamTimeScalerAnyChunking(t *testing.T) {
 	}
 }
 
+func TestZeroStreamTimeScalerCopies(t *testing.T) {
+	src := sine(16000, 0.5, 150, 0.5)
+	done := make(chan []float32, 1)
+	go func() {
+		var s StreamTimeScaler
+		out := slices.Concat(s.Push(src[:3000]), s.Push(nil), s.Push(src[3000:]))
+		done <- append(out, s.Flush()...)
+	}()
+	select {
+	case got := <-done:
+		if !slices.Equal(got, src) {
+			t.Errorf("got %d samples, want a copy of all %d", len(got), len(src))
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("Push on a zero value hangs")
+	}
+}
+
 func TestStreamTimeScalerAllocations(t *testing.T) {
 	src := readS16(t, "voice_24k.s16")
 	for _, speed := range []float64{0.6, 1.5} {
@@ -653,7 +717,8 @@ func TestDegenerateWAVAndSpeedInputs(t *testing.T) {
 }
 
 // Parity with VieNeu-TTS-Rust: see testdata/README.md. The tolerances are for
-// math library differences and for ARM64, which fuses multiply-adds.
+// math functions that round differently and for the multiply-adds that ARM64
+// fuses outside the hot loops.
 
 func TestReferenceResample(t *testing.T) {
 	in := readS16(t, "voice_24k.s16")[:9600]

@@ -4,8 +4,10 @@
 // float32, with full scale at 1.
 //
 // In the hot loops, products are converted explicitly, as in float64(a*b) + c,
-// which forbids the compiler to fuse them into multiply-add instructions. Every
-// processor then computes the same bits. It also matters for speed with
+// which forbids the compiler to fuse them into multiply-add instructions. That
+// keeps the results of different processors close, but not identical: ARM64 may
+// still fuse elsewhere, and math functions may round differently. It also
+// matters for speed with
 // GOAMD64=v3 GOEXPERIMENT=simd: loops that mix fused and ordinary scalar
 // instructions were measured 5 to 50 times slower there, unless asynchronous
 // preemption was off. The likely cause is that resuming a preempted goroutine
@@ -51,10 +53,15 @@ type wavFormat struct {
 }
 
 // ReadWAV reads a RIFF/WAVE stream with 16-bit PCM or 32-bit float samples and
-// averages its channels. Float samples are returned as stored, so they may
-// exceed [-1, 1]. Input is treated as untrusted: memory use follows the bytes
-// that are really there, not the sizes that the headers claim. Streamed files,
-// whose data size is unknown, are read to the end.
+// averages its channels. The samples it returns are in [-1, 1]: float files may
+// overshoot a little, which is clamped after the averaging, but a stored sample
+// beyond ±8 is an error, since the file then uses another scale.
+//
+// Input is treated as untrusted: memory use follows the bytes that are really
+// there, not the sizes that the headers claim. Streamed files, whose data size
+// is unknown, are read to the end. A data chunk that is cut short is accepted
+// up to its last complete frame, so a file with less than one frame gives no
+// samples and a nil error.
 func ReadWAV(r io.Reader) (samples []float32, sampleRate int, err error) {
 	samples, sampleRate, err = readWAV(r)
 	if err != nil {
@@ -164,6 +171,10 @@ func tagName(tag int) string {
 	return fmt.Sprintf("format 0x%04X", tag)
 }
 
+// maxStoredFloat is the largest float sample that still counts as an overshoot
+// of full scale, at 18 dB.
+const maxStoredFloat = 8
+
 // decode reads frames until r ends and drops an incomplete last one.
 func (f *wavFormat) decode(r io.Reader) ([]float32, error) {
 	frame := f.channels * f.bits / 8
@@ -176,7 +187,6 @@ func (f *wavFormat) decode(r io.Reader) ([]float32, error) {
 	for {
 		n, err := io.ReadFull(r, buf)
 		for b := buf[:n]; len(b) >= frame; b = b[frame:] {
-			// float64, so that no sum of finite samples overflows.
 			var sum float64
 			if f.tag == tagPCM {
 				for c := 0; c < frame; c += 2 {
@@ -184,13 +194,17 @@ func (f *wavFormat) decode(r io.Reader) ([]float32, error) {
 				}
 			} else {
 				for c := 0; c < frame; c += 4 {
-					sum += float64(math.Float32frombits(binary.LittleEndian.Uint32(b[c:])))
+					v := float64(math.Float32frombits(binary.LittleEndian.Uint32(b[c:])))
+					if math.IsNaN(v) || math.IsInf(v, 0) {
+						return nil, fmt.Errorf("sample %d is not a finite number", len(out))
+					}
+					if math.Abs(v) > maxStoredFloat {
+						return nil, fmt.Errorf("sample %d is %g: float samples are not scaled to [-1, 1]", len(out), v)
+					}
+					sum += v
 				}
 			}
-			if math.IsNaN(sum) || math.IsInf(sum, 0) {
-				return nil, fmt.Errorf("sample %d is not a finite number", len(out))
-			}
-			out = append(out, float32(sum/scale))
+			out = append(out, float32(min(max(sum/scale, -1), 1)))
 		}
 		if err == io.EOF || err == io.ErrUnexpectedEOF {
 			return out, nil

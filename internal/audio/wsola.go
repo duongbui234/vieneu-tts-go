@@ -19,7 +19,7 @@ func TimeScale(samples []float32, sampleRate int, speed float64) ([]float32, err
 	if err != nil {
 		return nil, err
 	}
-	if s.unity {
+	if !s.active {
 		return slices.Clone(samples), nil
 	}
 	s.buf = samples // process only reads it
@@ -29,9 +29,10 @@ func TimeScale(samples []float32, sampleRate int, speed float64) ([]float32, err
 
 // StreamTimeScaler is TimeScale for audio that arrives in chunks. However the
 // input is split, the output is the same as TimeScale's. It is not safe for
-// concurrent use.
+// concurrent use. It comes from NewStreamTimeScaler; the zero value only copies
+// its input.
 type StreamTimeScaler struct {
-	unity bool // speed is close enough to 1 to copy
+	active bool // if false, as at a speed close to 1, Push copies
 
 	speed, invSpeed float64
 
@@ -63,12 +64,13 @@ func NewStreamTimeScaler(sampleRate int, speed float64) (*StreamTimeScaler, erro
 		return nil, fmt.Errorf("audio: time scale: %w", err)
 	}
 	if speed >= 0.999 && speed <= 1.001 {
-		return &StreamTimeScaler{unity: true}, nil
+		return new(StreamTimeScaler), nil
 	}
 	// The reference takes a float32. At speeds such as 0.8 the rounding
 	// decides where the first period goes.
 	speed = float64(float32(speed))
 	s := &StreamTimeScaler{
+		active:             true,
 		speed:              speed,
 		invSpeed:           1 / speed,
 		minPeriod:          sampleRate * 25 / 10000,
@@ -87,7 +89,7 @@ func NewStreamTimeScaler(sampleRate int, speed float64) (*StreamTimeScaler, erro
 // Push adds input and returns the output that is ready, which may be none. It
 // keeps up to 30 ms back. The result is a new slice, and chunk is not retained.
 func (s *StreamTimeScaler) Push(chunk []float32) []float32 {
-	if s.unity {
+	if !s.active {
 		return slices.Clone(chunk)
 	}
 	if s.pos >= 4096 { // not on every call, which would be slow for tiny chunks

@@ -378,6 +378,8 @@ func TestWordOfMatch(t *testing.T) {
 		{"chương(II)", "chương, hai"},
 		{"chai(2L)", "chai, hai lít"},
 		{"tháng(1.1800)", "tháng, tháng một năm một nghìn tám trăm"},
+		{"a + 1-2", "a cộng một trên hai"},
+		{"5-3(=)", "năm trên ba, bằng"},
 	})
 }
 

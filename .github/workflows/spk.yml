@@ -1,0 +1,13 @@
+name: spk
+on: {push: {branches: [claude/project-thread-3m3sp6]}}
+permissions: {contents: read}
+concurrency: {group: spk, cancel-in-progress: true}
+jobs:
+  spk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          curl -sSfLo /tmp/s.onnx https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/speaker_encoder.onnx
+          sha256sum /tmp/s.onnx; python3 probe/onnxdump.py /tmp/s.onnx | sed 's/^/DUMP /'

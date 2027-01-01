@@ -1,0 +1,24 @@
+name: wav
+on: {push: {branches: [claude/project-thread-3m3sp6]}}
+permissions: {contents: read}
+concurrency: {group: wav, cancel-in-progress: true}
+jobs:
+  wav:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env: {CGO_ENABLED: 0, GOEXPERIMENT: simd, GOAMD64: v3}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with: {go-version-file: go.mod, cache: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: |
+          D=$HOME/m; mkdir -p $D; B=https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/gguf
+          curl -sSfLo $D/q8.gguf $B/vieneu-v3-turbo-q8_0.gguf &
+          for v in xuan_vinh doan_trang thien_tam_duc; do mkdir -p $D/voices/$v; for f in ref_codes.txt speaker.emb.txt; do curl -sSfLo $D/voices/$v/$f $B/voices/$v/$f; done; done
+          python -m pip install -q vieneu==3.9.2 onnxruntime==1.32.0 numpy soundfile soxr huggingface_hub; wait
+          export VIENEU_TEST_GGUF=$D/q8.gguf VIENEU_TEST_VOICES=$D/voices VIENEU_TEST_WAV=/tmp/speech.wav
+          go test ./internal/v3turbo -run EarlySpeech -v
+          sha256sum /tmp/speech.wav | sed 's/^/REF sha /'; python probe/spk.py /tmp/speech.wav $D
+          base64 -w 2000 /tmp/speech.wav | sed 's/^/WAV64 /'

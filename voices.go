@@ -39,6 +39,9 @@ func validName(name string) bool {
 
 // check reports what makes a voice unusable.
 func (v *Voice) check() error {
+	if v == nil {
+		return errors.New("the voice is nil")
+	}
 	if n := len(v.RefCodes); n < 1 || n > maxRefFrames {
 		return fmt.Errorf("the voice has %d frames of codes, want 1 to %d", n, maxRefFrames)
 	}

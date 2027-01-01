@@ -11,6 +11,7 @@ import (
 	"math/rand/v2"
 	"os"
 	"path/filepath"
+	"reflect"
 	"runtime"
 	"runtime/debug"
 	"slices"
@@ -388,9 +389,10 @@ func TestParseErrors(t *testing.T) {
 		"fixed64 cut off":       {append(tag(1, 1), 1, 2, 3), "unexpected end"},
 		"fixed32 cut off":       {append(tag(1, 5), 1, 2, 3), "unexpected end"},
 		"bad dims":              {tensor(float, name, message(1, []byte{2, 200}), data), "unexpected end"},
-		"negative dimension":    {tensor(float, name, varint(1, math.MaxUint64-1), data), "[-2]"},
+		"negative dimension":    {tensor(float, name, varint(1, math.MaxUint64-1), data), "dimension -2"},
+		"33-bit dimension":      {tensor(float, name, varint(1, 1<<32+2), data), "dimension 4294967298"},
 		"no elements":           {tensor(float, name, varint(1, 0), message(9)), "[0]"},
-		"overflow":              {tensor(float, name, varint(1, 1<<33), varint(1, 1<<33), data), "weights"},
+		"overflow":              {tensor(float, name, varint(1, 1<<31-1), varint(1, 1<<31-1), varint(1, 1<<31-1), data), "invalid shape"},
 		"many dimensions":       {tensor(float, name, message(1, slices.Repeat([]byte{1}, 9)), data), "dimensions"},
 		"more data":             {tensor(float, name, varint(1, 1), data), "8 bytes"},
 		"less data":             {tensor(float, name, varint(1, 3), data), "8 bytes"},
@@ -688,6 +690,27 @@ func TestConcurrentExtract(t *testing.T) {
 		}
 	}
 	wg.Wait()
+}
+
+// TestRealConfig has the numbers of the real graph. The loader cannot check the
+// dilations and the segment, because the weights have the same shapes without
+// them. The strides are in the code, for TestCAMPPForwardShapeAndParity.
+func TestRealConfig(t *testing.T) {
+	want := config{
+		mels:         80,
+		headChannels: 32,
+		channels:     128,
+		growth:       32,
+		bottleneck:   128,
+		camHidden:    64,
+		segment:      100, // kernel and stride of AveragePool
+		embedding:    192,
+		// Layers in xvector/block1 to block3, and the dilation of linear_local.
+		blocks: []block{{12, 1}, {24, 2}, {16, 2}},
+	}
+	if !reflect.DeepEqual(realConfig, want) {
+		t.Errorf("realConfig is %+v, want %+v", realConfig, want)
+	}
 }
 
 // TestRealNamesAndSizes loads a file that has the names and shapes of the real

@@ -5,8 +5,8 @@ import "math"
 // Ported to Go from resample_sinc_mono in VieNeu-TTS-Rust (Apache-2.0).
 
 const (
-	sincLobes  = 24   // zero crossings of the sinc on each side
-	sincCutoff = 0.95 // of the lower Nyquist frequency
+	sincLobes  = 90   // zero crossings of the sinc on each side
+	sincCutoff = 0.9568 // of the lower Nyquist frequency
 )
 
 // ResampleSinc converts in from srcRate to dstRate with a sinc low-pass under
@@ -71,8 +71,7 @@ func gcd(a, b int) int {
 }
 
 func windowedSinc(x, cutoff, support float64) float64 {
-	p := math.Pi * (x/support + 1)
-	window := 0.35875 - 0.48829*math.Cos(p) + 0.14128*math.Cos(2*p) - 0.01168*math.Cos(3*p)
+	window := i0(12.5 * math.Sqrt(max(0, 1-x/support*(x/support))))
 	s := math.Pi * cutoff * x
 	if math.Abs(s) < 1e-9 {
 		return window
@@ -100,3 +99,12 @@ func dot64(w []float64, x []float32) float64 {
 
 // square returns x*x, which float64 holds exactly.
 func square(x float32) float64 { return float64(float64(x) * float64(x)) }
+
+func i0(x float64) float64 {
+	t, sum := 1.0, 1.0
+	for k := 1.0; t > 1e-12*sum; k++ {
+		t *= x / 2 / k * (x / 2 / k)
+		sum += t
+	}
+	return sum
+}

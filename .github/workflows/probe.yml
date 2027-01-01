@@ -3,14 +3,33 @@ on: {push: {branches: [claude/project-thread-3m3sp6]}}
 permissions: {contents: read}
 concurrency: {group: probe, cancel-in-progress: true}
 jobs:
-  src:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+  moss:
+    strategy: {fail-fast: false, matrix: {os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env: {CGO_ENABLED: 0, GOEXPERIMENT: simd}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with: {go-version-file: go.mod, cache: false}
-      - run: python3 probe/src.py
-      - run: |
-          curl -sSfLo /tmp/q8.gguf https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/gguf/vieneu-v3-turbo-q8_0.gguf
-          go run ./probe/names /tmp/q8.gguf
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - if: runner.arch == 'X64'
+        run: echo GOAMD64=v3 >> $GITHUB_ENV
+      - name: model and reference
+        run: |
+          D=$HOME/m; mkdir -p $D; B=https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/gguf
+          curl -sSfLo $D/q8.gguf $B/vieneu-v3-turbo-q8_0.gguf &
+          for v in xuan_vinh thien_tam_duc adam_bua doan_trang; do mkdir -p $D/voices/$v; curl -sSfLo $D/voices/$v/ref_codes.txt $B/voices/$v/ref_codes.txt; done
+          python -m pip install -q onnxruntime==1.32.0 numpy huggingface_hub; wait
+          python probe/ref.py $D/ref $D/voices
+          echo "VIENEU_TEST_GGUF=$D/q8.gguf" >> $GITHUB_ENV
+          echo "VIENEU_TEST_VOICES=$D/voices" >> $GITHUB_ENV
+          echo "VIENEU_TEST_MOSS_REF=$D/ref" >> $GITHUB_ENV
+      - run: go vet ./internal/moss && go test ./internal/moss -v
+      - if: always()
+        run: CGO_ENABLED=1 go test -race ./internal/moss
+      - if: always()
+        run: GOEXPERIMENT= go test ./internal/moss
+      - if: always()
+        run: (lscpu || sysctl -n machdep.cpu.brand_string hw.ncpu) | head -20; go test ./internal/moss -run '^$' -bench . -benchmem -v

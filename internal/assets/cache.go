@@ -58,6 +58,7 @@ type ResolveOptions struct {
 	Home, ModelVariant, ModelPath, DictPath, VoicesDir, SpeakerEncoderPath string
 
 	AutoDownload bool
+	Progress     func(name string, done, total int64) // of AutoDownload, as in DownloadOptions
 }
 
 // DefaultHome is $VIENEU_HOME, else vieneu-tts-go under the user's cache
@@ -130,7 +131,7 @@ func resolve(ctx context.Context, opts ResolveOptions, set assetSet) (Paths, err
 		needed = append(needed, set.voices...)
 	}
 	for _, spec := range needed {
-		if err := ensurePinned(ctx, home, spec, opts.AutoDownload); err != nil {
+		if err := ensurePinned(ctx, home, spec, opts); err != nil {
 			return Paths{}, err
 		}
 	}
@@ -162,7 +163,7 @@ func resolveSpeakerEncoder(ctx context.Context, opts ResolveOptions, spec AssetS
 	if err != nil {
 		return "", err
 	}
-	if err := ensurePinned(ctx, home, spec, opts.AutoDownload); err != nil {
+	if err := ensurePinned(ctx, home, spec, opts); err != nil {
 		return "", err
 	}
 	return spec.pathIn(home), nil
@@ -170,13 +171,13 @@ func resolveSpeakerEncoder(ctx context.Context, opts ResolveOptions, spec AssetS
 
 // ensurePinned checks the size too, which catches a cut-off file without the
 // cost of a full hash on every start.
-func ensurePinned(ctx context.Context, home string, spec AssetSpec, download bool) error {
+func ensurePinned(ctx context.Context, home string, spec AssetSpec, opts ResolveOptions) error {
 	path := spec.pathIn(home)
 	info, err := checkExists(spec.ID, path, false)
 	wrongSize := err == nil && info.Size() != spec.Size
 	switch {
-	case download && (wrongSize || errors.Is(err, &ErrAssetMissing{})):
-		return fetchAsset(ctx, home, spec, nil)
+	case opts.AutoDownload && (wrongSize || errors.Is(err, &ErrAssetMissing{})):
+		return fetchAsset(ctx, home, spec, opts.Progress)
 	case wrongSize:
 		return fmt.Errorf("vieneu: %s at %s has the wrong size: got %d bytes, want %d; %s",
 			spec.ID, path, info.Size(), spec.Size, downloadAdvice(spec.ID))

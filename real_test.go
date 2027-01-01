@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"math"
 	"os"
 	"path/filepath"
@@ -67,6 +68,7 @@ func openReal(t *testing.T, cloning bool) *Engine {
 		VoicesDir:   realFile(t, "VIENEU_TEST_VOICES", "voices", "voices", wanted),
 		DictPath:    realFile(t, "VIENEU_TEST_G2P_DICT", "sea_g2p.bin", "sea_g2p.bin", wanted),
 		AllowScalar: true,
+		Logger:      slog.New(slog.NewTextHandler(t.Output(), nil)),
 	}
 	if cloning {
 		opts.SpeakerEncoderPath = realFile(t, "VIENEU_TEST_SPEAKER_ONNX", "speaker_encoder.onnx", "speaker_encoder.onnx", true)
@@ -256,10 +258,39 @@ Sáng hôm sau, Minh tỉnh dậy vì tiếng loa báo ga. Anh đã làm việc 
 
 Mẹ đứng đợi ở cuối sân ga, tóc đã bạc thêm nhiều. Bà không nói gì, chỉ nắm tay con thật chặt. Thế là đủ.`
 
+// cutPassages is a log handler that notes which passages the engine warns of, as they
+// reached the limit of their length.
+type cutPassages struct {
+	slog.Handler
+	numbers []int64
+}
+
+func (c *cutPassages) Handle(ctx context.Context, r slog.Record) error {
+	r.Attrs(func(a slog.Attr) bool {
+		if a.Key == "passage" {
+			c.numbers = append(c.numbers, a.Value.Int64())
+		}
+		return true
+	})
+	return c.Handler.Handle(ctx, r)
+}
+
+// take describes the passages since the last time.
+func (c *cutPassages) take() string {
+	numbers := c.numbers
+	c.numbers = nil
+	if len(numbers) == 0 {
+		return "no passage cut"
+	}
+	return fmt.Sprintf("cut passages (the first is 0): %v", numbers)
+}
+
 // TestRealLongText measures the speed of the engine with a long text. See the start of
 // this file for how to run it.
 func TestRealLongText(t *testing.T) {
 	e := openReal(t, false)
+	cut := &cutPassages{Handler: e.logger.Handler()}
+	e.logger = slog.New(cut)
 	text := cmp.Or(os.Getenv("VIENEU_TEST_TEXT"), longText)
 	start := time.Now()
 	passages, err := e.prepare(t.Context(), text)
@@ -272,7 +303,7 @@ func TestRealLongText(t *testing.T) {
 	start = time.Now()
 	whole := speak(t, e, req)
 	took := time.Since(start).Seconds()
-	t.Logf("RESULT offline: %.1f s of audio in %.1f s, RTF %.3f", seconds(whole), took, took/seconds(whole))
+	t.Logf("RESULT offline: %.1f s of audio in %.1f s, RTF %.3f, %s", seconds(whole), took, took/seconds(whole), cut.take())
 	writeOut(t, "long-offline.wav", whole)
 
 	// A listener starts with the first chunk. Each later one has to be there when the
@@ -305,7 +336,7 @@ func TestRealLongText(t *testing.T) {
 	for lead+silenceWindow <= len(stream) && audio.IsSilent(stream[lead:][:silenceWindow]) {
 		lead += silenceWindow
 	}
-	t.Logf("RESULT stream: %.1f s of audio in %.1f s, RTF %.3f, %d chunks", seconds(stream), last.Seconds(), last.Seconds()/seconds(stream), chunks)
+	t.Logf("RESULT stream: %.1f s of audio in %.1f s, RTF %.3f, %d chunks, %s", seconds(stream), last.Seconds(), last.Seconds()/seconds(stream), chunks, cut.take())
 	t.Logf("RESULT stream: first sound after %.0f ms, first chunk after %.0f ms", 1e3*(first.Seconds()+float64(lead)/sampleRate), 1e3*first.Seconds())
 	if wait > 0 {
 		t.Logf("RESULT stream: a listener waits up to %.0f ms for the next audio", 1e3*wait.Seconds())

@@ -23,7 +23,7 @@ curl http://127.0.0.1:8080/v1/audio/speech -H "Content-Type: application/json" \
   -d '{"input": "Xin chào các bạn.", "voice": "xuan_vinh"}' -o chao.wav
 ```
 
-Server trả về WAV, hoặc PCM 48 kHz ngay trong lúc đang đọc nếu có `"response_format": "pcm"`; chưa có MP3. Server không có xác thực, nên mặc định chỉ máy này gọi được. Còn có `vieneu stream`, `voices` và `clone`: xem `vieneu help`, và `go doc ./cmd/vieneu` cho HTTP API.
+Server trả về WAV, hoặc PCM 48 kHz ngay trong lúc đang đọc nếu có `"response_format": "pcm"`; chưa có MP3. Server không có xác thực, nên mặc định chỉ máy này gọi được. Nó chỉ nhận yêu cầu gửi tới địa chỉ IP, `localhost` hoặc tên trong `--addr`; tên khác thì phải cho phép bằng `--allow-host`, vì một trang web có thể trỏ tên miền của mình về máy này. Còn có `vieneu stream`, `voices` và `clone`: xem `vieneu help`, và `go doc ./cmd/vieneu` cho HTTP API.
 
 ## Thư viện Go
 

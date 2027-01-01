@@ -204,6 +204,7 @@ Text (+ voice name OR ref WAV)
     - `response_format: "pcm"`: streams raw 48 kHz signed 16-bit little-endian mono PCM (`audio/pcm`) via HTTP chunked transfer encoding automatically (no SSE/base64 wrapper), cancelling generation immediately on `r.Context()` disconnect.
   - `POST /v1/voices/clone` — multipart WAV upload to register a reusable cloned voice *(designer's call: handy companion endpoint for the future web app and API callers)*.
   - `GET /v1/voices`, `GET /v1/models`, `GET /health`.
+  - Every request must be for an IP address, `localhost`, the host in `--addr` or a name from `vieneu serve --allow-host NAME`; another `Host` gets `403` (protection against DNS rebinding).
 
 ## 6. Verification & Parity Plan
 

@@ -845,6 +845,7 @@ git commit -m "feat(sdk): add thread-safe pure-Go vieneu Engine SDK with streami
 - Consumes: root package `vieneu`, `internal/audio`.
 - Produces:
   - CLI binary `vieneu` with subcommands: `speak`, `stream`, `clone`, `voices`, `download`, `serve`.
+  - *(Added after this plan, with Task 11:)* `vieneu serve --allow-host NAME` and a check of the Host header, `newServerHandler(svc ttsService, hosts ...string)`: a web site can point its own name at 127.0.0.1 (DNS rebinding) and then passes for the server itself, past `http.CrossOriginProtection`.
   - HTTP handler `newServerHandler(svc ttsService) http.Handler` serving:
     - `POST /v1/audio/speech` (JSON: `model` aliases `tts-1`, `tts-1-hd`, `vieneu-v3-turbo`, `vieneu-v3-turbo-q8`, `vieneu-v3-turbo-bf16`; `input`, `voice`, `response_format` `"wav"`|`"pcm"`, `speed`, optional `seed`, `ref_audio_base64`, `stream`)
     - `POST /v1/voices/clone` (multipart form: `name` + `file` WAV, max 25 MiB)

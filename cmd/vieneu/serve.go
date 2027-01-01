@@ -2,10 +2,12 @@ package main
 
 import (
 	"context"
+	"errors"
 	"flag"
 	"log/slog"
 	"net"
 	"net/http"
+	"regexp"
 	"time"
 )
 
@@ -22,6 +24,13 @@ URL http://127.0.0.1:8080/v1:
 
 It has no authentication, and by default only this computer can reach it. Ctrl-C
 ends it after the running requests, for which it waits up to 10 s.
+
+Requests must be for an IP address, localhost or the host in --addr. Those for other
+names get the status 403, as a web site could send them through your browser. If
+programs reach the server by the name of a computer, a container or a proxy that
+passes that name on, allow it:
+
+  vieneu serve --addr 0.0.0.0:8080 --allow-host my-pc --allow-host tts.example.com
 `
 
 // shutdownGrace is how long running requests may take when the server ends.
@@ -36,11 +45,20 @@ const writeBuffer = 128 << 10
 func (a *app) serveCommand(flags *flag.FlagSet) func(ctx context.Context, args []string) error {
 	opts := engineFlags(flags)
 	addr := flags.String("addr", "127.0.0.1:8080", "`HOST:PORT` to listen on (default 127.0.0.1:8080)")
+	var hosts []string
+	flags.Func("allow-host", "`NAME` of another host to answer requests for, without a port; can be given more than once", func(name string) error {
+		if !reHostName.MatchString(name) {
+			return errors.New("want the name of a host, without a port, such as my-pc or tts.example.com")
+		}
+		hosts = append(hosts, name)
+		return nil
+	})
 	return func(ctx context.Context, args []string) error {
 		if err := noArguments(args); err != nil {
 			return err
 		}
-		if _, _, err := net.SplitHostPort(*addr); err != nil {
+		host, _, err := net.SplitHostPort(*addr)
+		if err != nil {
 			return badUsage("--addr: %v; want HOST:PORT", err)
 		}
 		e, err := a.openEngine(ctx, opts)
@@ -48,16 +66,20 @@ func (a *app) serveCommand(flags *flag.FlagSet) func(ctx context.Context, args [
 			return err
 		}
 		defer e.Close()
-		l, err := net.Listen("tcp", *addr)
+		l, err := a.listen("tcp", *addr)
 		if err != nil {
 			return err
 		}
 		if reachable(l.Addr()) {
 			slog.Warn("vieneu: anyone who can reach this address can use the server, as it has no authentication", "addr", l.Addr())
 		}
-		return serve(ctx, l, e, shutdownGrace)
+		return serve(ctx, l, e, shutdownGrace, append(hosts, host)...)
 	}
 }
+
+// reHostName is for the names that browsers and other programs send. A name with other
+// letters would never match, as it is sent in the form xn--.
+var reHostName = regexp.MustCompile(`^[a-zA-Z0-9_-]+(\.[a-zA-Z0-9_-]+)*\.?$`)
 
 // reachable reports whether other computers may reach an address.
 func reachable(addr net.Addr) bool {
@@ -66,10 +88,11 @@ func reachable(addr net.Addr) bool {
 }
 
 // serve answers requests until ctx is done. Then it takes no more of them, and lets the
-// running ones go on for the time grace before it cancels them.
-func serve(ctx context.Context, l net.Listener, svc ttsService, grace time.Duration) error {
+// running ones go on for the time grace before it cancels them. The hosts are names for
+// the server, as in newServerHandler.
+func serve(ctx context.Context, l net.Listener, svc ttsService, grace time.Duration, hosts ...string) error {
 	srv := &http.Server{
-		Handler: newServerHandler(svc),
+		Handler: newServerHandler(svc, hosts...),
 		// The handler has limits for the rest. One for a whole answer would cut off long
 		// texts.
 		ReadHeaderTimeout: 10 * time.Second,

@@ -356,6 +356,27 @@ func TestElementwiseSweep(t *testing.T) {
 	}
 }
 
+func TestReLU(t *testing.T) {
+	nan, inf := float32(math.NaN()), float32(math.Inf(1))
+	values := []float32{1.5, -2, 0, nan, -1e-40, 1e-40, -inf, inf, -math.MaxFloat32, 3, -7}
+	for n := range 40 {
+		x := make([]float32, n+1)
+		for i := range x {
+			x[i] = values[(i+n)%len(values)]
+		}
+		ReLUInPlace(x[:n])
+		for i, got := range x {
+			v := values[(i+n)%len(values)]
+			if i < n && v < 0 {
+				v = 0
+			}
+			if got != v && (got == got || v == v) {
+				t.Errorf("value %d of %d is %v, want %v", i, n, got, v)
+			}
+		}
+	}
+}
+
 func TestSoftmaxExtremes(t *testing.T) {
 	inf := float32(math.Inf(1))
 	for n := 1; n <= 64; n++ {
@@ -484,6 +505,7 @@ func TestHotKernelsZeroAllocs(t *testing.T) {
 			"SoftmaxInPlace":       func() { SoftmaxInPlace(y[:101]) },
 			"SiLUMulInPlace":       func() { SiLUMulInPlace(y[:101], x[:101]) },
 			"GELUInPlace":          func() { GELUInPlace(y[:101]) },
+			"ReLUInPlace":          func() { ReLUInPlace(y[:101]) },
 			"RoPE":                 func() { ApplyRoPEHalfSplit(y[:768], 64, 9, 1e6) },
 			"CausalAttnHead":       func() { CausalAttnHead(x[:64], kv, kv, y[:64], scores, 0, 100, 64, 0.125) },
 		} {
@@ -672,9 +694,12 @@ func TestShapeMismatchPanics(t *testing.T) {
 		"ApplyRoPEInterleaved":   func() { ApplyRoPEInterleaved(v(9), 4, 1, 1e4) },
 		"CausalAttnHead":         func() { CausalAttnHead(v(4), v(8), v(8), v(4), v(3), 0, 3, 4, 1) },
 		"CausalAttnHead ":        func() { CausalAttnHead(v(4), v(8), v(8), v(4), v(1), 0, 2, 4, 1) },
-		"Conv1D":                 func() { Conv1D(v(5), 1, 5, v(3), nil, 1, 3, 1, 0, 1, 1, v(4)) },
-		"Conv1D ":                func() { Conv1D(v(9), 3, 3, v(3), nil, 2, 1, 1, 0, 1, 2, v(6)) },
-		"Conv2D":                 func() { Conv2D(v(4), 1, 2, 2, v(9), nil, 1, 3, 3, 1, 1, 0, 0, nil) },
+		"Conv1D":                 func() { Conv1D(nil, v(5), 1, 5, v(3), nil, 1, 3, 1, 0, 1, 1, v(4)) },
+		"Conv1D ":                func() { Conv1D(nil, v(9), 3, 3, v(3), nil, 2, 1, 1, 0, 1, 2, v(6)) },
+		"Conv2D":                 func() { Conv2D(nil, v(4), 1, 2, 2, v(9), nil, 1, 3, 3, 1, 1, 0, 0, nil) },
+		"AvgPool1D":              func() { AvgPool1D(v(8), 2, 4, 3, v(5)) },
+		"AvgPool1D ":             func() { AvgPool1D(v(7), 2, 4, 2, v(4)) },
+		"AvgPool1D  ":            func() { AvgPool1D(v(8), 2, 4, 0, v(4)) },
 		"BatchNorm1D":            func() { BatchNorm1D(v(4), 2, 2, v(2), v(2), v(2), v(3), 0) },
 		"BatchNorm2D":            func() { BatchNorm2D(v(7), 2, 2, 2, v(2), v(2), v(2), v(2), 0) },
 	} {
@@ -690,7 +715,7 @@ func TestConvAndBatchNorm(t *testing.T) {
 	// Two channels, T=5, kernel 3 with dilation 2 and pad 2: y[t] = w0*x[t-2] + w1*x[t] + w2*x[t+2].
 	in := []float32{1, 2, 3, 4, 5, 10, 20, 30, 40, 50}
 	out := make([]float32, 5)
-	Conv1D(in, 2, 5, []float32{1, 2, 3, 1, 0, -1}, []float32{0.5}, 1, 3, 1, 2, 2, 1, out)
+	Conv1D(nil, in, 2, 5, []float32{1, 2, 3, 1, 0, -1}, []float32{0.5}, 1, 3, 1, 2, 2, 1, out)
 	near("Conv1D groups=1", out, []float32{
 		2*1 + 3*3 + 0.5 - 30,
 		2*2 + 3*4 + 0.5 - 40,
@@ -699,10 +724,10 @@ func TestConvAndBatchNorm(t *testing.T) {
 		3 + 2*5 + 0.5 + 30,
 	})
 	out = make([]float32, 10)
-	Conv1D(in, 2, 5, []float32{1, 2, 3, 1, 0, -1}, nil, 2, 3, 1, 2, 2, 2, out)
+	Conv1D(nil, in, 2, 5, []float32{1, 2, 3, 1, 0, -1}, nil, 2, 3, 1, 2, 2, 2, out)
 	near("Conv1D groups=2", out, []float32{11, 16, 22, 10, 13, -30, -40, 10 - 50, 20, 30})
 	out = make([]float32, 3)
-	Conv1D(in[:5], 1, 5, []float32{1, 10}, nil, 1, 2, 2, 1, 1, 1, out)
+	Conv1D(nil, in[:5], 1, 5, []float32{1, 10}, nil, 1, 2, 2, 1, 1, 1, out)
 	near("Conv1D stride=2", out, []float32{10, 32, 54})
 
 	// 1x3x4 input 1..12, 3x3 kernel of ones, stride 2, pad 1: sums over the
@@ -710,19 +735,19 @@ func TestConvAndBatchNorm(t *testing.T) {
 	img := []float32{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12}
 	ones := slices.Repeat([]float32{1}, 9)
 	out = make([]float32, 4)
-	Conv2D(img, 1, 3, 4, ones, []float32{100}, 1, 3, 3, 2, 2, 1, 1, out)
+	Conv2D(nil, img, 1, 3, 4, ones, []float32{100}, 1, 3, 3, 2, 2, 1, 1, out)
 	near("Conv2D stride=2", out, []float32{114, 130, 130, 154})
 	// The same with a kernel that is not symmetric, and stride 2x1 as in CAM++.
 	kernel := []float32{1, 2, 3, 4, 5, 6, 7, 8, 9}
 	out = make([]float32, 8)
-	Conv2D(img, 1, 3, 4, kernel, nil, 1, 3, 3, 2, 1, 1, 1, out)
+	Conv2D(nil, img, 1, 3, 4, kernel, nil, 1, 3, 3, 2, 1, 1, 1, out)
 	near("Conv2D stride=2x1", out, []float32{
 		5*1 + 6*2 + 8*5 + 9*6, 4*1 + 5*2 + 6*3 + 7*5 + 8*6 + 9*7, 4*2 + 5*3 + 6*4 + 7*6 + 8*7 + 9*8, 4*3 + 5*4 + 7*7 + 8*8,
 		2*5 + 3*6 + 5*9 + 6*10, 1*5 + 2*6 + 3*7 + 4*9 + 5*10 + 6*11, 1*6 + 2*7 + 3*8 + 4*10 + 5*11 + 6*12, 1*7 + 2*8 + 4*11 + 5*12,
 	})
 	// Two input and two output channels with a 1x1 kernel: a matrix product.
 	out = make([]float32, 4)
-	Conv2D([]float32{1, 2, 3, 4}, 2, 1, 2, []float32{1, 10, 2, 20}, []float32{0, 1}, 2, 1, 1, 1, 1, 0, 0, out)
+	Conv2D(nil, []float32{1, 2, 3, 4}, 2, 1, 2, []float32{1, 10, 2, 20}, []float32{0, 1}, 2, 1, 1, 1, 1, 0, 0, out)
 	near("Conv2D 1x1", out, []float32{31, 42, 63, 85})
 
 	x := []float32{1, 2, 3, 10, 20, 30}
@@ -731,6 +756,86 @@ func TestConvAndBatchNorm(t *testing.T) {
 	x = []float32{1, 2, 3, 4, 5, 6, 7, 8}
 	BatchNorm2D(x, 2, 2, 2, []float32{1, 2}, []float32{0, 5}, []float32{1, 6}, []float32{4, 1}, 0)
 	near("BatchNorm2D", x, []float32{0, 0.5, 1, 1.5, 3, 5, 7, 9})
+}
+
+// TestConvMatchesReference covers outputs around the length of a strip, edges
+// wider than the input and every option together.
+func TestConvMatchesReference(t *testing.T) {
+	rng, pool := rand.New(rand.NewPCG(21, 22)), newTestPool(t, 3)
+	for _, n := range []int{1, 2, 7, 63, 64, 65, 200} {
+		for _, c := range []struct{ size, stride, pad, dilation, groups int }{
+			{1, 1, 0, 1, 1}, {3, 1, 1, 1, 1}, {3, 1, 2, 2, 1}, {5, 2, 2, 1, 1}, {5, 3, 4, 2, 2}, {2, 1, 3, 3, 3}, {3, 1, 200, 1, 1},
+		} {
+			inC, outC := 2*c.groups, 3*c.groups
+			if n+2*c.pad <= c.dilation*(c.size-1) {
+				continue
+			}
+			outT := (n+2*c.pad-c.dilation*(c.size-1)-1)/c.stride + 1
+			in, w, bias := randVec(rng, inC*n, 1), randVec(rng, outC*2*c.size, 1), randVec(rng, outC, 1)
+			want := make([]float64, outC*outT)
+			for o := range outC {
+				for u := range outT {
+					sum := float64(bias[o])
+					for i := range 2 {
+						for k := range c.size {
+							if at := u*c.stride + k*c.dilation - c.pad; at >= 0 && at < n {
+								sum += float64(in[(o/3*2+i)*n+at]) * float64(w[(o*2+i)*c.size+k])
+							}
+						}
+					}
+					want[o*outT+u] = sum
+				}
+			}
+			got := make([]float32, outC*outT)
+			Conv1D(pool, in, inC, n, w, bias, outC, c.size, c.stride, c.pad, c.dilation, c.groups, got)
+			check(t, fmt.Sprintf("Conv1D n=%d %+v", n, c), got, want, 1e-5)
+		}
+
+		const inC, outC, inH, kH, kW = 2, 3, 5, 3, 2
+		for _, s := range [][4]int{{1, 1, 1, 1}, {2, 1, 1, 1}, {2, 2, 0, 1}, {1, 3, 2, 4}} {
+			sH, sW, pH, pW := s[0], s[1], s[2], s[3]
+			outH, outW := (inH+2*pH-kH)/sH+1, (n+2*pW-kW)/sW+1
+			in, w := randVec(rng, inC*inH*n, 1), randVec(rng, outC*inC*kH*kW, 1)
+			want := make([]float64, outC*outH*outW)
+			for j := range want {
+				o, y, x := j/(outH*outW), j/outW%outH, j%outW
+				for k := range inC * kH * kW {
+					i, row, col := k/(kH*kW), y*sH+k/kW%kH-pH, x*sW+k%kW-pW
+					if row >= 0 && row < inH && col >= 0 && col < n {
+						want[j] += float64(in[(i*inH+row)*n+col]) * float64(w[o*inC*kH*kW+k])
+					}
+				}
+			}
+			got := make([]float32, outC*outH*outW)
+			Conv2D(pool, in, inC, inH, n, w, nil, outC, kH, kW, sH, sW, pH, pW, got)
+			check(t, fmt.Sprintf("Conv2D n=%d %v", n, s), got, want, 1e-5)
+		}
+	}
+}
+
+func TestAvgPool1D(t *testing.T) {
+	x := []float32{1, 2, 3, 4, 5, 10, 20, 30, 40, -50} // two channels, T=5
+	for _, c := range []struct {
+		name   string
+		x      []float32
+		T, seg int
+		want   []float32
+	}{
+		{"partial last segment", x, 5, 2, []float32{1.5, 3.5, 5, 15, 35, -50}},
+		{"exact multiple", []float32{1, 2, 3, 4, 5, 6, 0, -1, 1, 2, 2, 8}, 6, 3, []float32{2, 5, 0, 4}},
+		{"longer than the input", x, 5, 100, []float32{3, 10}},
+		{"as long as the input", x, 5, 5, []float32{3, 10}},
+		{"single values", x, 5, 1, x},
+		{"no frames", nil, 0, 3, nil},
+		// In float32, adding these up one by one loses the 1.
+		{"cancelling values", []float32{1e8, 1, -1e8, 3, 0, 0}, 3, 3, []float32{1. / 3, 1}},
+	} {
+		got := make([]float32, len(c.want))
+		AvgPool1D(c.x, 2, c.T, c.seg, got)
+		if !slices.Equal(got, c.want) {
+			t.Errorf("%s: got %v, want %v", c.name, got, c.want)
+		}
+	}
 }
 
 func benchPools(b *testing.B, fn func(b *testing.B, p *Pool)) {

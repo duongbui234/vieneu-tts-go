@@ -28,7 +28,8 @@ const (
 	maxSampleRate = 384000
 )
 
-func checkSampleRate(rate int) error {
+// CheckSampleRate fails on sample rates that this package does not accept.
+func CheckSampleRate(rate int) error {
 	if rate < minSampleRate || rate > maxSampleRate {
 		return fmt.Errorf("sample rate %d Hz is outside %d to %d", rate, minSampleRate, maxSampleRate)
 	}
@@ -146,7 +147,7 @@ func parseFormat(b []byte) (*wavFormat, error) {
 	if f.channels == 0 {
 		return nil, errors.New("fmt chunk has no channels")
 	}
-	return f, checkSampleRate(f.sampleRate)
+	return f, CheckSampleRate(f.sampleRate)
 }
 
 func unsupported(found string) error {
@@ -239,7 +240,7 @@ func WriteWAV16(w io.Writer, samples []float32, sampleRate int) error {
 
 // wavHeader returns everything before the samples of a mono 16-bit file.
 func wavHeader(n, sampleRate int) ([]byte, error) {
-	if err := checkSampleRate(sampleRate); err != nil {
+	if err := CheckSampleRate(sampleRate); err != nil {
 		return nil, err
 	}
 	const rest = 36 // what the RIFF size counts besides the samples

@@ -4,10 +4,32 @@ permissions: {contents: read}
 concurrency: {group: spk, cancel-in-progress: true}
 jobs:
   spk:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    strategy: {fail-fast: false, matrix: {os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env: {CGO_ENABLED: 0, GOEXPERIMENT: simd}
     steps:
       - uses: actions/checkout@v7
-      - run: |
-          curl -sSfLo /tmp/s.onnx https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/speaker_encoder.onnx
-          sha256sum /tmp/s.onnx; python3 probe/onnxdump.py /tmp/s.onnx | sed 's/^/DUMP /'
+      - uses: actions/setup-go@v7
+        with: {go-version-file: go.mod, cache: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - if: runner.arch == 'X64'
+        run: echo GOAMD64=v3 >> $GITHUB_ENV
+      - name: reference
+        run: |
+          D=$HOME/m; mkdir -p $D
+          curl -sSfLo $D/speaker_encoder.onnx https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/speaker_encoder.onnx
+          python probe/onnxdump.py $D/speaker_encoder.onnx | grep 'dense/nonlinear/batchnorm/Constant' | sed 's/^/DUMP /'
+          python -m pip install -q vieneu==3.9.2 onnxruntime==1.32.0 numpy soundfile soxr huggingface_hub
+          P=$(python -c 'import vieneu,os;print(os.path.dirname(vieneu.__file__))'); ls $P/assets/samples | head -3
+          python probe/spkref.py $D $D/ref "$P/assets/samples/*.wav"
+          echo "VIENEU_TEST_SPEAKER_ONNX=$D/speaker_encoder.onnx" >> $GITHUB_ENV
+          echo "VIENEU_TEST_SPEAKER_REF=$D/ref" >> $GITHUB_ENV
+      - name: machine
+        run: (lscpu || sysctl -n machdep.cpu.brand_string hw.ncpu) | head -25
+      - run: go test ./internal/speaker -v
+      - if: always()
+        run: GOEXPERIMENT= go test ./internal/speaker -run Real -v | sed 's/PARITY/SCALAR/'
+      - if: always()
+        run: go test ./internal/speaker -run '^$' -bench . -benchmem

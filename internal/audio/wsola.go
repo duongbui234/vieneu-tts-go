@@ -60,7 +60,7 @@ func NewStreamTimeScaler(sampleRate int, speed float64) (*StreamTimeScaler, erro
 	if !(speed >= 0.5 && speed <= 2) {
 		return nil, fmt.Errorf("audio: speed %v is outside 0.5 to 2", speed)
 	}
-	if err := checkSampleRate(sampleRate); err != nil {
+	if err := CheckSampleRate(sampleRate); err != nil {
 		return nil, fmt.Errorf("audio: time scale: %w", err)
 	}
 	if speed >= 0.999 && speed <= 1.001 {

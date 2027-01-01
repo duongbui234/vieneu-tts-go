@@ -62,6 +62,8 @@ func TestKernelsStayInBounds(t *testing.T) {
 			keep()
 			GELUInPlace(dst)
 			keep()
+			ReLUInPlace(dst)
+			keep()
 			scores := place(make([]float32, 5))
 			CausalAttnHead(a, w, w, dst, scores, 0, 5, n, 1)
 			keep()

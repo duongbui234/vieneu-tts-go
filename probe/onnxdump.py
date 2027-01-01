@@ -41,6 +41,7 @@ def show(t):
     r = t["raw"]; val = ""
     if t["type"] == 7: val = list(struct.unpack(f"<{len(r)//8}q", r)) if r else t["other"]
     elif t["type"] == 1 and len(r) <= 16: val = list(struct.unpack(f"<{len(r)//4}f", r))
+    elif t["type"] == 1 and not t["name"]: w = struct.unpack(f"<{len(r)//4}f", r); val = ("min", min(w), "max", max(w))
     return f'{t["name"]} {t["dims"]} type{t["type"]} raw{len(r)} fd{t["nf"]} {val} {t["other"] if t["type"]!=7 else ""}'
 def attr(b):
     n, out = "", []

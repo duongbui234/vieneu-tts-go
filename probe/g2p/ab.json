@@ -1,0 +1,1010 @@
+[
+{
+"id": "en00-sea",
+"lang": "en",
+"text": "The weather is nice today, so we decided to walk to the office.",
+"ph": "ðə wˈɛðɚ ɪz nˈaɪs tədˈeɪ, sˈoʊ wiː dᵻsˈaɪdᵻd tuː wˈɔːk tuː ðə ˈɑːfɪs."
+},
+{
+"id": "en00-cmu",
+"lang": "en",
+"text": "The weather is nice today, so we decided to walk to the office.",
+"ph": "ðə wˈɛðɚ ɪz nˈaɪs tᵻdˈeɪ, sˈoʊ wiː dˌɪsˈaɪdᵻd tuː wˈɔːk tuː ðə ˈɔfɪs."
+},
+{
+"id": "en00-tho",
+"lang": "en",
+"text": "The weather is nice today, so we decided to walk to the office.",
+"ph": "ðə wˈɛðɚ ɪz nˈaɪs tədˈeɪ, sˈoʊ wiː dˌɪsˈaɪdɪd tuː wˈɔːk tuː ðə ˈɔːfɪs."
+},
+{
+"id": "en01-sea",
+"lang": "en",
+"text": "Please send me the report before lunch on Friday.",
+"ph": "plˈiːz sˈɛnd mˈiː ðə ɹᵻpˈɔːɹt bᵻfˈɔːɹ lˈʌntʃ ˈɔn fɹˈaɪdeɪ."
+},
+{
+"id": "en01-cmu",
+"lang": "en",
+"text": "Please send me the report before lunch on Friday.",
+"ph": "plˈiːz sˈɛnd mˈiː ðə ɹᵻpˈɔːɹt bᵻfˈɔːɹ lˈʌntʃ ˈɑːn fɹˈaɪdi."
+},
+{
+"id": "en01-tho",
+"lang": "en",
+"text": "Please send me the report before lunch on Friday.",
+"ph": "plˈiːz sˈɛnd mˈiː ðə ɹipˈɔːɹt bɪfˈɔːɹ lˈʌntʃ ˈɑːn fɹˈaɪdi."
+},
+{
+"id": "en02-sea",
+"lang": "en",
+"text": "Our new application runs on every phone and every computer.",
+"ph": "ˌaʊɚ nˈuː ˌæplɪkˈeɪʃən ɹˈʌnz ˈɔn ˈɛvɹi fˈoʊn ænd ˈɛvɹi kəmpjˈuːɾɚ."
+},
+{
+"id": "en02-cmu",
+"lang": "en",
+"text": "Our new application runs on every phone and every computer.",
+"ph": "ˌaʊɚ nˈuː ˌæplᵻkˈeɪʃən ɹˈʌnz ˈɑːn ˈɛvɚɹi fˈoʊn ænd ˈɛvɚɹi kəmpjˈuːɾɚ."
+},
+{
+"id": "en02-tho",
+"lang": "en",
+"text": "Our new application runs on every phone and every computer.",
+"ph": "ˌaʊɚ nˈuː ˌæpləkˈeɪʃən ɹˈʌnz ˈɑːn ˈɛvɚi fˈoʊn ænd ˈɛvɚi kəmpjˈuːɾɚ."
+},
+{
+"id": "en03-sea",
+"lang": "en",
+"text": "The manager asked the team to check the database again.",
+"ph": "ðə mˈænɪdʒɚ ˈæskt ðə tˈiːm tuː tʃˈɛk ðə dˈeɪɾəbˌeɪs ɐɡˈɛn."
+},
+{
+"id": "en03-cmu",
+"lang": "en",
+"text": "The manager asked the team to check the database again.",
+"ph": "ðə mˈænədʒɚ ˈæskt ðə tˈiːm tuː tʃˈɛk ðə dˈeɪɾəbˌeɪs ɐɡˈɛn."
+},
+{
+"id": "en03-tho",
+"lang": "en",
+"text": "The manager asked the team to check the database again.",
+"ph": "ðə mˈænədʒɚ ˈæskt ðə tˈiːm tuː tʃˈɛk ðə dˈeɪɾəbˌeɪs əɡˈɛn."
+},
+{
+"id": "en04-sea",
+"lang": "en",
+"text": "She bought three bottles of water and a small umbrella.",
+"ph": "ʃiː bˈɔːt θɹˈiː bˈɑːɾəlz ʌv wˈɔːɾɚ ænd ɐ smˈɔːl ʌmbɹˈɛlə."
+},
+{
+"id": "en04-cmu",
+"lang": "en",
+"text": "She bought three bottles of water and a small umbrella.",
+"ph": "ʃiː bˈɑːt θɹˈiː bˈɑːɾəlz ʌv wˈɔːɾɚ ænd ɐ smˈɔːl ɐmbɹˈɛlə."
+},
+{
+"id": "en04-tho",
+"lang": "en",
+"text": "She bought three bottles of water and a small umbrella.",
+"ph": "ʃiː bˈɑːt θɹˈiː bˈɑːɾəlz ʌv wˈɔːɾɚ ænd ɐ smˈɔːl əmbɹˈɛlə."
+},
+{
+"id": "en05-sea",
+"lang": "en",
+"text": "You can change the password in the settings menu.",
+"ph": "juː kˈæn tʃˈeɪndʒ ðə pˈæswɜːd ˈɪn ðə sˈɛɾɪŋz mˈɛnjuː."
+},
+{
+"id": "en05-cmu",
+"lang": "en",
+"text": "You can change the password in the settings menu.",
+"ph": "juː kˈæn tʃˈeɪndʒ ðə pˈæswɜːd ɛn ðə sˈɛɾɪŋz mˈɛnjuː."
+},
+{
+"id": "en05-tho",
+"lang": "en",
+"text": "You can change the password in the settings menu.",
+"ph": "juː kˈæn tʃˈeɪndʒ ðə pˈæswˌɜːd ɪn ðə sˈɛɾɪŋz mˈɛnjuː."
+},
+{
+"id": "en06-sea",
+"lang": "en",
+"text": "This camera takes beautiful pictures at night.",
+"ph": "ðˈɪs kˈæmɹə tˈeɪks bjˈuːɾifəl pˈɪktʃɚz æt nˈaɪt."
+},
+{
+"id": "en06-cmu",
+"lang": "en",
+"text": "This camera takes beautiful pictures at night.",
+"ph": "ðˈɪs kˈæmɚɹə tˈeɪks bjˈuːɾᵻfəl pˈɪktʃɚz æt nˈaɪt."
+},
+{
+"id": "en06-tho",
+"lang": "en",
+"text": "This camera takes beautiful pictures at night.",
+"ph": "ðˈɪs kˈæmɚə tˈeɪks bjˈuːɾəfəl pˈɪktʃɚz æt nˈaɪt."
+},
+{
+"id": "en07-sea",
+"lang": "en",
+"text": "He forgot to charge the battery before the trip.",
+"ph": "hiː fɚɡˈɑːt tuː tʃˈɑːɹdʒ ðə bˈæɾɚɹi bᵻfˈɔːɹ ðə tɹˈɪp."
+},
+{
+"id": "en07-cmu",
+"lang": "en",
+"text": "He forgot to charge the battery before the trip.",
+"ph": "hiː fɚɡˈɑːt tuː tʃˈɑːɹdʒ ðə bˈæɾɚɹi bᵻfˈɔːɹ ðə tɹˈɪp."
+},
+{
+"id": "en07-tho",
+"lang": "en",
+"text": "He forgot to charge the battery before the trip.",
+"ph": "hiː fɚɡˈɑːt tuː tʃˈɑːɹdʒ ðə bˈæɾɚi bɪfˈɔːɹ ðə tɹˈɪp."
+},
+{
+"id": "en08-sea",
+"lang": "en",
+"text": "The children were playing football behind the school.",
+"ph": "ðə tʃˈɪldɹən wɜː plˈeɪɪŋ fˈʊtbɔːl bᵻhˈaɪnd ðə skˈuːl."
+},
+{
+"id": "en08-cmu",
+"lang": "en",
+"text": "The children were playing football behind the school.",
+"ph": "ðə tʃˈɪldɹən wɜː plˈeɪɪŋ fˈʊtbɔːl bᵻhˈaɪnd ðə skˈuːl."
+},
+{
+"id": "en08-tho",
+"lang": "en",
+"text": "The children were playing football behind the school.",
+"ph": "ðə tʃˈɪldɹən wɜː plˈeɪɪŋ fˈʊtbˌɔːl bɪhˈaɪnd ðə skˈuːl."
+},
+{
+"id": "en09-sea",
+"lang": "en",
+"text": "We need a faster server and more memory for this project.",
+"ph": "wiː nˈiːd ɐ fˈæstɚ sˈɜːvɚ ænd mˈɔːɹ mˈɛmɚɹi fɔːɹ ðˈɪs pɹˈɑːdʒɛkt."
+},
+{
+"id": "en09-cmu",
+"lang": "en",
+"text": "We need a faster server and more memory for this project.",
+"ph": "wiː nˈiːd ɐ fˈæstɚ sˈɜːvɚ ænd mˈɔːɹ mˈɛmɚɹi fɔːɹ ðˈɪs pɹˈɑːdʒɛkt."
+},
+{
+"id": "en09-tho",
+"lang": "en",
+"text": "We need a faster server and more memory for this project.",
+"ph": "wiː nˈiːd ɐ fˈæstɚ sˈɜːvɚ ænd mˈɔːɹ mˈɛmɚi fɔːɹ ðˈɪs pɹˈɑːdʒɛkt."
+},
+{
+"id": "en10-sea",
+"lang": "en",
+"text": "My favorite restaurant is closed on Monday evening.",
+"ph": "mˈaɪ fˈeɪvɚɹᵻt ɹˈɛstɹɑːnt ɪz klˈoʊzd ˈɔn mˈʌndeɪ ˈiːvnɪŋ."
+},
+{
+"id": "en10-cmu",
+"lang": "en",
+"text": "My favorite restaurant is closed on Monday evening.",
+"ph": "mˈaɪ fˈeɪvɚɹˌɪt ɹˈɛstɚɹˌɑːnt ɪz klˈoʊzd ˈɑːn mˈʌndi ˈiːvnɪŋ."
+},
+{
+"id": "en10-tho",
+"lang": "en",
+"text": "My favorite restaurant is closed on Monday evening.",
+"ph": "mˈaɪ fˈeɪvɚɪt ɹˈɛstɚˌɑːnt ɪz klˈoʊzd ˈɑːn mˈʌndi ˈiːvnɪŋ."
+},
+{
+"id": "en11-sea",
+"lang": "en",
+"text": "The doctor told him to drink more water and sleep early.",
+"ph": "ðə dˈɑːktɚ tˈoʊld hˌɪm tuː dɹˈɪŋk mˈɔːɹ wˈɔːɾɚ ænd slˈiːp ˈɜːli."
+},
+{
+"id": "en11-cmu",
+"lang": "en",
+"text": "The doctor told him to drink more water and sleep early.",
+"ph": "ðə dˈɑːktɚ tˈoʊld hˌɪm tuː dɹˈɪŋk mˈɔːɹ wˈɔːɾɚ ænd slˈiːp ˈɜːli."
+},
+{
+"id": "en11-tho",
+"lang": "en",
+"text": "The doctor told him to drink more water and sleep early.",
+"ph": "ðə dˈɑːktɚ tˈoʊld hˌɪm tuː dɹˈɪŋk mˈɔːɹ wˈɔːɾɚ ænd slˈiːp ˈɜːli."
+},
+{
+"id": "en12-sea",
+"lang": "en",
+"text": "Many people watch videos on the internet every day.",
+"ph": "mˈɛni pˈiːpəl wˈɑːtʃ vˈɪdɪoʊz ˈɔn ðə ˈɪntɚnˌɛt ˈɛvɹi dˈeɪ."
+},
+{
+"id": "en12-cmu",
+"lang": "en",
+"text": "Many people watch videos on the internet every day.",
+"ph": "mˈɛni pˈiːpəl wˈɑːtʃ vˈɪdɪˌoʊz ˈɑːn ðə ˈɪntɚnˌɛt ˈɛvɚɹi dˈeɪ."
+},
+{
+"id": "en12-tho",
+"lang": "en",
+"text": "Many people watch videos on the internet every day.",
+"ph": "mˈɛni pˈiːpəl wˈɑːtʃ vˈɪdioʊz ˈɑːn ðə ˈɪntɚnˌɛt ˈɛvɚi dˈeɪ."
+},
+{
+"id": "en13-sea",
+"lang": "en",
+"text": "The package will arrive at the airport tomorrow morning.",
+"ph": "ðə pˈækɪdʒ wˈɪl ɚɹˈaɪv æt ðə ˈɛɹpɔːɹt təmˈɑːɹoʊ mˈɔːɹnɪŋ."
+},
+{
+"id": "en13-cmu",
+"lang": "en",
+"text": "The package will arrive at the airport tomorrow morning.",
+"ph": "ðə pˈækədʒ wˈɪl ɚɹˈaɪv æt ðə ˈɛɹpɔːɹt təmˈɑːɹoʊ mˈɔːɹnɪŋ."
+},
+{
+"id": "en13-tho",
+"lang": "en",
+"text": "The package will arrive at the airport tomorrow morning.",
+"ph": "ðə pˈækədʒ wˈɪl ɚˈaɪv æt ðə ˈɛɹpˌɔːɹt təmˈɑːɹˌoʊ mˈɔːɹnɪŋ."
+},
+{
+"id": "en14-sea",
+"lang": "en",
+"text": "They opened a coffee shop near the central market.",
+"ph": "ðeɪ ˈoʊpənd ɐ kˈɔfi ʃˈɑːp nˈɪɹ ðə sˈɛntɹəl mˈɑːɹkɪt."
+},
+{
+"id": "en14-cmu",
+"lang": "en",
+"text": "They opened a coffee shop near the central market.",
+"ph": "ðeɪ ˈoʊpənd ɐ kˈɔfi ʃˈɑːp nˈɪɹ ðə sˈɛntɹəl mˈɑːɹkɪt."
+},
+{
+"id": "en14-tho",
+"lang": "en",
+"text": "They opened a coffee shop near the central market.",
+"ph": "ðeɪ ˈoʊpənd ɐ kˈɑːfi ʃˈɑːp nˈɪɹ ðə sˈɛntɹəl mˈɑːɹkət."
+},
+{
+"id": "en15-sea",
+"lang": "en",
+"text": "The developer fixed a serious problem in the login page.",
+"ph": "ðə dɪvˈɛləpɚ fˈɪkst ɐ sˈɪɹiəs pɹˈɑːbləm ˈɪn ðə lˈɑːɡɪn pˈeɪdʒ."
+},
+{
+"id": "en15-cmu",
+"lang": "en",
+"text": "The developer fixed a serious problem in the login page.",
+"ph": "ðə dɪvˈɛləpɚ fˈɪkst ɐ sˈɪɹiəs pɹˈɑːbləm ɛn ðə lˈɑːɡɪn pˈeɪdʒ."
+},
+{
+"id": "en15-tho",
+"lang": "en",
+"text": "The developer fixed a serious problem in the login page.",
+"ph": "ðə dɪvˈɛləpɚ fˈɪkst ɐ sˈɪɹiəs pɹˈɑːbləm ɪn ðə lˈɔːɡˌɪn pˈeɪdʒ."
+},
+{
+"id": "en16-sea",
+"lang": "en",
+"text": "I would like to reserve a table for four people.",
+"ph": "ˈaɪ wˈʊd lˈaɪk tuː ɹɪzˈɜːv ɐ tˈeɪbəl fɔːɹ fˈɔːɹ pˈiːpəl."
+},
+{
+"id": "en16-cmu",
+"lang": "en",
+"text": "I would like to reserve a table for four people.",
+"ph": "ˈaɪ wˈʊd lˈaɪk tuː ɹɪzˈɜːv ɐ tˈeɪbəl fɔːɹ fˈɔːɹ pˈiːpəl."
+},
+{
+"id": "en16-tho",
+"lang": "en",
+"text": "I would like to reserve a table for four people.",
+"ph": "ˈaɪ wˈʊd lˈaɪk tuː ɹɪzˈɜːv ɐ tˈeɪbəl fɔːɹ fˈɔːɹ pˈiːpəl."
+},
+{
+"id": "en17-sea",
+"lang": "en",
+"text": "The company announced a discount for loyal customers.",
+"ph": "ðə kˈʌmpəni ɐnˈaʊnst ɐ dˈɪskaʊnt fɔːɹ lˈɔɪəl kˈʌstəmɚz."
+},
+{
+"id": "en17-cmu",
+"lang": "en",
+"text": "The company announced a discount for loyal customers.",
+"ph": "ðə kˈʌmpəni ʌnˈaʊnst ɐ dɪskˈaʊnt fɔːɹ lˈɔɪəl kˈʌstəmɚz."
+},
+{
+"id": "en17-tho",
+"lang": "en",
+"text": "The company announced a discount for loyal customers.",
+"ph": "ðə kˈʌmpənˌiː ənˈaʊnst ɐ dɪskˈaʊnt fɔːɹ lˈɔɪəl kˈʌstəmɚz."
+},
+{
+"id": "en18-sea",
+"lang": "en",
+"text": "Press the green button to start the machine.",
+"ph": "pɹˈɛs ðə ɡɹˈiːn bˈʌʔn̩ tuː stˈɑːɹt ðə məʃˈiːn."
+},
+{
+"id": "en18-cmu",
+"lang": "en",
+"text": "Press the green button to start the machine.",
+"ph": "pɹˈɛs ðə ɡɹˈiːn bˈʌɾən tuː stˈɑːɹt ðə məʃˈiːn."
+},
+{
+"id": "en18-tho",
+"lang": "en",
+"text": "Press the green button to start the machine.",
+"ph": "pɹˈɛs ðə ɡɹˈiːn bˈʌɾən tuː stˈɑːɹt ðə məʃˈiːn."
+},
+{
+"id": "en19-sea",
+"lang": "en",
+"text": "Her brother works for a large insurance company in London.",
+"ph": "hɜː bɹˈʌðɚ wˈɜːks fɔːɹ ɐ lˈɑːɹdʒ ɪnʃˈʊɹɹəns kˈʌmpəni ˈɪn lˈʌndən."
+},
+{
+"id": "en19-cmu",
+"lang": "en",
+"text": "Her brother works for a large insurance company in London.",
+"ph": "hɜː bɹˈʌðɚ wˈɜːks fɔːɹ ɐ lˈɑːɹdʒ ɪnʃˈʊɹɹəns kˈʌmpəni ɛn lˈʌndən."
+},
+{
+"id": "en19-tho",
+"lang": "en",
+"text": "Her brother works for a large insurance company in London.",
+"ph": "hɜː bɹˈʌðɚ wˈɜːks fɔːɹ ɐ lˈɑːɹdʒ ˌɪnʃˈʊɹəns kˈʌmpənˌiː ɪn lˈʌndən."
+},
+{
+"id": "en20-sea",
+"lang": "en",
+"text": "The movie was longer than I expected, but the music was great.",
+"ph": "ðə mˈuːvi wʌz lˈɔŋɡɚ ðɐn ˈaɪ ɛkspˈɛktᵻd, bˌʌt ðə mjˈuːzɪk wʌz ɡɹˈeɪt."
+},
+{
+"id": "en20-cmu",
+"lang": "en",
+"text": "The movie was longer than I expected, but the music was great.",
+"ph": "ðə mˈuːvi wʌz lˈɔŋɡɚ ðɐn ˈaɪ ɛkspˈɛktᵻd, bˌʌt ðə mjˈuːzɪk wʌz ɡɹˈeɪt."
+},
+{
+"id": "en20-tho",
+"lang": "en",
+"text": "The movie was longer than I expected, but the music was great.",
+"ph": "ðə mˈuːvi wʌz lˈɔːŋɡɚ ðɐn ˈaɪ ɪkspˈɛktəd, bˌʌt ðə mjˈuːzɪk wʌz ɡɹˈeɪt."
+},
+{
+"id": "en21-sea",
+"lang": "en",
+"text": "Students must bring a dictionary and a calculator to the exam.",
+"ph": "stˈuːdənts mˈʌst bɹˈɪŋ ɐ dˈɪkʃənˌɛɹi ænd ɐ kˈælkjʊlˌeɪɾɚ tuː ðə ɛɡzˈæm."
+},
+{
+"id": "en21-cmu",
+"lang": "en",
+"text": "Students must bring a dictionary and a calculator to the exam.",
+"ph": "stˈuːdənts mˈʌst bɹˈɪŋ ɐ dˈɪkʃənˌɛɹi ænd ɐ kˈælkjʊlˌeɪɾɚ tuː ðə ɛɡzˈæm."
+},
+{
+"id": "en21-tho",
+"lang": "en",
+"text": "Students must bring a dictionary and a calculator to the exam.",
+"ph": "stˈuːdənts mˈʌst bɹˈɪŋ ɐ dˈɪkʃənˌɛɹi ænd ɐ kˈælkjəlˌeɪɾɚ tuː ðə ɪɡzˈæm."
+},
+{
+"id": "en22-sea",
+"lang": "en",
+"text": "The train leaves the station at half past seven.",
+"ph": "ðə tɹˈeɪn lˈiːvz ðə stˈeɪʃən æt hˈæf pˈæst sˈɛvən."
+},
+{
+"id": "en22-cmu",
+"lang": "en",
+"text": "The train leaves the station at half past seven.",
+"ph": "ðə tɹˈeɪn lˈiːvz ðə stˈeɪʃən æt hˈæf pˈæst sˈɛvən."
+},
+{
+"id": "en22-tho",
+"lang": "en",
+"text": "The train leaves the station at half past seven.",
+"ph": "ðə tɹˈeɪn lˈiːvz ðə stˈeɪʃən æt hˈæf pˈæst sˈɛvən."
+},
+{
+"id": "en23-sea",
+"lang": "en",
+"text": "Download the file and copy it to another folder.",
+"ph": "dˈaʊnloʊd ðə fˈaɪl ænd kˈɑːpi ɪt tuː ɐnˈʌðɚ fˈoʊldɚ."
+},
+{
+"id": "en23-cmu",
+"lang": "en",
+"text": "Download the file and copy it to another folder.",
+"ph": "dˈaʊnloʊd ðə fˈaɪl ænd kˈɑːpi ɪt tuː ʌnˈʌðɚ fˈoʊldɚ."
+},
+{
+"id": "en23-tho",
+"lang": "en",
+"text": "Download the file and copy it to another folder.",
+"ph": "dˈaʊnlˌoʊd ðə fˈaɪl ænd kˈɑːpi ɪt tuː ənˈʌðɚ fˈoʊldɚ."
+},
+{
+"id": "en24-sea",
+"lang": "en",
+"text": "The garden is full of yellow flowers in the summer.",
+"ph": "ðə ɡˈɑːɹdən ɪz fˈʊl ʌv jˈɛloʊ flˈaʊɚz ˈɪn ðə sˈʌmɚ."
+},
+{
+"id": "en24-cmu",
+"lang": "en",
+"text": "The garden is full of yellow flowers in the summer.",
+"ph": "ðə ɡˈɑːɹdən ɪz fˈʊl ʌv jˈɛloʊ flˈaʊɚz ɛn ðə sˈʌmɚ."
+},
+{
+"id": "en24-tho",
+"lang": "en",
+"text": "The garden is full of yellow flowers in the summer.",
+"ph": "ðə ɡˈɑːɹdən ɪz fˈʊl ʌv jˈɛloʊ flˈaʊɚz ɪn ðə sˈʌmɚ."
+},
+{
+"id": "en25-sea",
+"lang": "en",
+"text": "He wrote a short message and closed the window.",
+"ph": "hiː ɹˈoʊt ɐ ʃˈɔːɹt mˈɛsɪdʒ ænd klˈoʊzd ðə wˈɪndoʊ."
+},
+{
+"id": "en25-cmu",
+"lang": "en",
+"text": "He wrote a short message and closed the window.",
+"ph": "hiː ɹˈoʊt ɐ ʃˈɔːɹt mˈɛsədʒ ænd klˈoʊzd ðə wˈɪndoʊ."
+},
+{
+"id": "en25-tho",
+"lang": "en",
+"text": "He wrote a short message and closed the window.",
+"ph": "hiː ɹˈoʊt ɐ ʃˈɔːɹt mˈɛsədʒ ænd klˈoʊzd ðə wˈɪndoʊ."
+},
+{
+"id": "en26-sea",
+"lang": "en",
+"text": "This product is made of plastic and aluminum.",
+"ph": "ðˈɪs pɹˈɑːdʌkt ɪz mˈeɪd ʌv plˈæstɪk ænd ɐlˈuːmɪnəm."
+},
+{
+"id": "en26-cmu",
+"lang": "en",
+"text": "This product is made of plastic and aluminum.",
+"ph": "ðˈɪs pɹˈɑːdɪkt ɪz mˈeɪd ʌv plˈæstɪk ænd ɐlˈuːmənəm."
+},
+{
+"id": "en26-tho",
+"lang": "en",
+"text": "This product is made of plastic and aluminum.",
+"ph": "ðˈɪs pɹˈɑːdəkt ɪz mˈeɪd ʌv plˈæstɪk ænd əlˈuːmənəm."
+},
+{
+"id": "en27-sea",
+"lang": "en",
+"text": "The president visited the hospital yesterday afternoon.",
+"ph": "ðə pɹˈɛzɪdənt vˈɪzɪɾᵻd ðə hˈɑːspɪɾəl jˈɛstɚdˌeɪ ˌæftɚnˈuːn."
+},
+{
+"id": "en27-cmu",
+"lang": "en",
+"text": "The president visited the hospital yesterday afternoon.",
+"ph": "ðə pɹˈɛzᵻdənt vˈɪzɪɾᵻd ðə hˈɑːspɪɾəl jˈɛstɚdˌeɪ ˈæftɚnˈuːn."
+},
+{
+"id": "en27-tho",
+"lang": "en",
+"text": "The president visited the hospital yesterday afternoon.",
+"ph": "ðə pɹˈɛzədˌɛnt vˈɪzɪɾɪd ðə hˈɑːspˌɪɾəl jˈɛstɚdˌeɪ ˌæftɚnˈuːn."
+},
+{
+"id": "en28-sea",
+"lang": "en",
+"text": "Turn left at the traffic light and continue straight ahead.",
+"ph": "tˈɜːn lˈɛft æt ðə tɹˈæfɪk lˈaɪt ænd kəntˈɪnjuː stɹˈeɪt ɐhˈɛd."
+},
+{
+"id": "en28-cmu",
+"lang": "en",
+"text": "Turn left at the traffic light and continue straight ahead.",
+"ph": "tˈɜːn lˈɛft æt ðə tɹˈæfɪk lˈaɪt ænd kəntˈɪnjuː stɹˈeɪt ɐhˈɛd."
+},
+{
+"id": "en28-tho",
+"lang": "en",
+"text": "Turn left at the traffic light and continue straight ahead.",
+"ph": "tˈɜːn lˈɛft æt ðə tɹˈæfɪk lˈaɪt ænd kəntˈɪnjuː stɹˈeɪt əhˈɛd."
+},
+{
+"id": "en29-sea",
+"lang": "en",
+"text": "Our customers often complain about the delivery service.",
+"ph": "ˌaʊɚ kˈʌstəmɚz ˈɔfən kəmplˈeɪn ɐbˈaʊt ðə dᵻlˈɪvɚɹi sˈɜːvɪs."
+},
+{
+"id": "en29-cmu",
+"lang": "en",
+"text": "Our customers often complain about the delivery service.",
+"ph": "ˌaʊɚ kˈʌstəmɚz ˈɔfən kəmplˈeɪn ɐbˈaʊt ðə dᵻlˈɪvɚɹi sˈɜːvɪs."
+},
+{
+"id": "en29-tho",
+"lang": "en",
+"text": "Our customers often complain about the delivery service.",
+"ph": "ˌaʊɚ kˈʌstəmɚz ˈɔːfən kəmplˈeɪn əbˈaʊt ðə dɪlˈɪvɚi sˈɜːvəs."
+},
+{
+"id": "en30-sea",
+"lang": "en",
+"text": "The engineer explained how the network protects private information.",
+"ph": "ðə ˌɛndʒɪnˈɪɹ ɛksplˈeɪnd hˈaʊ ðə nˈɛtwɜːk pɹətˈɛkts pɹˈaɪvət ˌɪnfɚmˈeɪʃən."
+},
+{
+"id": "en30-cmu",
+"lang": "en",
+"text": "The engineer explained how the network protects private information.",
+"ph": "ðə ˈɛndʒənˈɪɹ ɛksplˈeɪnd hˈaʊ ðə nˈɛtwɜːk pɹətˈɛkts pɹˈaɪvət ɪnfɚmˈeɪʃən."
+},
+{
+"id": "en30-tho",
+"lang": "en",
+"text": "The engineer explained how the network protects private information.",
+"ph": "ðə ˈɛndʒənˈɪɹ ɪksplˈeɪnd hˈaʊ ðə nˈɛtwˌɜːk pɹətˈɛkts pɹˈaɪvət ˌɪnfɚmˈeɪʃən."
+},
+{
+"id": "en31-sea",
+"lang": "en",
+"text": "You should save the document before you restart the computer.",
+"ph": "juː ʃˈʊd sˈeɪv ðə dˈɑːkjuːmənt bᵻfˈɔːɹ juː ɹᵻstˈɑːɹt ðə kəmpjˈuːɾɚ."
+},
+{
+"id": "en31-cmu",
+"lang": "en",
+"text": "You should save the document before you restart the computer.",
+"ph": "juː ʃˈʊd sˈeɪv ðə dˈɑːkjəmɛnt bᵻfˈɔːɹ juː ɹᵻstˈɑːɹt ðə kəmpjˈuːɾɚ."
+},
+{
+"id": "en31-tho",
+"lang": "en",
+"text": "You should save the document before you restart the computer.",
+"ph": "juː ʃˈʊd sˈeɪv ðə dˈɑːkjəmɛnt bɪfˈɔːɹ juː ɹistˈɑːɹt ðə kəmpjˈuːɾɚ."
+},
+{
+"id": "en32-sea",
+"lang": "en",
+"text": "A gentle wind was blowing across the empty beach.",
+"ph": "ɐ dʒˈɛntəl wˈɪnd wʌz blˈoʊɪŋ əkɹˈɑːs ðə ˈɛmpti bˈiːtʃ."
+},
+{
+"id": "en32-cmu",
+"lang": "en",
+"text": "A gentle wind was blowing across the empty beach.",
+"ph": "ɐ dʒˈɛntəl wˈaɪnd wʌz blˈoʊɪŋ ɐkɹˈɔs ðə ˈɛmpti bˈiːtʃ."
+},
+{
+"id": "en32-tho",
+"lang": "en",
+"text": "A gentle wind was blowing across the empty beach.",
+"ph": "ɐ dʒˈɛntəl wˈaɪnd wʌz blˈoʊɪŋ əkɹˈɔːs ðə ˈɛmpti bˈiːtʃ."
+},
+{
+"id": "en33-sea",
+"lang": "en",
+"text": "The museum has a famous collection of ancient weapons.",
+"ph": "ðə mjuːzˈiəm hˈæz ɐ fˈeɪməs kəlˈɛkʃən ʌv ˈeɪntʃənt wˈɛpənz."
+},
+{
+"id": "en33-cmu",
+"lang": "en",
+"text": "The museum has a famous collection of ancient weapons.",
+"ph": "ðə mjuːzˈiːəm hˈæz ɐ fˈeɪməs kəlˈɛkʃən ʌv ˈeɪnʃənt wˈɛpənz."
+},
+{
+"id": "en33-tho",
+"lang": "en",
+"text": "The museum has a famous collection of ancient weapons.",
+"ph": "ðə mjuːzˈiːəm hˈæz ɐ fˈeɪməs kəlˈɛkʃən ʌv ˈeɪntʃənt wˈɛpənz."
+},
+{
+"id": "en34-sea",
+"lang": "en",
+"text": "We discussed the budget for advertising and marketing.",
+"ph": "wiː dɪskˈʌst ðə bˈʌdʒɪt fɔːɹ ˈædvɚtˌaɪzɪŋ ænd mˈɑːɹkɪɾɪŋ."
+},
+{
+"id": "en34-cmu",
+"lang": "en",
+"text": "We discussed the budget for advertising and marketing.",
+"ph": "wiː dɪskˈʌst ðə bˈʌdʒɪt fɔːɹ ˈædvɚtˌaɪzɪŋ ænd mˈɑːɹkɪtɪŋ."
+},
+{
+"id": "en34-tho",
+"lang": "en",
+"text": "We discussed the budget for advertising and marketing.",
+"ph": "wiː dɪskˈʌst ðə bˈʌdʒɪt fɔːɹ ˈædvɚtˌaɪzɪŋ ænd mˈɑːɹkəɾɪŋ."
+},
+{
+"id": "en35-sea",
+"lang": "en",
+"text": "The teacher gave every student a blue notebook.",
+"ph": "ðə tˈiːtʃɚ ɡˈeɪv ˈɛvɹi stˈuːdənt ɐ blˈuː nˈoʊtbʊk."
+},
+{
+"id": "en35-cmu",
+"lang": "en",
+"text": "The teacher gave every student a blue notebook.",
+"ph": "ðə tˈiːtʃɚ ɡˈeɪv ˈɛvɚɹi stˈuːdənt ɐ blˈuː nˈoʊtbʊk."
+},
+{
+"id": "en35-tho",
+"lang": "en",
+"text": "The teacher gave every student a blue notebook.",
+"ph": "ðə tˈiːtʃɚ ɡˈeɪv ˈɛvɚi stˈuːdənt ɐ blˈuː nˈoʊtbˌʊk."
+},
+{
+"id": "en36-sea",
+"lang": "en",
+"text": "It is dangerous to swim in the river after heavy rain.",
+"ph": "ɪt ɪz dˈeɪndʒɚɹəs tuː swˈɪm ˈɪn ðə ɹˈɪvɚ ˈæftɚ hˈɛvi ɹˈeɪn."
+},
+{
+"id": "en36-cmu",
+"lang": "en",
+"text": "It is dangerous to swim in the river after heavy rain.",
+"ph": "ɪt ɪz dˈeɪndʒɚɹəs tuː swˈɪm ɛn ðə ɹˈɪvɚ ˈæftɚ hˈɛvi ɹˈeɪn."
+},
+{
+"id": "en36-tho",
+"lang": "en",
+"text": "It is dangerous to swim in the river after heavy rain.",
+"ph": "ɪt ɪz dˈeɪndʒɚəs tuː swˈɪm ɪn ðə ɹˈɪvɚ ˈæftɚ hˈɛvi ɹˈeɪn."
+},
+{
+"id": "en37-sea",
+"lang": "en",
+"text": "The library offers free wireless access to all visitors.",
+"ph": "ðə lˈaɪbɹɛɹi ˈɔfɚz fɹˈiː wˈaɪɚləs ˈæksɛs tuː ˈɔːl vˈɪzɪɾɚz."
+},
+{
+"id": "en37-cmu",
+"lang": "en",
+"text": "The library offers free wireless access to all visitors.",
+"ph": "ðə lˈaɪbɹɛɹi ˈɔfɚz fɹˈiː wˈaɪɚɹlɪs ˈæksɛs tuː ˈɔːl vˈɪzɪɾɚz."
+},
+{
+"id": "en37-tho",
+"lang": "en",
+"text": "The library offers free wireless access to all visitors.",
+"ph": "ðə lˈaɪbɹɛɹˌiː ˈɔːfɚz fɹˈiː wˈaɪɹlɪs ˈæksˌɛs tuː ˈɔːl vˈɪzɪɾɚz."
+},
+{
+"id": "en38-sea",
+"lang": "en",
+"text": "Our partner in Singapore signed the contract last week.",
+"ph": "ˌaʊɚ pˈɑːɹtnɚ ˈɪn sˈɪŋɡɐpˌɔːɹ sˈaɪnd ðə kˈɑːntɹækt lˈæst wˈiːk."
+},
+{
+"id": "en38-cmu",
+"lang": "en",
+"text": "Our partner in Singapore signed the contract last week.",
+"ph": "ˌaʊɚ pˈɑːɹtnɚ ɛn sˈɪŋəpɔːɹ sˈaɪnd ðə kˈɑːntɹækt lˈæst wˈiːk."
+},
+{
+"id": "en38-tho",
+"lang": "en",
+"text": "Our partner in Singapore signed the contract last week.",
+"ph": "ˌaʊɚ pˈɑːɹtnɚ ɪn sˈɪŋəpˌɔːɹ sˈaɪnd ðə kˈɑːntɹˌækt lˈæst wˈiːk."
+},
+{
+"id": "en39-sea",
+"lang": "en",
+"text": "The kitchen needs a new refrigerator and a bigger sink.",
+"ph": "ðə kˈɪtʃən nˈiːdz ɐ nˈuː ɹᵻfɹˈɪdʒɚɹˌeɪɾɚ ænd ɐ bˈɪɡɚ sˈɪŋk."
+},
+{
+"id": "en39-cmu",
+"lang": "en",
+"text": "The kitchen needs a new refrigerator and a bigger sink.",
+"ph": "ðə kˈɪtʃən nˈiːdz ɐ nˈuː ɹəfɹˈɪdʒɚɹˌeɪɾɚ ænd ɐ bˈɪɡɚ sˈɪŋk."
+},
+{
+"id": "en39-tho",
+"lang": "en",
+"text": "The kitchen needs a new refrigerator and a bigger sink.",
+"ph": "ðə kˈɪtʃən nˈiːdz ɐ nˈuː ɹəfɹˈɪdʒɚˌeɪɾɚ ænd ɐ bˈɪɡɚ sˈɪŋk."
+},
+{
+"id": "en40-sea",
+"lang": "en",
+"text": "This function returns an error when the value is negative.",
+"ph": "ðˈɪs fˈʌŋkʃən ɹᵻtˈɜːnz æn ˈɛɹɚ wˌɛn ðə vˈæljuː ɪz nˈɛɡətˌɪv."
+},
+{
+"id": "en40-cmu",
+"lang": "en",
+"text": "This function returns an error when the value is negative.",
+"ph": "ðˈɪs fˈʌŋkʃən ɹɪtˈɜːnz æn ˈɛɹɚ wˌɛn ðə vˈæljuː ɪz nˈɛɡətɪv."
+},
+{
+"id": "en40-tho",
+"lang": "en",
+"text": "This function returns an error when the value is negative.",
+"ph": "ðˈɪs fˈʌŋkʃən ɹɪtˈɜːnz æn ˈɛɹɚ wˌɛn ðə vˈæljuː ɪz nˈɛɡəɾɪv."
+},
+{
+"id": "en41-sea",
+"lang": "en",
+"text": "The factory produces electric motors for bicycles.",
+"ph": "ðə fˈæktɚɹi pɹədˈuːsᵻz ᵻlˈɛktɹɪk mˈoʊɾɚz fɔːɹ bˈaɪsɪkəlz."
+},
+{
+"id": "en41-cmu",
+"lang": "en",
+"text": "The factory produces electric motors for bicycles.",
+"ph": "ðə fˈæktɚɹi pɹədˈuːsᵻz ᵻlˈɛktɹɪk mˈoʊɾɚz fɔːɹ bˈaɪsɪkəlz."
+},
+{
+"id": "en41-tho",
+"lang": "en",
+"text": "The factory produces electric motors for bicycles.",
+"ph": "ðə fˈæktɚi pɹədˈuːsəz ɪlˈɛktɹɪk mˈoʊɾɚz fɔːɹ bˈaɪsɪkəlz."
+},
+{
+"id": "en42-sea",
+"lang": "en",
+"text": "Most tourists visit the old quarter and the cathedral.",
+"ph": "mˈoʊst tˈʊɹɹɪsts vˈɪzɪt ðə ˈoʊld kwˈɔːɹɾɚ ænd ðə kɐθˈiːdɹəl."
+},
+{
+"id": "en42-cmu",
+"lang": "en",
+"text": "Most tourists visit the old quarter and the cathedral.",
+"ph": "mˈoʊst tɚɹɹəsts vˈɪzɪt ðə ˈoʊld kwˈɔːɹɾɚ ænd ðə koʊθˈiːdɹəl."
+},
+{
+"id": "en42-tho",
+"lang": "en",
+"text": "Most tourists visit the old quarter and the cathedral.",
+"ph": "mˈoʊst tˈʊɹəsts vˈɪzɪt ðə ˈoʊld kwˈɔːɹtɚ ænd ðə kəθˈiːdɹəl."
+},
+{
+"id": "en43-sea",
+"lang": "en",
+"text": "He practiced the piano for several hours without a break.",
+"ph": "hiː pɹˈæktɪst ðə piˈænoʊ fɔːɹ sˈɛvɹəl ˈaʊɚz wɪðˈaʊt ɐ bɹˈeɪk."
+},
+{
+"id": "en43-cmu",
+"lang": "en",
+"text": "He practiced the piano for several hours without a break.",
+"ph": "hiː pɹˈæktəst ðə pɪˈænoʊ fɔːɹ sˈɛvɹəl ˈaʊɚz wɪθˈaʊt ɐ bɹˈeɪk."
+},
+{
+"id": "en43-tho",
+"lang": "en",
+"text": "He practiced the piano for several hours without a break.",
+"ph": "hiː pɹˈæktəst ðə piˈænoʊ fɔːɹ sˈɛvɹəl ˈaʊɚz wɪθˈaʊt ɐ bɹˈeɪk."
+},
+{
+"id": "en44-sea",
+"lang": "en",
+"text": "The website was slow because the cache was disabled.",
+"ph": "ðə wˈɛbsaɪt wʌz slˈoʊ bɪkˈʌz ðə kˈæʃ wʌz dˌɪsˈeɪbəld."
+},
+{
+"id": "en44-cmu",
+"lang": "en",
+"text": "The website was slow because the cache was disabled.",
+"ph": "ðə wˈɛbsaɪt wʌz slˈoʊ bɪkˈɔːz ðə kˈæʃ wʌz dɪsˈeɪbəld."
+},
+{
+"id": "en44-tho",
+"lang": "en",
+"text": "The website was slow because the cache was disabled.",
+"ph": "ðə wˈɛbsˌaɪt wʌz slˈoʊ bɪkˈɔːz ðə kˈæʃ wʌz dɪsˈeɪbəld."
+},
+{
+"id": "en45-sea",
+"lang": "en",
+"text": "Please remember to turn off the lights when you leave.",
+"ph": "plˈiːz ɹᵻmˈɛmbɚ tuː tˈɜːn ˈɔf ðə lˈaɪts wˌɛn juː lˈiːv."
+},
+{
+"id": "en45-cmu",
+"lang": "en",
+"text": "Please remember to turn off the lights when you leave.",
+"ph": "plˈiːz ɹᵻmˈɛmbɚ tuː tˈɜːn ˈɔf ðə lˈaɪts wˌɛn juː lˈiːv."
+},
+{
+"id": "en45-tho",
+"lang": "en",
+"text": "Please remember to turn off the lights when you leave.",
+"ph": "plˈiːz ɹɪmˈɛmbɚ tuː tˈɜːn ˈɔːf ðə lˈaɪts wˌɛn juː lˈiːv."
+},
+{
+"id": "en46-sea",
+"lang": "en",
+"text": "The judge rejected the proposal without any explanation.",
+"ph": "ðə dʒˈʌdʒ ɹᵻdʒˈɛktᵻd ðə pɹəpˈoʊzəl wɪðˈaʊt ˌɛni ɛksplɐnˈeɪʃən."
+},
+{
+"id": "en46-cmu",
+"lang": "en",
+"text": "The judge rejected the proposal without any explanation.",
+"ph": "ðə dʒˈʌdʒ ɹɪdʒˈɛktᵻd ðə pɹəpˈoʊzəl wɪθˈaʊt ˌɛni ɛksplənˈeɪʃən."
+},
+{
+"id": "en46-tho",
+"lang": "en",
+"text": "The judge rejected the proposal without any explanation.",
+"ph": "ðə dʒˈʌdʒ ɹɪdʒˈɛktɪd ðə pɹəpˈoʊzəl wɪθˈaʊt ˌɛni ˌɛksplənˈeɪʃən."
+},
+{
+"id": "en47-sea",
+"lang": "en",
+"text": "Fresh vegetables are cheaper at the local market.",
+"ph": "fɹˈɛʃ vˈɛdʒɪɾəbəlz ɑːɹ tʃˈiːpɚ æt ðə lˈoʊkəl mˈɑːɹkɪt."
+},
+{
+"id": "en47-cmu",
+"lang": "en",
+"text": "Fresh vegetables are cheaper at the local market.",
+"ph": "fɹˈɛʃ vˈɛdʒɪtəbəlz ɑːɹ tʃˈiːpɚ æt ðə lˈoʊkəl mˈɑːɹkɪt."
+},
+{
+"id": "en47-tho",
+"lang": "en",
+"text": "Fresh vegetables are cheaper at the local market.",
+"ph": "fɹˈɛʃ vˈɛdʒtəbəlz ɑːɹ tʃˈiːpɚ æt ðə lˈoʊkəl mˈɑːɹkət."
+},
+{
+"id": "en48-sea",
+"lang": "en",
+"text": "The pilot announced that the flight would be delayed.",
+"ph": "ðə pˈaɪlət ɐnˈaʊnst ðˈæt ðə flˈaɪt wˈʊd bˈiː dᵻlˈeɪd."
+},
+{
+"id": "en48-cmu",
+"lang": "en",
+"text": "The pilot announced that the flight would be delayed.",
+"ph": "ðə pˈaɪlᵻt ʌnˈaʊnst ðˈæt ðə flˈaɪt wˈʊd bˈiː dᵻlˈeɪd."
+},
+{
+"id": "en48-tho",
+"lang": "en",
+"text": "The pilot announced that the flight would be delayed.",
+"ph": "ðə pˈaɪlət ənˈaʊnst ðˈæt ðə flˈaɪt wˈʊd bˈiː dɪlˈeɪd."
+},
+{
+"id": "en49-sea",
+"lang": "en",
+"text": "Our software supports multiple languages and currencies.",
+"ph": "ˌaʊɚ sˈɔftwɛɹ səpˈɔːɹts mˌʌltɪpəl lˈæŋɡwɪdʒᵻz ænd kˈɜːɹənsiz."
+},
+{
+"id": "en49-cmu",
+"lang": "en",
+"text": "Our software supports multiple languages and currencies.",
+"ph": "ˌaʊɚ sˈɔftwɛɹ səpˈɔːɹts mˈʌltɐpəl lˈæŋɡwədʒᵻz ænd kˈɜːɹənsiz."
+},
+{
+"id": "en49-tho",
+"lang": "en",
+"text": "Our software supports multiple languages and currencies.",
+"ph": "ˌaʊɚ sˈɔːftwˌɛɹ səpˈɔːɹts mˈʌltəpəl lˈæŋɡwədʒəz ænd kˈɜːənsiz."
+},
+{
+"id": "vi00-sea",
+"lang": "vi",
+"text": "Anh ấy là một họa sĩ nổi tiếng.",
+"ph": "ˈe-ɲ ˈəɪɜ lˌaː2 mˈo6t̪ hˈoaː6 sˈi5 nˈo4j t̪ˈiɛɜŋ."
+},
+{
+"id": "vi00-sua",
+"lang": "vi",
+"text": "Anh ấy là một họa sĩ nổi tiếng.",
+"ph": "ˈe-ɲ ˈəɪɜ lˌaː2 mˈo6t̪ hwˈaː6 sˈi5 nˈo4j t̪ˈiɛɜŋ."
+},
+{
+"id": "vi01-sea",
+"lang": "vi",
+"text": "Thảm họa thiên nhiên xảy ra thường xuyên.",
+"ph": "tˈaː4m hˈoaː6 tˈiɛn ɲˈiɛn sˈa4j ɹˈaː tˈyə2ŋ swˈiɛn."
+},
+{
+"id": "vi01-sua",
+"lang": "vi",
+"text": "Thảm họa thiên nhiên xảy ra thường xuyên.",
+"ph": "tˈaː4m hwˈaː6 tˈiɛn ɲˈiɛn sˈa4j ɹˈaː tˈyə2ŋ swˈiɛn."
+},
+{
+"id": "vi02-sea",
+"lang": "vi",
+"text": "Hắn đe dọa mọi người trong làng.",
+"ph": "hˈaɜn ɗˈɛ zˈoaː6 mˌɔ6j ŋˈyə2j tʃˈɔŋ lˈaː2ŋ."
+},
+{
+"id": "vi02-sua",
+"lang": "vi",
+"text": "Hắn đe dọa mọi người trong làng.",
+"ph": "hˈaɜn ɗˈɛ zwˈaː6 mˌɔ6j ŋˈyə2j tʃˈɔŋ lˈaː2ŋ."
+},
+{
+"id": "vi03-sea",
+"lang": "vi",
+"text": "Cuốn sách có nhiều hình minh họa đẹp.",
+"ph": "kˈuəɜn sˈe-ɜc kˈɔɜ ɲˈiɛ2w hˈi2ɲ mˈiɲ hˈoaː6 ɗˈɛ6p."
+},
+{
+"id": "vi03-sua",
+"lang": "vi",
+"text": "Cuốn sách có nhiều hình minh họa đẹp.",
+"ph": "kˈuəɜn sˈe-ɜc kˈɔɜ ɲˈiɛ2w hˈi2ɲ mˈiɲ hwˈaː6 ɗˈɛ6p."
+},
+{
+"id": "vi04-sea",
+"lang": "vi",
+"text": "Buổi tọa đàm diễn ra vào chiều nay.",
+"ph": "bˈuə4j t̪ˈoaː6 ɗˈaː2m zˈiɛ5n ɹˈaː vˈaː2w tʃˈiɛ2w nˈaj."
+},
+{
+"id": "vi04-sua",
+"lang": "vi",
+"text": "Buổi tọa đàm diễn ra vào chiều nay.",
+"ph": "bˈuə4j t̪wˈaː6 ɗˈaː2m zˈiɛ5n ɹˈaː vˈaː2w tʃˈiɛ2w nˈaj."
+},
+{
+"id": "vi05-sea",
+"lang": "vi",
+"text": "Khách sạn tọa lạc ngay trung tâm thành phố.",
+"ph": "xˈe-ɜc sˈaː6n t̪ˈoaː6 lˈaː6c ŋˈaj tʃˈuŋ t̪ˈəm tˈe-2ɲ fˈoɜ."
+},
+{
+"id": "vi05-sua",
+"lang": "vi",
+"text": "Khách sạn tọa lạc ngay trung tâm thành phố.",
+"ph": "xˈe-ɜc sˈaː6n t̪wˈaː6 lˈaː6c ŋˈaj tʃˈuŋ t̪ˈəm tˈe-2ɲ fˈoɜ."
+},
+{
+"id": "vi06-sea",
+"lang": "vi",
+"text": "Cô ấy học ngành thiết kế đồ họa.",
+"ph": "kˈo ˈəɪɜ hˈɔ6k ŋˈe-2ɲ tˈiɛɜt̪ kˈeɜ ɗˈo2 hˈoaː6."
+},
+{
+"id": "vi06-sua",
+"lang": "vi",
+"text": "Cô ấy học ngành thiết kế đồ họa.",
+"ph": "kˈo ˈəɪɜ hˈɔ6k ŋˈe-2ɲ tˈiɛɜt̪ kˈeɜ ɗˈo2 hwˈaː6."
+},
+{
+"id": "vi07-sea",
+"lang": "vi",
+"text": "Đừng dọa em bé như vậy.",
+"ph": "ɗˈy2ŋ zˈoaː6 ˈɛm bˈɛɜ ɲˌy vˈəɪ6."
+},
+{
+"id": "vi07-sua",
+"lang": "vi",
+"text": "Đừng dọa em bé như vậy.",
+"ph": "ɗˈy2ŋ zwˈaː6 ˈɛm bˈɛɜ ɲˌy vˈəɪ6."
+},
+{
+"id": "vi08-sea",
+"lang": "vi",
+"text": "Ông ta bị đày đọa suốt nhiều năm.",
+"ph": "ˈoŋ t̪ˈaː bˌi6 ɗˈa2j ɗˈoaː6 sˈuəɜt̪ ɲˈiɛ2w nˈam."
+},
+{
+"id": "vi08-sua",
+"lang": "vi",
+"text": "Ông ta bị đày đọa suốt nhiều năm.",
+"ph": "ˈoŋ t̪ˈaː bˌi6 ɗˈa2j ɗwˈaː6 sˈuəɜt̪ ɲˈiɛ2w nˈam."
+}
+]

@@ -1,0 +1,25 @@
+name: g2p-ab
+on:
+  push:
+    branches: [claude/project-thread-50vgpu]
+    paths: [probe/g2p/ab.json, probe/g2p/asr.py, .github/workflows/g2p-ab.yml]
+permissions: {contents: read}
+jobs:
+  ab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env: {CGO_ENABLED: 0, GOEXPERIMENT: simd, GOAMD64: v3}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with: {go-version-file: go.mod, cache: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: |
+          python -m pip install -q sherpa-onnx==2.0.4 numpy
+          mkdir -p /tmp/out /tmp/models; cd /tmp/models
+          for m in sherpa-onnx-whisper-small.en sherpa-onnx-zipformer-vi-2025-04-20; do
+            curl -fsSL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$m.tar.bz2 | tar xj; done; ls /tmp/models/*
+      - run: go run ./cmd/vieneu download 2>&1 | tail -3
+      - run: PROBE_OUT=/tmp/out go test . -run TestProbeAB -v -count=1 -timeout 40m | tail -5; ls /tmp/out | wc -l
+      - run: python probe/g2p/asr.py /tmp/out /tmp/models

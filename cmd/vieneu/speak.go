@@ -1,0 +1,222 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
+	"syscall"
+	"time"
+	"unicode/utf8"
+
+	vieneu "github.com/duongbui234/vieneu-tts-go"
+)
+
+const textHelp = `The text is the arguments, or a UTF-8 file if that is the only argument and its
+name ends in .txt, or else the standard input. If the text starts with a dash,
+put -- before it.
+`
+
+const speakHelp = `Writes the speech for a text to a file, when all of it is done.
+` + textHelp + `
+  vieneu speak "Xin chào các bạn." --voice doan_trang --out chao.wav
+  vieneu speak chuong-1.txt --speed 1.2 --out chuong-1.wav
+`
+
+const streamHelp = `Writes the speech for a text to the standard output while it is being made, as
+signed 16-bit little-endian samples of one channel at 48 kHz, for a player:
+
+  vieneu stream "Xin chào các bạn." | aplay -f S16_LE -r 48000 -c 1
+  vieneu stream chuong-1.txt | ffplay -f s16le -sample_rate 48000 -nodisp -autoexit -
+
+` + textHelp
+
+// requestFlags adds the flags for a voice, and returns what makes a request of them and
+// the text.
+func (a *app) requestFlags(flags *flag.FlagSet) func(ctx context.Context, args []string) (vieneu.Request, error) {
+	voice := flags.String("voice", "", "`NAME` of a voice, see \"vieneu voices\" (default xuan_vinh)")
+	clip := flags.String("ref-audio", "", "`FILE.wav` with 3 to 8 s of speech, to clone its voice for this text only")
+	speed := flags.Float64("speed", 1, "`FACTOR` from 0.5 to 2 (default 1)")
+	seed := flags.Uint64("seed", 0, "`NUMBER` that makes the speech repeatable (default 0, for other speech each time)")
+	return func(ctx context.Context, args []string) (req vieneu.Request, err error) {
+		if err := checkSpeed(*speed); err != nil {
+			return req, badUsage("%v", err)
+		}
+		if *voice != "" && *clip != "" {
+			return req, badUsage("give --voice or --ref-audio, not both")
+		}
+		req = vieneu.Request{Voice: *voice, Speed: *speed, Seed: *seed}
+		if *clip != "" {
+			if req.RefAudioWAV, err = os.ReadFile(*clip); err != nil {
+				return req, err
+			}
+		}
+		req.Text, err = a.readText(ctx, args)
+		return req, err
+	}
+}
+
+func (a *app) readText(ctx context.Context, args []string) (string, error) {
+	text, from := strings.Join(args, " "), "the text"
+	switch {
+	case len(args) == 0 || len(args) == 1 && args[0] == "-":
+		if isTerminal(a.stdin) {
+			return "", badUsage("no text: give it as an argument, as a .txt file, or through a pipe")
+		}
+		data, err := readAll(ctx, a.stdin)
+		if err != nil {
+			return "", err
+		}
+		text, from = string(data), "the standard input"
+	case len(args) == 1 && strings.HasSuffix(text, ".txt"):
+		_, err := os.Stat(text)
+		if err != nil && strings.ContainsAny(text, " \n") {
+			break // a sentence that ends with the name of a file
+		}
+		// A wrong name is an error here, as nobody wants to hear it.
+		data, err := os.ReadFile(text)
+		if err != nil {
+			return "", err
+		}
+		text, from = string(data), text
+	}
+	if !utf8.ValidString(text) {
+		return "", fmt.Errorf("%s is not UTF-8", from)
+	}
+	text = strings.TrimPrefix(text, "\ufeff") // from editors on Windows
+	if strings.TrimSpace(text) == "" {
+		return "", fmt.Errorf("%s is empty", from)
+	}
+	return text, nil
+}
+
+// readAll is io.ReadAll for a reader that may never end, which cannot be interrupted.
+func readAll(ctx context.Context, r io.Reader) ([]byte, error) {
+	var b bytes.Buffer
+	done := make(chan error, 1)
+	go func() {
+		_, err := b.ReadFrom(r)
+		done <- err
+	}()
+	select {
+	case err := <-done:
+		return b.Bytes(), err
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
+}
+
+func (a *app) speakCommand(flags *flag.FlagSet) func(ctx context.Context, args []string) error {
+	opts, request := engineFlags(flags), a.requestFlags(flags)
+	out := flags.String("out", "vieneu.wav", "`FILE` to write, or - for the standard output (default vieneu.wav)")
+	format := flags.String("format", "wav", "`FORMAT` of the file, wav (default) or pcm, as from \"vieneu stream\"")
+	return func(ctx context.Context, args []string) error {
+		if *format != "wav" && *format != "pcm" {
+			return badUsage("--format is %q, want wav or pcm", *format)
+		}
+		if *out == "-" && isTerminal(a.stdout) {
+			return badUsage("the standard output is a terminal; give a file with --out")
+		}
+		if *out != "-" {
+			if err := checkOut(*out); err != nil {
+				return err
+			}
+		}
+		req, err := request(ctx, args)
+		if err != nil {
+			return err
+		}
+		e, err := a.openEngine(ctx, opts)
+		if err != nil {
+			return err
+		}
+		defer e.Close()
+		start := time.Now()
+		speech, err := e.Synthesize(ctx, req)
+		if err != nil {
+			return err
+		}
+		took := time.Since(start)
+		write := speech.WriteWAV
+		if *format == "pcm" {
+			write = func(w io.Writer) error {
+				_, err := w.Write(speech.PCM16LE())
+				return err
+			}
+		}
+		if *out == "-" {
+			return write(a.stdout)
+		}
+		if err := writeFile(*out, write); err != nil {
+			return err
+		}
+		fmt.Fprintf(a.stderr, "%s: %.1f s of speech, made in %.1f s\n", *out, speech.Duration().Seconds(), took.Seconds())
+		return nil
+	}
+}
+
+// checkOut finds the usual mistakes in the name of a file before the work for it.
+func checkOut(path string) error {
+	if info, err := os.Stat(path); err == nil && info.IsDir() {
+		return fmt.Errorf("%s is a directory", path)
+	}
+	_, err := os.Stat(filepath.Dir(path))
+	return err
+}
+
+// writeFile writes a file under another name first, so that there is never half a file.
+func writeFile(path string, write func(w io.Writer) error) error {
+	info, err := os.Stat(path)
+	if err == nil && !info.Mode().IsRegular() { // as /dev/null, which must stay what it is
+		return create(path, write)
+	}
+	temp := fmt.Sprintf("%s.tmp.%d", path, os.Getpid())
+	err = create(temp, write)
+	if err == nil {
+		err = os.Rename(temp, path)
+	}
+	if err != nil {
+		os.Remove(temp)
+	}
+	return err
+}
+
+func create(path string, write func(w io.Writer) error) error {
+	f, err := os.Create(path)
+	if err != nil {
+		return err
+	}
+	return errors.Join(write(f), f.Close())
+}
+
+func (a *app) streamCommand(flags *flag.FlagSet) func(ctx context.Context, args []string) error {
+	opts, request := engineFlags(flags), a.requestFlags(flags)
+	return func(ctx context.Context, args []string) error {
+		if isTerminal(a.stdout) {
+			return badUsage("the standard output is a terminal; add a player, such as: | aplay -f S16_LE -r 48000 -c 1")
+		}
+		req, err := request(ctx, args)
+		if err != nil {
+			return err
+		}
+		e, err := a.openEngine(ctx, opts)
+		if err != nil {
+			return err
+		}
+		defer e.Close()
+		err = e.SynthesizeStream(ctx, req, func(c vieneu.Chunk) error {
+			part := vieneu.Audio{Samples: c.Samples, SampleRate: c.SampleRate}
+			_, err := a.stdout.Write(part.PCM16LE())
+			return err
+		})
+		if errors.Is(err, syscall.EPIPE) { // where SIGPIPE has not ended the program
+			return nil // somebody has closed the player
+		}
+		return err
+	}
+}

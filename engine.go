@@ -304,6 +304,9 @@ func (r *Request) settings() (opts v3turbo.GenerateOptions, speed float64, err e
 	case voices > 1:
 		err = errors.New("vieneu: a request can have only one of Voice, CustomVoice and RefAudioWAV")
 	}
+	if err != nil {
+		err = invalidInput{err}
+	}
 	return opts, speed, err
 }
 
@@ -352,7 +355,7 @@ func (e *Engine) prepare(ctx context.Context, text string) ([]passage, error) {
 		}
 	}
 	if len(passages) == 0 {
-		return nil, errors.New("vieneu: the text has nothing to say")
+		return nil, invalidInput{errors.New("vieneu: the text has nothing to say")}
 	}
 	return passages, nil
 }
@@ -376,7 +379,7 @@ func (e *Engine) voiceOf(ctx context.Context, r *Request) (*Voice, error) {
 		v := *r.CustomVoice
 		v.RefCodes, v.SpeakerEmb = slices.Clone(v.RefCodes), slices.Clone(v.SpeakerEmb)
 		if err := v.check(); err != nil {
-			return nil, fmt.Errorf("vieneu: CustomVoice: %w", err)
+			return nil, invalidInput{fmt.Errorf("vieneu: CustomVoice: %w", err)}
 		}
 		return &v, nil
 	}
@@ -526,7 +529,7 @@ func (e *Engine) CloneVoice(ctx context.Context, wavData []byte) (*Voice, error)
 func (e *Engine) clone(ctx context.Context, wavData []byte) (*Voice, error) {
 	samples, rate, err := audio.ReadWAV(bytes.NewReader(wavData))
 	if err != nil {
-		return nil, fmt.Errorf("vieneu: %w", err)
+		return nil, invalidInput{fmt.Errorf("vieneu: %w", err)}
 	}
 	encoder, err := e.voiceEncoder(ctx)
 	if err != nil {
@@ -538,7 +541,11 @@ func (e *Engine) clone(ctx context.Context, wavData []byte) (*Voice, error) {
 	defer func() { <-e.turn }()
 	emb, err := encoder.Extract(samples, rate)
 	if err != nil {
-		return nil, fmt.Errorf("vieneu: clone a voice: %w", err)
+		err = fmt.Errorf("vieneu: clone a voice: %w", err)
+		if errors.Is(err, speaker.ErrTooLittleSound) {
+			err = invalidInput{err}
+		}
+		return nil, err
 	}
 	if seconds := float64(len(audio.TrimSilence(samples, rate))) / float64(rate); seconds < minCloneSeconds {
 		e.logger.Warn("vieneu: a clip with little speech may give a poor voice; 3 to 8 s are best",

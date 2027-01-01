@@ -61,11 +61,22 @@ var (
 	// ErrSIMDRequired means that [Options].RequireSIMD is set in a build without vector
 	// instructions.
 	ErrSIMDRequired = errors.New("vieneu: this build has no SIMD kernels")
+	// ErrInvalidInput means that an engine was given something that cannot work: a text
+	// with nothing to say, a number out of its range, more than one voice, a clip that is
+	// not a WAV file it can read or has too little sound, or an unusable voice or name for
+	// one. The message of the error says which. An unknown voice is ErrUnknownVoice.
+	ErrInvalidInput = errors.New("vieneu: invalid input")
 	// ErrUnknownVoice means that there is no voice with the name.
 	ErrUnknownVoice = errors.New("vieneu: unknown voice")
 	// ErrClosed means that the engine has been closed.
 	ErrClosed = errors.New("vieneu: the engine is closed")
 )
+
+// invalidInput makes an error ErrInvalidInput without a change of its text.
+type invalidInput struct{ error }
+
+func (e invalidInput) Is(target error) bool { return target == ErrInvalidInput }
+func (e invalidInput) Unwrap() error        { return e.error }
 
 // SIMDEnabled reports whether this build uses the vector instructions of the processor.
 // Without them the engine is many times slower.

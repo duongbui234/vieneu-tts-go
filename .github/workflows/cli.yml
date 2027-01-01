@@ -1,0 +1,27 @@
+name: cli
+on: push
+permissions: {contents: read}
+concurrency: {group: cli, cancel-in-progress: true}
+jobs:
+  cli:
+    strategy: {fail-fast: false, matrix: {os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env: {CGO_ENABLED: 0, GOEXPERIMENT: simd}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with: {go-version-file: go.mod, cache: false}
+      - if: runner.arch == 'X64'
+        run: echo GOAMD64=v3 >> $GITHUB_ENV
+      - run: go build -o /tmp/vieneu ./cmd/vieneu && ls -l /tmp/vieneu && (file /tmp/vieneu || true)
+      - name: download
+        run: |
+          /tmp/vieneu speak "chưa tải" ; echo "OUT exit $?"
+          time /tmp/vieneu download 2>&1 | tail -15
+          time /tmp/vieneu download 2>&1 | tail -5
+      - name: commands
+        run: bash probe/cli.sh
+      - name: server
+        if: always()
+        run: python3 probe/http_probe.py

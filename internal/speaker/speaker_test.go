@@ -653,6 +653,10 @@ func TestExtractErrors(t *testing.T) {
 		if err == nil || got != nil || !strings.Contains(err.Error(), c.want) {
 			t.Errorf("%s: %v, error %v, want one about %q", what, got, err, c.want)
 		}
+		little := strings.Contains(c.want, "silent") || strings.Contains(c.want, "45 ms")
+		if errors.Is(err, ErrTooLittleSound) != little {
+			t.Errorf("%s: %v is ErrTooLittleSound: %v", what, err, !little)
+		}
 	}
 	extract(t, e, loud(720), 16000)
 	if _, err := e.embed(make([]float32, 2*80), 2); err == nil {

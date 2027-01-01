@@ -1,5 +1,5 @@
 name: kernel
-on: {push: {branches: [claude/project-thread-3m3sp6]}}
+on: workflow_dispatch
 permissions: {contents: read}
 concurrency: {group: kernel, cancel-in-progress: true}
 jobs:

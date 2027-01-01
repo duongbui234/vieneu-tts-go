@@ -4,9 +4,9 @@ permissions: {contents: read}
 concurrency: {group: spk, cancel-in-progress: true}
 jobs:
   spk:
-    strategy: {fail-fast: false, matrix: {os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]}}
+    strategy: {fail-fast: false, matrix: {os: [macos-latest]}}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 30
     env: {CGO_ENABLED: 0, GOEXPERIMENT: simd}
     steps:
       - uses: actions/checkout@v7

@@ -287,7 +287,7 @@ func TestMatMulQ8F32Transpose(t *testing.T) {
 	rng := rand.New(rand.NewPCG(17, 18))
 	pools := []*Pool{nil, newTestPool(t, 1), newTestPool(t, 4)}
 	// The first three are large enough for the pool at any M.
-	for _, d := range [][2]int{{97, 768}, {37, 3072}, {21, 4128}, {1, 32}, {2, 64}, {3, 96}, {7, 32}, {131, 256}} {
+	for _, d := range [][2]int{{97, 768}, {37, 3072}, {21, 4128}, {1, 32}, {2, 64}, {3, 96}, {7, 32}, {131, 256}, {3, 0}} {
 		rows, cols := d[0], d[1]
 		w, x := randQ8(rng, rows, cols), randVec(rng, 64*cols, 1)
 		var want []float64
@@ -444,13 +444,15 @@ func TestRoPE(t *testing.T) {
 func TestThreadCountDoesNotChangeResults(t *testing.T) {
 	rng := rand.New(rand.NewPCG(5, 6))
 	q8, f32 := randQ8(rng, 1027, 768), randF32(rng, 1027, 257)
-	xq, xf := randVec(rng, 5*768, 1), randVec(rng, 5*257, 1)
+	long := randQ8(rng, 1027, 3072) // the kernel splits rows of this length
+	xq, xf, xl := randVec(rng, 5*768, 1), randVec(rng, 5*257, 1), randVec(rng, 5*3072, 1)
 	run := func(p *Pool) []float32 {
-		y := make([]float32, 12*1027)
+		y := make([]float32, 17*1027)
 		MatVecQ8F32(p, q8, xq[:768], y[:1027])
 		MatVecF32(p, f32, xf[:257], y[1027:2*1027])
 		MatMulF32Transpose(p, xf, 5, f32, y[2*1027:7*1027])
-		MatMulQ8F32Transpose(p, xq, 5, q8, y[7*1027:])
+		MatMulQ8F32Transpose(p, xq, 5, q8, y[7*1027:12*1027])
+		MatMulQ8F32Transpose(p, xl, 5, long, y[12*1027:])
 		return y
 	}
 	want := run(nil)

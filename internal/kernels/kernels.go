@@ -95,8 +95,14 @@ func MatMulQ8F32Transpose(p *Pool, x []float32, M int, w *gguf.Q8Matrix, y []flo
 	if M < 0 || w.Cols != 32*w.Blocks || len(w.Scales) != n || len(w.Qs) != n || len(x) != M*w.Cols || len(y) != M*w.Rows {
 		badShape("MatMulQ8F32Transpose", M, w.Rows, w.Cols, len(w.Scales), len(w.Qs), len(x), len(y))
 	}
-	if M == 1 {
+	switch {
+	case M == 0:
+		return
+	case M == 1:
 		MatVecQ8F32(p, w, x, y)
+		return
+	case w.Cols == 0: // q8MulRows would leave y as it is
+		clear(y)
 		return
 	}
 	if !p.worthwhile(M * w.Rows * w.Cols) {

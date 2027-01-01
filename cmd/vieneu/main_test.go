@@ -135,6 +135,7 @@ func TestWrongUsage(t *testing.T) {
 		{"stream a --speed 0.4", "0.5 to 2"},
 		{"speak a --seed -1", "-seed"},
 		{"speak a --format mp3", `"mp3"`},
+		{"speak a --out=", "--out"},
 		{"speak a --voice x --ref-audio " + clip, "--ref-audio"},
 		{"stream a --out x.wav", "-out"},
 		{"clone --name me", "one WAV file"},
@@ -332,6 +333,132 @@ func TestSpeakWritesTheFile(t *testing.T) {
 	}
 }
 
+// TestSpeakWritesThroughLinks also has links like /dev/stdout, which lead to an open file.
+func TestSpeakWritesThroughLinks(t *testing.T) {
+	t.Chdir(t.TempDir())
+	want := string(pcm(ramp(24_000)))
+	speak := func(t *testing.T, target string) (code int, stderr string) {
+		t.Helper()
+		link := strings.ReplaceAll(t.Name(), "/", "_")
+		if err := os.Symlink(target, link); err != nil {
+			t.Skip(err)
+		}
+		code, _, stderr = new(program).run(t, "speak", "Chào.", "--format=pcm", "--out", link)
+		if got, err := os.Readlink(link); err != nil || got != target {
+			t.Errorf("the link leads to %q, error %v", got, err)
+		}
+		return code, stderr
+	}
+	holds := func(t *testing.T, path string) {
+		t.Helper()
+		if data, err := os.ReadFile(path); err != nil || string(data) != want {
+			t.Errorf("%d bytes, error %v", len(data), err)
+		}
+	}
+	if err := errors.Join(os.Mkdir("dir", 0o700), os.WriteFile("dir/old", []byte("old"), 0o600)); err != nil {
+		t.Fatal(err)
+	}
+	t.Run("file", func(t *testing.T) {
+		if code, stderr := speak(t, "dir/old"); code != 0 {
+			t.Error(stderr)
+		}
+		holds(t, "dir/old")
+	})
+	t.Run("nothing", func(t *testing.T) {
+		if code, stderr := speak(t, "dir/new"); code != 0 {
+			t.Error(stderr)
+		}
+		holds(t, "dir/new")
+	})
+	if entries, _ := os.ReadDir("dir"); len(entries) != 2 {
+		t.Errorf("files %v", entries)
+	}
+
+	if runtime.GOOS == "windows" {
+		return
+	}
+	t.Run("open file", func(t *testing.T) {
+		f, err := os.Create("open")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer f.Close()
+		if code, stderr := speak(t, fmt.Sprintf("/dev/fd/%d", f.Fd())); code != 0 {
+			t.Error(stderr)
+		}
+		holds(t, "open")
+	})
+	t.Run("pipe", func(t *testing.T) {
+		r, w, err := os.Pipe()
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer r.Close()
+		got := make(chan string)
+		go func() {
+			data, _ := io.ReadAll(r)
+			got <- string(data)
+		}()
+		code, stderr := speak(t, fmt.Sprintf("/dev/fd/%d", w.Fd()))
+		w.Close()
+		if data := <-got; code != 0 || data != want {
+			t.Errorf("exit code %d, %d bytes, %s", code, len(data), stderr)
+		}
+	})
+	t.Run("closed pipe", func(t *testing.T) {
+		r, w, err := os.Pipe()
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer w.Close()
+		r.Close()
+		if code, stderr := speak(t, fmt.Sprintf("/dev/fd/%d", w.Fd())); code != 1 || !strings.Contains(stderr, "broken pipe") {
+			t.Errorf("exit code %d, %q", code, stderr)
+		}
+	})
+}
+
+func TestSpeakKeepsPermissions(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows has other permissions")
+	}
+	t.Chdir(t.TempDir())
+	// The second has more of them than a new file gets.
+	for _, mode := range []os.FileMode{0o600, 0o666} {
+		if err := errors.Join(os.WriteFile("a.wav", nil, mode), os.Chmod("a.wav", mode)); err != nil {
+			t.Fatal(err)
+		}
+		if code, _, stderr := new(program).run(t, "speak", "Chào.", "--out", "a.wav"); code != 0 {
+			t.Error(stderr)
+		}
+		if info, err := os.Stat("a.wav"); err != nil || info.Mode() != mode || info.Size() == 0 {
+			t.Errorf("%v became %v, error %v", mode, info.Mode(), err)
+		}
+	}
+
+	if os.Getuid() == 0 {
+		t.Skip("root can write anything")
+	}
+	if err := os.Chmod("a.wav", 0o400); err != nil {
+		t.Fatal(err)
+	}
+	run := new(program)
+	if code, _, stderr := run.run(t, "speak", "Chào.", "--out", "a.wav"); code != 1 || run.engine.opened || !strings.Contains(stderr, "a.wav: permission denied") {
+		t.Errorf("a file that is read-only: exit code %d, %q", code, stderr)
+	}
+	// A file can be open for writing where no other can be made.
+	if err := errors.Join(os.Chmod("a.wav", 0o600), os.Truncate("a.wav", 0), os.Chmod(".", 0o500)); err != nil {
+		t.Fatal(err)
+	}
+	defer os.Chmod(".", 0o700)
+	if code, _, stderr := new(program).run(t, "speak", "Chào.", "--out", "a.wav"); code != 0 {
+		t.Error(stderr)
+	}
+	if info, err := os.Stat("a.wav"); err != nil || info.Size() != 48_044 {
+		t.Errorf("file %v, error %v", info, err)
+	}
+}
+
 func TestStream(t *testing.T) {
 	code, out, errOut := new(program).run(t, "stream", "Chào.")
 	if want := string(pcm(ramp(500))) + string(pcm(ramp(700))); code != 0 || out != want || errOut != "" {
@@ -346,7 +473,7 @@ func TestStream(t *testing.T) {
 	defer w.Close()
 	r.Close()
 	closed := program{stdoutPtr: w}
-	if code, _, errOut := closed.run(t, "stream", "Chào."); runtime.GOOS != "windows" && (code != 0 || errOut != "") {
+	if code, _, errOut := closed.run(t, "stream", "Chào."); code != 0 || errOut != "" {
 		t.Errorf("a closed pipe: exit code %d, %q", code, errOut)
 	}
 }

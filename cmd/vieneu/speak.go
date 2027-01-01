@@ -7,8 +7,10 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"syscall"
 	"time"
@@ -119,13 +121,15 @@ func (a *app) speakCommand(flags *flag.FlagSet) func(ctx context.Context, args [
 		if *format != "wav" && *format != "pcm" {
 			return badUsage("--format is %q, want wav or pcm", *format)
 		}
-		if *out == "-" && isTerminal(a.stdout) {
-			return badUsage("the standard output is a terminal; give a file with --out")
-		}
-		if *out != "-" {
+		switch {
+		case *out == "":
+			return badUsage("--out is empty, want the name of a file")
+		case *out != "-":
 			if err := checkOut(*out); err != nil {
 				return err
 			}
+		case isTerminal(a.stdout):
+			return badUsage("the standard output is a terminal; give a file with --out")
 		}
 		req, err := request(ctx, args)
 		if err != nil {
@@ -162,32 +166,58 @@ func (a *app) speakCommand(flags *flag.FlagSet) func(ctx context.Context, args [
 
 // checkOut finds the usual mistakes in the name of a file before the work for it.
 func checkOut(path string) error {
-	if info, err := os.Stat(path); err == nil && info.IsDir() {
-		return fmt.Errorf("%s is a directory", path)
-	}
-	_, err := os.Stat(filepath.Dir(path))
-	return err
-}
-
-// writeFile writes a file under another name first, so that there is never half a file.
-func writeFile(path string, write func(w io.Writer) error) error {
 	info, err := os.Stat(path)
-	if err == nil && !info.Mode().IsRegular() { // as /dev/null, which must stay what it is
-		return create(path, write)
-	}
-	temp := fmt.Sprintf("%s.tmp.%d", path, os.Getpid())
-	err = create(temp, write)
-	if err == nil {
-		err = os.Rename(temp, path)
-	}
-	if err != nil {
-		os.Remove(temp)
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+		_, err = os.Stat(filepath.Dir(path))
+	case err == nil && info.IsDir():
+		err = fmt.Errorf("%s is a directory", path)
+	case err == nil && info.Mode().IsRegular(): // as a pipe would notice
+		var f *os.File
+		if f, err = os.OpenFile(path, os.O_WRONLY, 0); err == nil {
+			f.Close()
+		}
 	}
 	return err
 }
 
-func create(path string, write func(w io.Writer) error) error {
-	f, err := os.Create(path)
+// writeFile writes a file under another name first where it can, so that a failure leaves
+// no half file, and the old one if there is one. That keeps its permissions, and a link to
+// it stays a link.
+func writeFile(path string, write func(w io.Writer) error) error {
+	mode := fs.FileMode(0o666)
+	old, err := os.Stat(path)
+	if err == nil {
+		mode = old.Mode()
+	}
+	target, linkErr := filepath.EvalSymlinks(path)
+	if _, err := os.Lstat(path); errors.Is(err, fs.ErrNotExist) {
+		target, linkErr = path, nil
+	}
+	if mode.IsRegular() && linkErr == nil {
+		temp := fmt.Sprintf("%s.tmp.%d", target, os.Getpid())
+		f, err := os.OpenFile(temp, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, mode.Perm())
+		if err == nil {
+			err = write(f)
+			if old != nil {
+				err = errors.Join(err, f.Chmod(mode.Perm())) // also what the umask has taken away
+			}
+			if err = errors.Join(err, f.Close()); err == nil {
+				err = os.Rename(temp, target)
+			}
+			if err != nil {
+				os.Remove(temp)
+			}
+			return err
+		}
+		if !errors.Is(err, fs.ErrPermission) && !errors.Is(err, fs.ErrNotExist) {
+			return err
+		}
+	}
+	// This is a device, a pipe (which /dev/stdout may lead to), a link to a file that does
+	// not exist yet, or a file in a directory that takes no others. The file is not open
+	// for reading too, as a pipe would then never say that its reader has quit.
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o666)
 	if err != nil {
 		return err
 	}
@@ -214,9 +244,18 @@ func (a *app) streamCommand(flags *flag.FlagSet) func(ctx context.Context, args 
 			_, err := a.stdout.Write(part.PCM16LE())
 			return err
 		})
-		if errors.Is(err, syscall.EPIPE) { // where SIGPIPE has not ended the program
+		if isClosedPipe(err) { // where SIGPIPE has not ended the program
 			return nil // somebody has closed the player
 		}
 		return err
 	}
+}
+
+// isClosedPipe reports whether an error is that nobody reads a pipe any more.
+func isClosedPipe(err error) bool {
+	if runtime.GOOS == "windows" {
+		const brokenPipe, noData = syscall.Errno(109), syscall.Errno(232) // ERROR_BROKEN_PIPE, ERROR_NO_DATA
+		return errors.Is(err, brokenPipe) || errors.Is(err, noData)
+	}
+	return errors.Is(err, syscall.EPIPE)
 }

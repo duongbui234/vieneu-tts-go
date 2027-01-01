@@ -63,8 +63,8 @@ type Model struct {
 	cfg      *config
 	tok      *Tokenizer
 	pool     *kernels.Pool
-	text     matrix // embeddings, which also are the output layers
-	audio    [numCodebooks]matrix
+	text     embedding
+	audio    [numCodebooks]embedding
 	speaker  speakerProjection
 	backbone *transformer
 	acoustic *acoustic
@@ -121,8 +121,7 @@ func loadModel(g *gguf.File, pool *kernels.Pool) (*Model, error) {
 	d := cfg.HiddenSize
 	m := &Model{
 		cfg: cfg, tok: tok, pool: pool,
-		text:  l.matrix(d, part{"text_embeddings", cfg.TextVocabSize}),
-		audio: l.audioEmbeddings(cfg.AudioVocabSize, d),
+		text: l.embedding("text_embeddings", cfg.TextVocabSize, d),
 		speaker: speakerProjection{
 			weight:   l.matrix(cfg.SpeakerEmbeddingDim, part{"xvec_proj.0", d}),
 			bias:     l.values("xvec_proj.0.bias", d),
@@ -131,6 +130,9 @@ func loadModel(g *gguf.File, pool *kernels.Pool) (*Model, error) {
 		},
 		backbone: l.transformer("semantic_backbone", cfg.backbone(), &backboneNames, pool),
 		acoustic: l.acoustic(cfg.acoustic(), pool),
+	}
+	for i := range m.audio {
+		m.audio[i] = l.embedding(fmt.Sprintf("audio_embeddings.%d", i), cfg.AudioVocabSize, d)
 	}
 	if l.err != nil {
 		return nil, l.err
@@ -311,10 +313,10 @@ type row struct {
 
 func (m *Model) embed(dst []float32, r row) {
 	copy(dst, m.anchor)
-	m.text.addRow(dst, r.token)
+	kernels.Axpy(dst, m.text.row(r.token), 1)
 	if r.codes != nil {
 		for i, c := range r.codes {
-			m.audio[i].addRow(dst, c)
+			kernels.Axpy(dst, m.audio[i].row(c), 1)
 		}
 	}
 }

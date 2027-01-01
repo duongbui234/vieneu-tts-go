@@ -1,10 +1,6 @@
 package v3turbo
 
-import (
-	"fmt"
-
-	"github.com/duongbui234/vieneu-tts-go/internal/kernels"
-)
+import "github.com/duongbui234/vieneu-tts-go/internal/kernels"
 
 // numSlots is the number of positions of the acoustic decoder: the backbone's
 // hidden state, the token that starts speech, and all codes but the last.
@@ -42,12 +38,11 @@ func (m *Model) firstLogits() {
 	d := m.acoustic.dim
 	x := m.x[:2*d]
 	copy(x, m.hidden)
-	clear(x[d:])
-	m.text.addRow(x[d:], m.cfg.SpeechStart)
+	copy(x[d:], m.text.row(m.cfg.SpeechStart))
 	m.acoustic.pos = 0
 	out := m.acoustic.step(x)
-	m.text.mul(m.pool, out[:d], 1, m.textLogits)
-	m.audio[0].mul(m.pool, out[d:], 1, m.logits)
+	kernels.MatVecF32(m.pool, m.text.F32Matrix, out[:d], m.textLogits)
+	kernels.MatVecF32(m.pool, m.audio[0].F32Matrix, out[d:], m.logits)
 }
 
 // frame chooses the codes of the frame after those in history, from m.hidden,
@@ -57,18 +52,10 @@ func (m *Model) frame(history [][numCodebooks]int32) (codes [numCodebooks]int32,
 	for j := range codes {
 		if j > 0 {
 			x := m.x[:m.acoustic.dim]
-			clear(x)
-			m.audio[j-1].addRow(x, codes[j-1])
-			m.audio[j].mul(m.pool, m.acoustic.step(x), 1, m.logits)
+			copy(x, m.audio[j-1].row(codes[j-1]))
+			kernels.MatVecF32(m.pool, m.audio[j].F32Matrix, m.acoustic.step(x), m.logits)
 		}
 		codes[j] = m.sampler.next(m.logits, j, history)
 	}
 	return codes, argmax(m.textLogits) == m.cfg.SpeechEnd
-}
-
-func (l *loader) audioEmbeddings(vocab, dim int) (e [numCodebooks]matrix) {
-	for i := range e {
-		e[i] = l.matrix(dim, part{fmt.Sprintf("audio_embeddings.%d", i), vocab})
-	}
-	return e
 }

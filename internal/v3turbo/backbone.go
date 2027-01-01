@@ -135,21 +135,16 @@ func (w *matrix) mul(pool *kernels.Pool, x []float32, n int, y []float32) {
 	}
 }
 
-// addRow adds a row to dst. Embeddings are rows.
-func (w *matrix) addRow(dst []float32, r int32) {
-	if w.q8 == nil {
-		kernels.Axpy(dst, w.f32.Data[int(r)*w.f32.Cols:][:w.f32.Cols], 1)
-		return
-	}
-	n := w.q8.Blocks
-	scales, qs := w.q8.Scales[int(r)*n:][:n], w.q8.Qs[int(r)*n:][:n]
-	for b, s := range scales {
-		d := (*[32]float32)(dst[32*b:])
-		for i, q := range &qs[b] {
-			d[i] += float32(float32(q) * s)
-		}
-	}
+// embedding has a row for each token or code, and is also the output layer that
+// computes their logits. It is in float32, as the model files have it in F16 or
+// BF16, which no kernel takes.
+type embedding struct{ *gguf.F32Matrix }
+
+func (l *loader) embedding(name string, rows, dim int) embedding {
+	return embedding{&gguf.F32Matrix{Rows: rows, Cols: dim, Data: l.values(name+".weight", rows, dim)}}
 }
+
+func (e embedding) row(i int32) []float32 { return e.Data[int(i)*e.Cols:][:e.Cols] }
 
 // shape has the sizes of a transformer.
 type shape struct {

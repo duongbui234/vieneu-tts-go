@@ -27,6 +27,12 @@ ends it after the running requests, for which it waits up to 10 s.
 // shutdownGrace is how long running requests may take when the server ends.
 const shutdownGrace = 10 * time.Second
 
+// writeBuffer is how many bytes of an answer may wait in the network, which is more than
+// a second of speech. Linux has 4 MB, and lets a write that waits go on only when about a
+// third of that is free. So a listener that pauses would have to take 15 s of speech
+// before the server notices, and could be cut off after a pause of less than ioTimeout.
+const writeBuffer = 128 << 10
+
 func (a *app) serveCommand(flags *flag.FlagSet) func(ctx context.Context, args []string) error {
 	opts := engineFlags(flags)
 	addr := flags.String("addr", "127.0.0.1:8080", "`HOST:PORT` to listen on (default 127.0.0.1:8080)")
@@ -68,12 +74,19 @@ func serve(ctx context.Context, l net.Listener, svc ttsService, grace time.Durat
 		// texts.
 		ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout:       2 * time.Minute,
+		ConnContext: func(ctx context.Context, c net.Conn) context.Context {
+			if tcp, ok := c.(*net.TCPConn); ok {
+				tcp.SetWriteBuffer(writeBuffer) // if it fails, pauses must be shorter
+			}
+			return ctx
+		},
 	}
 	failed := make(chan error, 1)
 	go func() { failed <- srv.Serve(l) }()
 	slog.Info("vieneu: listening on http://" + l.Addr().String())
 	select {
 	case err := <-failed:
+		srv.Close() // or the running requests would go on without it
 		return err
 	case <-ctx.Done():
 	}

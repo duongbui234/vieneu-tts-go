@@ -18,3 +18,7 @@ $V speak "xin chào" --speed 9 --out g.wav; say "speed 9: exit $?"; ls g.wav 2>&
 L=""; for i in 1 2 3 4 5 6 7 8 9 10; do L="$L $T"; done
 $V stream "$L" | head -c 100000 | wc -c | sed 's/^/OUT closed pipe: bytes /'; say "closed pipe: exits ${PIPESTATUS[*]}"
 $V speak "$L" --out h.wav & P=$!; sleep 4; kill -INT $P; S=$(date +%s); wait $P; say "SIGINT: exit $? after $(( $(date +%s)-S )) s"; ls h.wav h.wav* 2>&1 | sed 's/^/OUT /'
+echo old > target.wav; chmod 600 target.wav; ln -sf target.wav link.wav
+$V speak "xin chào" --seed 7 --out link.wav 2>/dev/null; say "through a link: $(ls -l target.wav link.wav | tr '\n' ' ')"
+$V speak "xin chào" --seed 7 --out /dev/stdout > i.wav 2>/dev/null; cmp target.wav i.wav && say "/dev/stdout to a file: same bytes"
+$V speak "xin chào" --seed 7 --out /dev/stdout 2>/dev/null | cmp - target.wav && say "/dev/stdout to a pipe: same bytes"; ls -l /dev/stdout | sed 's/^/OUT /'

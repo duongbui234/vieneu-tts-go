@@ -71,6 +71,25 @@ for _ in range(5):
 out(f"hang up in the middle of a long wav: next first byte {', '.join(f'{x*1000:.0f}' for x in v)} ms")
 go = threading.Event(); slow = {}; t = threading.Thread(target=stream, args=(LONG, slow), kwargs={"hold": go}); t.start(); time.sleep(.5)
 x = stream(T, {}); out(f"a listener that reads nothing: the next request had to wait {x['first']:.1f} s for its first byte"); go.set(); t.join(); out(f"and the slow listener got {slow['audio']:.1f} s of speech")
-slow = {}; t = threading.Thread(target=stream, args=(LONG, slow)); t.start(); time.sleep(1); s = time.time(); srv.send_signal(signal.SIGTERM); t.join(); c = srv.wait()
-out(f"SIGTERM during a stream: the listener got {slow['audio']:.1f} s, server exit {c} after {time.time()-s:.1f} s")
+for n in 1, 2, 3, 4, 6:
+    v = sorted(stream(" ".join([T] * n), {})["first"] for _ in range(3)); out(f"first byte for a text of {n} sentences ({len(' '.join([T]*n))} characters): {v[1]*1000:.0f} ms")
+def term(text):
+    global srv
+    res = {}
+    def listen():
+        c = http.client.HTTPConnection(*A, timeout=180); n = 0
+        c.request("POST", "/v1/audio/speech", json.dumps({"input": text, "response_format": "pcm"}).encode(), {"Content-Type": "application/json"}); r = c.getresponse()
+        try:
+            while d := r.read(4096): n += len(d)
+            res["end"] = "complete"
+        except (http.client.IncompleteRead, ConnectionError, ValueError) as e: res["end"] = "broken off (" + type(e).__name__ + ")"
+        res["audio"] = n / 96000
+    t = threading.Thread(target=listen); t.start(); time.sleep(1); s = time.time(); srv.send_signal(signal.SIGTERM); time.sleep(.3)
+    try: socket.create_connection(A, 1).close(); new = "accepted"
+    except OSError: new = "refused"
+    c = srv.wait(); t.join()
+    out(f"SIGTERM during a stream: listener got {res['audio']:.1f} s, {res['end']}; new connections {new}; server exit {c} after {time.time()-s:.1f} s")
+term(" ".join([T] * 4))
+srv = subprocess.Popen(["/tmp/vieneu", "serve"], stderr=log, stdout=log); time.sleep(3)
+term(" ".join([T] * 60))
 print("\n".join("LOG " + l for l in open("/tmp/serve.log").read().splitlines()[:25])); print("LOG ..."); print("\n".join("LOG " + l for l in open("/tmp/serve.log").read().splitlines()[-8:]))

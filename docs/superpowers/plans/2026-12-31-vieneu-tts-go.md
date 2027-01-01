@@ -84,7 +84,8 @@
   - `campplus.go` — pure-Go CAM++ (`CAMPPlus`) 2D FCM + 3 dense TDNN CAM blocks + StatsPool → 192-dim speaker embedding.
 - Root package `vieneu` (`github.com/duongbui234/vieneu-tts-go`):
   - `types.go` — public `Options`, `Request`, `Audio`, `Chunk`, `Voice`, `VoiceInfo`, `DownloadOptions`, `ErrAssetMissing`, `ErrSIMDRequired`, `SIMDEnabled()`, `KernelBackend()`.
-  - `chunker.go` — Vietnamese sentence/clause text chunker (~220–256 chars) and ellipsis/pause handling.
+  - `chunker.go` — Vietnamese sentence/clause text chunker (~256 chars, as VieNeu-TTS 3.9.2 cuts) and ellipsis/pause handling.
+  - `join.go` — leading-silence trimming, pauses and fades between chunks, the same for a whole text and for a stream.
   - `voices.go` — preset + custom saved voice loader/saver/validator (`ref_codes.txt` + `speaker.emb.txt`).
   - `engine.go` — `Open`, `Download`, `Engine` serialized queue, `Synthesize`, `SynthesizeStream`, `CloneVoice`, `Close`.
 - `cmd/vieneu/`

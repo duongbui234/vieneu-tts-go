@@ -223,8 +223,8 @@ func (e *Engine) Synthesize(ctx context.Context, req Request) (*Audio, error) {
 }
 
 // SynthesizeStream passes the speech to onChunk while it is being made: first 0.3 s or
-// so, and up to about a second at a time when it is ahead of a listener. All mistakes in
-// the request are found before the first chunk.
+// so, and up to about a second at a time when it is ahead of a listener, or twice as much
+// at half the speed. All mistakes in the request are found before the first chunk.
 //
 // onChunk runs on the goroutine of the caller, and the engine waits for it. An error
 // from it ends the speech and is returned as it is. It must not use the engine, which

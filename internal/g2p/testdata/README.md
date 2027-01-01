@@ -7,6 +7,7 @@ is built on, without needing Rust or the real dictionary.
 |---|---|
 | `regex_golden.tsv` | matches and captures by `regex` 1.12.3 and `fancy-regex` 0.13.0 |
 | `golden.rs` | fills in the results in `regex_golden.tsv` |
+| `nfc_tables.rs` | writes `../nfc_tables.go` |
 | `nfc_golden.tsv` | random strings and their NFC by `unicode-normalization` 0.1.25, as code points |
 
 `regex_golden.tsv` has every pattern of `src/lang/vi/*.rs`, `src/core/markdown.rs`,
@@ -16,5 +17,5 @@ patterns called `random` are made up. The texts are made up too: most come from 
 patterns, by choosing among what each part can match and then damaging the result.
 Every pattern is compared on every text, through the hash on its `H` line.
 
-The tables in `nfc_tables.go` and the hash in `TestNFCOfEveryCharacter` come from
-`unicode-normalization` and Rust's `to_uppercase`, for every code point.
+The hash in `TestNFCOfEveryCharacter` is that of the NFD and NFC that
+`unicode-normalization` has for every code point.

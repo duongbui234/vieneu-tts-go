@@ -3,6 +3,7 @@ package g2p
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode"
@@ -107,7 +108,10 @@ func (p *parser) next() rune {
 	return r
 }
 
-// skipVerbose skips what the flag x makes meaningless outside of classes.
+// skipVerbose skips what the flag x makes meaningless: spaces, and comments from '#'
+// to the end of the line. In a class both stand for themselves, as in fancy-regex.
+// The crate regex skips them there too, but all patterns of sea-g2p with this flag
+// are for fancy-regex.
 func (p *parser) skipVerbose() {
 	for p.flags.verbose && p.more() {
 		switch p.peek() {
@@ -182,7 +186,7 @@ func (p *parser) repeat(n *node) (*node, error) {
 		return nil, errors.New("nothing to repeat")
 	}
 	if hi < 0 {
-		if _, nullable := firstBytes(n); nullable {
+		if canBeEmpty(n) {
 			// The crates disagree on what such a loop captures.
 			return nil, errors.New("endless repeat of something that can be empty")
 		}
@@ -529,6 +533,24 @@ func (p *parser) classItem() (*runeSet, rune, error) {
 		return p.escaped()
 	}
 	return nil, p.next(), nil
+}
+
+// canBeEmpty reports whether n can match without moving on in the text. That of
+// firstBytes is another question: (?=a) needs an 'a' and yet is empty.
+func canBeEmpty(n *node) bool {
+	switch n.kind {
+	case nodeLit, nodeSet:
+		return false
+	case nodeGroup:
+		return canBeEmpty(n.subs[0])
+	case nodeRepeat:
+		return n.min == 0 || canBeEmpty(n.subs[0])
+	case nodeCat:
+		return !slices.ContainsFunc(n.subs, func(sub *node) bool { return !canBeEmpty(sub) })
+	case nodeAlt:
+		return slices.ContainsFunc(n.subs, canBeEmpty)
+	}
+	return true // assertions, and a back-reference, whose group may be empty
 }
 
 // A byteSet holds the first bytes of characters. An empty one holds none.

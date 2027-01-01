@@ -62,6 +62,13 @@ func TestUnicodeWordBoundaryAndLookaroundHelpers(t *testing.T) {
 		{"no empty match after another", `a*`, "baac", "[]b[aa]c[]"},
 		{"empty match that hides an alternative", `a*|b`, "ab", "[a]b[]"},
 		{"look-ahead over the same letters again", `\w(?=\w*1)`, "aaa1a", "[a][a][a]1a"},
+		// The memory of failed loops has 64 places in a word.
+		{"look-ahead over many letters again", `a(?=a*b)`, strings.Repeat("a", 200) + "b", strings.Repeat("[a]", 200) + "b"},
+		{"look-ahead in a look-ahead", `\w(?=(?:\w(?=\w*b))+)`, strings.Repeat("a", 200) + "b", strings.Repeat("[a]", 199) + "ab"},
+		// Here the loop ends in the word after the one where the look-behind starts.
+		{"look-behind in a look-ahead", `a(?=a*(?<=aa)b)`, strings.Repeat("a", 192) + "b", strings.Repeat("[a]", 192) + "b"},
+		{"loops over words in a look-ahead", `\b\w(?=(?:\w+ )*\w+!)`, strings.Repeat("ab ", 80) + "ab!", strings.Repeat("[a]b ", 80) + "[a]b!"},
+		{"lazy loop in a look-ahead", `a(?=\w*?b)`, strings.Repeat("a", 200) + "b", strings.Repeat("[a]", 200) + "b"},
 		{"look-ahead after something optional", `\s*(?=x)\w`, "  xy", "[  x]y"},
 		{"verbose", "(?ix)\n a\\ b # comment\n [ #]c", "AB c a b#C", "AB c [a b#C]"},
 		{"escapes", `[\u1eb1\xA0\u{2026}\x22\-]+`, "ằ…\u00a0\"-x", "[ằ…\u00a0\"-]x"},
@@ -140,6 +147,7 @@ func TestCompileErrors(t *testing.T) {
 	for _, pattern := range []string{
 		`(`, `)`, `a)`, `(a`, `(?:a`, `(?=a`, `[a`, `[`, `[]a]`, `[a[b]]`, `[[:alpha:]]`, `[a&&b]`, `[a--b]`, `[a~~b]`, `[b-a]`, `[\d-a]`, `[a-\d]`, `[\b]`,
 		`*a`, `a**`, `a*+`, `a+?+`, `a{2}{3}`, `^*`, `\b+`, `(?=a)*`, `()+`, `(a*)*`, `(?:a?|b)+`, `(?:\b)*`,
+		`((?=a))+`, `(x|(?=a))+`, `(?:\b(?=a))+`, `(a)((?=a))+\1`, `(?:a|(?<=b)(?=c))*`, `(?:(?!a)b?)+`, `(a*)(?:\1)+`,
 		`a{`, `{`, `a{x}`, `a{2,1}`, `a{,2}`, `a{1001}`, `a{-1}`, `a{2 }`, `(?:(?:a{1000}b){1000}c){1000}`,
 		`\`, `\q`, `\A`, `\z`, `\Z`, `\K`, `\G`, `\h`, `\k<a>`, `\<`, `\b{start}`, `\0`, `\e`, `\đ`, `\ `, `[\1]`,
 		`\1`, `(a\1)`, `\1(a)`, `(a)\2`, `\x`, `\x4`, `\xzz`, `\u{}`, `\u{110000}`, `\u{d800}`, `\u12`, `\u{41`, `\x{-1}`,
@@ -315,6 +323,22 @@ func TestBackReferenceGivesUp(t *testing.T) {
 	}
 	if mustCompile(`(b)(?!(?:a+)+\1)`).match(hard) {
 		t.Error("gave up in a negative look-ahead, and that counts as a match")
+	}
+}
+
+// TestStepsStartAgain has texts that together take more than maxSteps, but none of
+// the searches from one match to the next does.
+func TestStepsStartAgain(t *testing.T) {
+	const n = 20
+	part := "b" + strings.Repeat("a", 16) + " bab " // 2^16 ways
+	re := mustCompile(`(b)(?:a+)+\1`)
+	m := new(matcher)
+	m.reset(re, part)
+	if !m.search(0) || m.steps*n < maxSteps {
+		t.Errorf("one part takes %d steps", m.steps)
+	}
+	if got := len(re.findAll(strings.Repeat(part, n))); got != n {
+		t.Errorf("%d matches, want %d", got, n)
 	}
 }
 

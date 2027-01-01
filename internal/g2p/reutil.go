@@ -14,10 +14,12 @@ import (
 //   - Alternatives and repeats are tried in the order of the pattern, and the first
 //     way to match wins (leftmost-first, as in Perl).
 //   - \w, \b, \d, \s and \p{..} are Unicode. (?i) is simple case folding.
-//   - A loop that failed at a place of the text is not tried there again, so the
-//     time is linear in the text but for look-aheads that match, which are
-//     matched again from each place. Only patterns with a back-reference can
-//     take exponential time: they give up after maxSteps (fancy-regex panics).
+//   - A loop that failed at a place of the text is not tried there again, so no
+//     search takes exponential time. Yet it is not always linear in the text: a
+//     look-ahead that matches is matched again from each place, which can make it
+//     quadratic, and "x{1,15}" can look at each character 15 times, or 15 times 15
+//     inside of another such repeat. Patterns with a back-reference have no such
+//     memory: they give up after maxSteps (fancy-regex panics).
 //   - What the syntax does not cover is an error, see resyntax.go.
 
 // A regex is a compiled pattern. It is safe for concurrent use.

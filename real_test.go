@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"iter"
 	"log/slog"
 	"math"
 	"os"
@@ -34,6 +35,7 @@ import (
 //		go test . -run TestRealLongText -v -count=1
 //
 // VIENEU_TEST_TEXT replaces the text. Without the SIMD settings it is many times slower.
+// e2e_test.go measures everything else, with a shorter text.
 
 // outputDir is where the audio goes, or "".
 func outputDir() string { return os.Getenv("VIENEU_TEST_OUT") }
@@ -41,7 +43,7 @@ func outputDir() string { return os.Getenv("VIENEU_TEST_OUT") }
 // realFile returns the path in the environment, or else the first one that exists. If
 // there is none, it skips the test, or fails it if the caller wants to see results: go
 // test says nothing of a skipped test.
-func realFile(t *testing.T, variable, scratch, cached string, wanted bool) string {
+func realFile(t testing.TB, variable, scratch, cached string, wanted bool) string {
 	t.Helper()
 	if path := os.Getenv(variable); path != "" {
 		return path
@@ -59,9 +61,11 @@ func realFile(t *testing.T, variable, scratch, cached string, wanted bool) strin
 	return ""
 }
 
-func openReal(t *testing.T, cloning bool) *Engine {
+// openReal opens an engine with the real model, and with what it needs to clone voices. If
+// that is not there, it skips the test, or fails it if it is wanted.
+func openReal(t testing.TB, cloning, wanted bool) *Engine {
 	t.Helper()
-	wanted := outputDir() != "" || cloning
+	wanted = wanted || outputDir() != ""
 	opts := Options{
 		Home:        t.TempDir(), // for saved voices
 		ModelPath:   realFile(t, "VIENEU_TEST_GGUF", "q8.gguf", "vieneu-v3-turbo-q8_0.gguf", wanted),
@@ -71,7 +75,7 @@ func openReal(t *testing.T, cloning bool) *Engine {
 		Logger:      slog.New(slog.NewTextHandler(t.Output(), nil)),
 	}
 	if cloning {
-		opts.SpeakerEncoderPath = realFile(t, "VIENEU_TEST_SPEAKER_ONNX", "speaker_encoder.onnx", "speaker_encoder.onnx", true)
+		opts.SpeakerEncoderPath = realFile(t, "VIENEU_TEST_SPEAKER_ONNX", "speaker_encoder.onnx", "speaker_encoder.onnx", wanted)
 	}
 	if raceEnabled() {
 		t.Skip("too slow with the race detector")
@@ -105,7 +109,7 @@ func writeOut(t *testing.T, name string, samples []float32) {
 func seconds(samples []float32) float64 { return float64(len(samples)) / sampleRate }
 
 func TestRealEngine(t *testing.T) {
-	e := openReal(t, false)
+	e := openReal(t, false, false)
 	const (
 		short = "Xin chào các bạn, hôm nay trời đẹp quá."
 		long  = "Buổi sáng, cả nhà dậy sớm để chuẩn bị cho chuyến đi. Mẹ nấu xôi, bố kiểm tra lại xe, còn hai anh em thì " +
@@ -128,41 +132,71 @@ func TestRealEngine(t *testing.T) {
 		}
 	}
 
-	// Cancel at many moments, to hit the prompt, the frames and the codec.
-	start := time.Now()
-	speak(t, e, Request{Text: long, Seed: 1})
-	total := time.Since(start)
-	for _, way := range []string{"Synthesize", "SynthesizeStream"} {
-		var slowest time.Duration
-		const moments = 12
-		for i := range moments {
-			ctx, cancel := context.WithCancel(t.Context())
-			at := make(chan time.Time, 1)
-			time.AfterFunc(total*time.Duration(i)/moments, func() {
-				at <- time.Now()
-				cancel()
-			})
-			var err error
-			if way == "Synthesize" {
-				_, err = e.Synthesize(ctx, Request{Text: long, Seed: 1})
-			} else {
-				err = e.SynthesizeStream(ctx, Request{Text: long, Seed: 1}, func(Chunk) error { return nil })
-			}
-			now := time.Now()
-			if err != nil && err != context.Canceled {
-				t.Errorf("%s: error %v", way, err)
-			}
-			if err != nil {
-				slowest = max(slowest, now.Sub(<-at))
-			}
-			cancel()
-		}
+	for way, slowest := range afterCancel(t, e, long, 12) {
 		t.Logf("RESULT %s returns at most %.0f ms after it is cancelled", way, 1e3*slowest.Seconds())
 		// The aim is 100 ms, which a busy or small machine can miss.
 		if SIMDEnabled() && slowest > 300*time.Millisecond {
 			t.Errorf("%s: %v is too long", way, slowest)
 		}
 	}
+}
+
+// afterCancel yields how long Synthesize and SynthesizeStream take at most to return after
+// they are cancelled. It tries that at many moments of the time for the text, to hit the
+// prompt, the frames and the codec.
+func afterCancel(t *testing.T, e *Engine, text string, moments int) iter.Seq2[string, time.Duration] {
+	return func(yield func(string, time.Duration) bool) {
+		start := time.Now()
+		speak(t, e, Request{Text: text, Seed: 1})
+		total := time.Since(start)
+		for _, way := range []string{"Synthesize", "SynthesizeStream"} {
+			var slowest time.Duration
+			cancelled := 0
+			for i := range moments {
+				ctx, cancel := context.WithCancel(t.Context())
+				at := make(chan time.Time, 1)
+				time.AfterFunc(total*time.Duration(i)/time.Duration(moments), func() {
+					at <- time.Now()
+					cancel()
+				})
+				var err error
+				if way == "Synthesize" {
+					_, err = e.Synthesize(ctx, Request{Text: text, Seed: 1})
+				} else {
+					err = e.SynthesizeStream(ctx, Request{Text: text, Seed: 1}, func(Chunk) error { return nil })
+				}
+				now := time.Now()
+				if err != nil && err != context.Canceled {
+					t.Errorf("%s: error %v", way, err)
+				}
+				if err != nil {
+					slowest = max(slowest, now.Sub(<-at))
+					cancelled++
+				}
+				cancel()
+			}
+			if cancelled == 0 {
+				t.Errorf("%s: no call was cancelled before its end", way)
+			}
+			if !yield(way, slowest) {
+				return
+			}
+		}
+	}
+}
+
+// embed describes the voice of some speech.
+func embed(t *testing.T, e *Engine, speech []float32) []float32 {
+	t.Helper()
+	encoder, err := e.voiceEncoder(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	emb, err := encoder.Extract(speech, sampleRate)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return emb
 }
 
 func cosine(a, b []float32) float64 {
@@ -183,23 +217,12 @@ func TestRealClone(t *testing.T) {
 	if len(paths) == 0 {
 		t.Skip("nothing to clone: set VIENEU_TEST_REF_WAV to one or more WAV files")
 	}
-	e := openReal(t, true)
-	encoder, err := e.voiceEncoder(t.Context())
-	if err != nil {
-		t.Fatal(err)
-	}
-	embedding := func(samples []float32, rate int) []float32 {
-		emb, err := encoder.Extract(samples, rate)
-		if err != nil {
-			t.Fatal(err)
-		}
-		return emb
-	}
+	e := openReal(t, true, true)
 	req := Request{Seed: 1, Text: "Đây là giọng nói vừa được tạo ra từ một đoạn ghi âm ngắn, hy vọng bạn nghe thấy giống với người thật."}
 	presets := map[string][]float32{}
 	for _, name := range []string{"xuan_vinh", "doan_trang"} {
 		req.Voice = name
-		presets[name] = embedding(speak(t, e, req), sampleRate)
+		presets[name] = embed(t, e, speak(t, e, req))
 	}
 	req.Voice = ""
 	for i, path := range paths {
@@ -218,7 +241,7 @@ func TestRealClone(t *testing.T) {
 		clip := voice.SpeakerEmb
 		t.Logf("RESULT clip %d: cloned in %.0f ms into %d frames; speech of %.2f s; cosine with the clip %.3f, while xuan_vinh has %.3f and doan_trang %.3f",
 			i+1, 1e3*took.Seconds(), len(voice.RefCodes), seconds(speech),
-			cosine(clip, embedding(speech, sampleRate)), cosine(clip, presets["xuan_vinh"]), cosine(clip, presets["doan_trang"]))
+			cosine(clip, embed(t, e, speech)), cosine(clip, presets["xuan_vinh"]), cosine(clip, presets["doan_trang"]))
 
 		if err := e.SaveVoice("clone", voice); err != nil {
 			t.Fatal(err)
@@ -288,7 +311,7 @@ func (c *cutPassages) take() string {
 // TestRealLongText measures the speed of the engine with a long text. See the start of
 // this file for how to run it.
 func TestRealLongText(t *testing.T) {
-	e := openReal(t, false)
+	e := openReal(t, false, false)
 	cut := &cutPassages{Handler: e.logger.Handler()}
 	e.logger = slog.New(cut)
 	text := cmp.Or(os.Getenv("VIENEU_TEST_TEXT"), longText)

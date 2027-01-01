@@ -27,10 +27,26 @@ jobs:
           echo "VIENEU_TEST_BF16_GGUF=$D/bf16.gguf" >> $GITHUB_ENV
           echo "VIENEU_TEST_VOICES=$D/voices" >> $GITHUB_ENV
           echo "VIENEU_TEST_V3_REF=$D/v3ref" >> $GITHUB_ENV
+      - name: machine
+        run: (lscpu || sysctl -n machdep.cpu.brand_string hw.ncpu) | head -25
       - run: go vet ./internal/v3turbo && go test ./internal/v3turbo -v
+        env: {VIENEU_TEST_WAV: /tmp/speech.wav}
       - if: always()
-        run: CGO_ENABLED=1 go test -race ./internal/v3turbo
+        run: go test ./internal/v3turbo -run '^$' -bench . -benchmem -v
       - if: always()
-        run: GOEXPERIMENT= go test ./internal/v3turbo
+        name: profiles
+        run: |
+          go test -c -o /tmp/v3.test ./internal/v3turbo; cd internal/v3turbo
+          for b in 'Prefill200/threads=4' 'Frame/threads=1' 'Frame/threads=4'; do
+            /tmp/v3.test -test.run '^$' -test.bench "$b" -test.benchtime 3s -test.cpuprofile /tmp/cpu.prof | grep ns/op
+            echo "PROF $b"; go tool pprof -top -nodecount 22 /tmp/v3.test /tmp/cpu.prof 2>/dev/null | sed 's/^/PROF /'
+          done
       - if: always()
-        run: (lscpu || sysctl -n machdep.cpu.brand_string hw.ncpu) | head -20; go test ./internal/v3turbo -run '^$' -bench . -benchmem -v
+        run: go build -o /tmp/rss ./probe/rss && /tmp/rss $HOME/m && echo RSS && /tmp/rss $HOME/m free
+      - if: always()
+        run: time CGO_ENABLED=1 go test -race ./internal/v3turbo
+      - if: always()
+        run: time GOEXPERIMENT= go test ./internal/v3turbo
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "speech-${{ matrix.os }}", path: /tmp/speech.wav, if-no-files-found: ignore}

@@ -109,8 +109,3 @@ for kind in ("q8","bf16"):
         ids=tk.encode(ph,add_special_tokens=False).ids; ref,emb=voice(v); t=time.time(); first,fr,gp=m.run(ids,ref,emb,k,1.0); _,frp,gp2=m.run(ids,ref,emb,k,1.2)
         print("REF",kind,n,"prompt",len(ids)+3+len(ref),"frames",len(fr),len(frp),"smallest top-2 gap %.2g %.2g"%(gp,gp2),"%.1fs"%(time.time()-t)); cs.append(case(n,ph,v,ids,first,fr,frp))
     dump(kind,cs); res[kind]=cs; del m,g
-    if kind=="q8":
-        import gzip
-        r=lambda v:[float("%.6g"%x) for x in v]
-        c=dict(cs[0]); c["semantic"]=r(c["semantic"]); c["slot0"]=r(c["slot0"]); b=base64.b64encode(gzip.compress(json.dumps(c,ensure_ascii=False).encode(),9)).decode()
-        for i in range(0,len(b),4000): print("REFSHORT",i,b[i:i+4000])

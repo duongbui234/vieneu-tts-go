@@ -18,7 +18,7 @@ jobs:
         run: echo GOAMD64=v3 >> $GITHUB_ENV
       - name: reference
         run: |
-          D=$HOME/m; mkdir -p $D
+          D=$HOME/m; mkdir -p $D; 
           curl -sSfLo $D/speaker_encoder.onnx https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/speaker_encoder.onnx
           python probe/onnxdump.py $D/speaker_encoder.onnx | grep 'dense/nonlinear/batchnorm/Constant' | sed 's/^/DUMP /'
           python -m pip install -q vieneu==3.9.2 onnxruntime==1.32.0 numpy soundfile soxr huggingface_hub

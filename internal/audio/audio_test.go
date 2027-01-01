@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"errors"
+	"fmt"
 	"io"
 	"math"
 	"os"
@@ -716,14 +717,53 @@ func TestDegenerateWAVAndSpeedInputs(t *testing.T) {
 	}
 }
 
-// Parity with VieNeu-TTS-Rust: see testdata/README.md. The tolerances are for
-// math functions that round differently and for the multiply-adds that ARM64
-// fuses outside the hot loops.
+func TestResampleSincResponse(t *testing.T) {
+	for _, r := range [][2]int{{24000, 16000}, {44100, 16000}, {48000, 16000}, {16000, 48000}} {
+		src, dst := r[0], r[1]
+		for _, hz := range []float64{4000, 7200, 8200} { // 0.5, 0.9 and 1.025 of the lower Nyquist
+			if hz > float64(src)/2 {
+				continue
+			}
+			want := sine(dst, 0.25, hz, 1)
+			if hz > 8000 {
+				clear(want) // the tolerance is -100 dB
+			}
+			got := ResampleSinc(sine(src, 0.25, hz, 1), src, dst)
+			edge := dst / 50
+			wantClose(t, fmt.Sprintf("%d -> %d, %v Hz", src, dst, hz), got[edge:len(got)-edge], want[edge:len(got)-edge], 1e-5)
+		}
+	}
+}
+
+// Parity with soxr and VieNeu-TTS-Rust: see testdata/README.md.
 
 func TestReferenceResample(t *testing.T) {
-	in := readS16(t, "voice_24k.s16")[:9600]
-	wantClose(t, "24 to 16 kHz", ResampleSinc(in, 24000, 16000), readF32(t, "resample_24k_16k.f32"), 1e-6)
+	for _, c := range []struct {
+		rate int
+		tol  float64 // in the pass band
+	}{
+		{24000, 1e-6},
+		{44100, 5e-4}, // soxr itself loses 0.06% at 6.8 kHz here
+		{48000, 1e-6},
+	} {
+		sweep := make([]float32, c.rate/5) // 0 to 10 kHz
+		for i := range sweep {
+			sec := float64(i) / float64(c.rate)
+			sweep[i] = float32(0.5 * math.Sin(2*math.Pi*25000*sec*sec))
+		}
+		name := fmt.Sprintf("resample_%d_16k.f32", c.rate)
+		got, want := ResampleSinc(sweep, c.rate, 16000), readF32(t, name)
+		// The largest differences are between 7.2 and 8 kHz, where the filters
+		// fall at slightly different speeds. Those at the ends are smaller: soxr
+		// takes zeros for missing input, ResampleSinc raises the other weights.
+		wantClose(t, name, got, want, 2.5e-3)
+		// Past the reach of the start and up to 6.9 kHz.
+		wantClose(t, name+", pass band", got[97:2200], want[97:2200], c.tol)
+	}
 }
+
+// The tolerances from here on are for math functions that round differently and
+// for the multiply-adds that ARM64 fuses outside the hot loops.
 
 func TestReferenceFbank(t *testing.T) {
 	// The first 16000 samples, taken as 16 kHz audio.
@@ -781,10 +821,15 @@ func TestReferenceTrim(t *testing.T) {
 
 // Speed.
 
-func BenchmarkResample30s48kTo16k(b *testing.B) {
-	in := sine(48000, 30, 440, 0.5)
-	for b.Loop() {
-		ResampleSinc(in, 48000, 16000)
+func BenchmarkResample30s(b *testing.B) {
+	// The last two need 16000 different filters.
+	for _, r := range [][2]int{{24000, 16000}, {44100, 16000}, {48000, 16000}, {44100, 48000}, {44101, 16000}, {383999, 16000}} {
+		b.Run(fmt.Sprintf("%dto%d", r[0], r[1]), func(b *testing.B) {
+			in := sine(r[0], 30, 440, 0.5)
+			for b.Loop() {
+				ResampleSinc(in, r[0], r[1])
+			}
+		})
 	}
 }
 

@@ -150,6 +150,9 @@ func parseTensor(body []byte) (name string, t tensor, err error) {
 		if len(t.dims) == maxDims {
 			return fmt.Errorf("more than %d dimensions", maxDims)
 		}
+		if d > math.MaxInt32 { // int can have 32 bits
+			return fmt.Errorf("invalid dimension %d", int64(d))
+		}
 		t.dims = append(t.dims, int(d))
 		return nil
 	}

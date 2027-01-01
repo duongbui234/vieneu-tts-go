@@ -4,7 +4,6 @@ import (
 	"maps"
 	"slices"
 	"strings"
-	"sync"
 	"unicode/utf8"
 )
 
@@ -74,7 +73,7 @@ func readMeasure(number string) string {
 }
 
 // unitNames are all units and currencies by their lower-case form.
-var unitNames = sync.OnceValue(func() map[string]string {
+var unitNames = onFirstUse(func() map[string]string {
 	names := map[string]string{}
 	for _, table := range []map[string]string{measureUnits, currencyUnits} {
 		for unit, name := range table {
@@ -123,7 +122,7 @@ const (
 
 var (
 	reCompoundUnit = lazy(`(?i)\b` + numberPattern + `?\s*([a-zμµ²³°]+)/([a-zμµ²³°0-9]+)\b`)
-	reUnit         = sync.OnceValue(func() *regex {
+	reUnit         = onFirstUse(func() *regex {
 		units := slices.Collect(maps.Keys(measureUnits))
 		for unit := range currencyUnits {
 			if unit != "%" {

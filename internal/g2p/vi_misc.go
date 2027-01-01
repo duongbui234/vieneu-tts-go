@@ -3,7 +3,6 @@ package g2p
 import (
 	"strconv"
 	"strings"
-	"sync"
 	"unicode"
 )
 
@@ -283,7 +282,7 @@ func replaced() []string {
 	return longestFirst(words)
 }
 
-var reReplaced = sync.OnceValue(func() *regex {
+var reReplaced = onFirstUse(func() *regex {
 	words := replaced()
 	for i, w := range words {
 		words[i] = `\b` + quoteMeta(w) + `\b`
@@ -379,7 +378,7 @@ func (s sentence) readAcronym(word string) string {
 
 const viVowels = "aáàảãạăắằẳẵặâấầẩẫậeéèẻẽẹêếềểễệiíìỉĩịoóòỏõọôốồổỗộơớờởỡợuúùủũụưứừửữựyýỳỷỹỵ"
 
-var viVowelSet = sync.OnceValue(func() *runeSet { return runesOf(viVowels) })
+var viVowelSet = onFirstUse(func() *runeSet { return runesOf(viVowels) })
 
 // isSyllable reports whether word, in lower case, can be a Vietnamese syllable: a
 // start, vowels and an end. It says no when in doubt, because an acronym that is

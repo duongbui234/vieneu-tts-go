@@ -91,10 +91,27 @@ func mustCompile(pattern string) *regex {
 	return re
 }
 
-// lazy is mustCompile on the first call, so that a program that never reads a text
-// does not wait for the patterns.
+// builders make all that onFirstUse has put off.
+var builders []func()
+
+// onFirstUse puts off building a pattern or a table of this package until it is
+// needed, so that a program that reads no text does not wait for it.
+func onFirstUse[T any](build func() T) func() T {
+	get := sync.OnceValue(build)
+	builders = append(builders, func() { get() })
+	return get
+}
+
+// prepare builds what is not built yet.
+func prepare() {
+	for _, build := range builders {
+		build()
+	}
+}
+
+// lazy is mustCompile on the first use.
 func lazy(pattern string) func() *regex {
-	return sync.OnceValue(func() *regex { return mustCompile(pattern) })
+	return onFirstUse(func() *regex { return mustCompile(pattern) })
 }
 
 // quoteMeta escapes what has a meaning in a pattern, as regex::escape does.

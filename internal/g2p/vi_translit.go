@@ -2,7 +2,6 @@ package g2p
 
 import (
 	"strings"
-	"sync"
 	"unicode"
 )
 
@@ -18,7 +17,7 @@ var plainLetters = map[rune]string{
 	'ı': "i", 'ĸ': "k", 'ŋ': "ng", 'Ŋ': "NG", 'ĳ': "ij", 'Ĳ': "IJ", 'ŀ': "l", 'Ŀ': "L", 'ŉ': "n", 'ſ': "s",
 }
 
-var viLetterSet = sync.OnceValue(func() *runeSet { return runesOf(viLetters) })
+var viLetterSet = onFirstUse(func() *runeSet { return runesOf(viLetters) })
 
 // runesOf is the set of the characters of s.
 func runesOf(s string) *runeSet {

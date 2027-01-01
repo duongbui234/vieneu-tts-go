@@ -5,7 +5,6 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"sync"
 	"unicode"
 
 	_ "embed"
@@ -263,7 +262,7 @@ func (s sentence) clean(text string) string {
 var (
 	// Exceptions in camelCase or with "&" that other stages would break: "arXiv",
 	// "GD&ĐT".
-	reEarlyReplaced = sync.OnceValue(func() *regex {
+	reEarlyReplaced = onFirstUse(func() *regex {
 		words := slices.DeleteFunc(replaced(), func(word string) bool {
 			for i := 1; i < len(word); i++ {
 				if isASCIILower(rune(word[i-1])) && 'A' <= word[i] && word[i] <= 'Z' {
@@ -278,7 +277,7 @@ var (
 	//go:embed data/vi_brands.tsv
 	brandList string
 	// brands are the readings of brands by their names in lower case.
-	brands = sync.OnceValue(func() map[string]string {
+	brands = onFirstUse(func() map[string]string {
 		names := map[string]string{}
 		for line := range strings.Lines(brandList) {
 			name, reading, ok := strings.Cut(strings.TrimSpace(line), "\t")
@@ -288,7 +287,7 @@ var (
 		}
 		return names
 	})
-	reBrand = sync.OnceValue(func() *regex {
+	reBrand = onFirstUse(func() *regex {
 		names := longestFirst(slices.Collect(maps.Keys(brands())))
 		return mustCompile(`(?i)\b(?:` + strings.ReplaceAll(anyOf(names), " ", `\s+`) + `)\b`)
 	})

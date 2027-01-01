@@ -2,7 +2,6 @@ package g2p
 
 import (
 	"strings"
-	"sync"
 )
 
 // This file follows the part of src/lang/vi/mod.rs that finds formulas in ordinary
@@ -16,13 +15,13 @@ var (
 	differentials = setOf(`dx dy dz du dv dt`)
 
 	// What makes a formula of a line of numbers and letters.
-	strongMath = sync.OnceValue(func() *runeSet { return runesOf("=√∫±≤≥≠" + scripts()) })
+	strongMath = onFirstUse(func() *runeSet { return runesOf("=√∫±≤≥≠" + scripts()) })
 	// What a formula can have besides ASCII letters and digits, and which of that is no
 	// mere punctuation.
-	mathEvidence = sync.OnceValue(func() *runeSet {
+	mathEvidence = onFirstUse(func() *runeSet {
 		return runesOf("+-–—*/=±≤≥≠≈×÷√∫^'!½¼¾⅓⅔∆∑" + greek + scripts())
 	})
-	mathCharacters = sync.OnceValue(func() *runeSet {
+	mathCharacters = onFirstUse(func() *runeSet {
 		return runesOf("()[]{}+-–—*/=±≤≥≠≈×÷√∫|!'^.,;:°½¼¾⅓⅔∆∑" + greek + scripts())
 	})
 )

@@ -125,8 +125,8 @@ func (d *Dict) Close() error {
 // LookupMerged returns the phonemes of a word with one reading. Words are in lower
 // case.
 func (d *Dict) LookupMerged(word string) (phonemes string, ok bool) {
-	row := d.search(d.merged, mergedRow, word)
-	if row == "" {
+	row, ok := d.search(d.merged, mergedRow, word)
+	if !ok {
 		return "", false
 	}
 	return d.value(row, 4), true
@@ -135,29 +135,46 @@ func (d *Dict) LookupMerged(word string) (phonemes string, ok bool) {
 // LookupCommon returns the Vietnamese and the English phonemes of a word of both
 // languages.
 func (d *Dict) LookupCommon(word string) (vi, en string, ok bool) {
-	row := d.search(d.common, commonRow, word)
-	if row == "" {
+	row, ok := d.search(d.common, commonRow, word)
+	if !ok {
 		return "", "", false
 	}
 	return d.value(row, 4), d.value(row, 8), true
 }
 
-// search returns the row of word in a table with rows of size bytes, or "".
-func (d *Dict) search(table string, size int, word string) string {
-	lo, hi := 0, len(table)/size-1
-	for lo <= hi {
+// startsWord reports whether a word starts with prefix.
+func (d *Dict) startsWord(prefix string) bool {
+	for _, t := range []struct {
+		rows string
+		size int
+	}{{d.merged, mergedRow}, {d.common, commonRow}} {
+		if row, _ := d.search(t.rows, t.size, prefix); row != "" && strings.HasPrefix(d.text(row, 0), prefix) {
+			return true
+		}
+	}
+	return false
+}
+
+// search looks for word in a table with rows of size bytes. It returns the first row
+// that does not come before word, or "", and whether that is the one of word.
+func (d *Dict) search(table string, size int, word string) (row string, ok bool) {
+	lo, hi := 0, len(table)/size
+	for lo < hi {
 		mid := (lo + hi) / 2
 		row := table[mid*size:][:size]
 		switch c := strings.Compare(d.text(row, 0), word); {
 		case c == 0:
-			return row
+			return row, true
 		case c < 0:
 			lo = mid + 1
 		default:
-			hi = mid - 1
+			hi = mid
 		}
 	}
-	return ""
+	if lo == len(table)/size {
+		return "", false
+	}
+	return table[lo*size:][:size], false
 }
 
 // text returns the string whose number is at byte i of row.

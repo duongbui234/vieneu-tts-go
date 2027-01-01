@@ -4,7 +4,6 @@ import (
 	"cmp"
 	"slices"
 	"strings"
-	"sync"
 )
 
 // nfc returns s, which must be UTF-8, in Unicode normalization form C. Text that is
@@ -64,7 +63,7 @@ type nfcTables struct {
 	active  *runeSet       // the characters that can change in NFC, or change what is before
 }
 
-var nfcData = sync.OnceValue(func() *nfcTables {
+var nfcData = onFirstUse(func() *nfcTables {
 	t := &nfcTables{map[rune][2]rune{}, map[[2]rune]rune{}, map[rune]uint8{}, nil}
 	active := []runeRange{{hangulV, hangulV + 20}, {hangulT + 1, hangulT + 27}}
 	pairs := []rune(nfcPairs)

@@ -6,7 +6,6 @@ package g2p
 import (
 	"slices"
 	"strings"
-	"sync"
 	"unicode"
 	"unicode/utf8"
 )
@@ -206,7 +205,7 @@ func appendFolds(out []runeRange, r rune) []runeRange {
 }
 
 // cased returns the characters that have another case.
-var cased = sync.OnceValue(func() []rune {
+var cased = onFirstUse(func() []rune {
 	var out []rune
 	for _, c := range unicode.CaseRanges {
 		for r := rune(c.Lo); r <= rune(c.Hi); r++ {
@@ -243,14 +242,14 @@ func setOfTables(tables ...*unicode.RangeTable) *runeSet {
 }
 
 var (
-	wordSet = sync.OnceValue(func() *runeSet {
+	wordSet = onFirstUse(func() *runeSet {
 		return setOfTables(unicode.L, unicode.M, unicode.Nd, unicode.Nl, unicode.Pc, unicode.Other_Alphabetic, unicode.Join_Control)
 	})
-	alphabeticSet = sync.OnceValue(func() *runeSet {
+	alphabeticSet = onFirstUse(func() *runeSet {
 		return setOfTables(unicode.L, unicode.Nl, unicode.Other_Alphabetic)
 	})
-	digitSet = sync.OnceValue(func() *runeSet { return setOfTables(unicode.Nd) })
-	spaceSet = sync.OnceValue(func() *runeSet { return setOfTables(unicode.White_Space) })
+	digitSet = onFirstUse(func() *runeSet { return setOfTables(unicode.Nd) })
+	spaceSet = onFirstUse(func() *runeSet { return setOfTables(unicode.White_Space) })
 )
 
 func isASCIILetter(r rune) bool { return 'a' <= r && r <= 'z' || 'A' <= r && r <= 'Z' }

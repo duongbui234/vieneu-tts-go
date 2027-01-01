@@ -4,7 +4,6 @@ import (
 	_ "embed"
 	"slices"
 	"strings"
-	"sync"
 )
 
 // This file follows src/lang/vi/technical.rs: addresses of the web and of mail,
@@ -103,18 +102,18 @@ var (
 	//go:embed data/vi_bigrams.txt
 	syllablePairList string
 
-	englishWords = sync.OnceValue(func() wordSetOf { return setOf(englishWordList) })
+	englishWords = onFirstUse(func() wordSetOf { return setOf(englishWordList) })
 	// longestEnglish is the length of the longest one.
-	longestEnglish = sync.OnceValue(func() int {
+	longestEnglish = onFirstUse(func() int {
 		n := 0
 		for w := range englishWords() {
 			n = max(n, len(w))
 		}
 		return n
 	})
-	topSyllables = sync.OnceValue(func() wordSetOf { return setOf(topSyllableList) })
+	topSyllables = onFirstUse(func() wordSetOf { return setOf(topSyllableList) })
 	// The second syllables have a space on both sides.
-	syllablePairs = sync.OnceValue(func() map[string]string {
+	syllablePairs = onFirstUse(func() map[string]string {
 		pairs := map[string]string{}
 		for line := range strings.Lines(syllablePairList) {
 			first, seconds, _ := strings.Cut(line, ":")

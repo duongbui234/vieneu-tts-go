@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -33,6 +34,8 @@ func TestUpstreamPatterns(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// One is ours, and one is in the Python code of VieNeu-TTS.
+	others := []string{`mask[a-j]{4,}mask`, `(\[[^\]]+\]|<\|emotion_\d+\|>)`}
 	literal := regexp.MustCompile("lazy\\(`([^`]*)`\\)")
 	n := 0
 	for _, name := range files {
@@ -45,7 +48,7 @@ func TestUpstreamPatterns(t *testing.T) {
 		}
 		for _, m := range literal.FindAllStringSubmatch(string(source), -1) {
 			n++
-			if !upstream[m[1]] && m[1] != `mask[a-j]{4,}mask` {
+			if !upstream[m[1]] && !slices.Contains(others, m[1]) {
 				t.Errorf("%s: sea-g2p has no pattern %s", name, m[1])
 			}
 		}

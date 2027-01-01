@@ -33,23 +33,20 @@ fs=[(f.rfilename,f.size) for f in i.siblings]
 by=collections.Counter(); n=collections.Counter()
 for f,z in fs: k='/'.join(f.split('/')[:2])+' '+f.rsplit('.',1)[-1]; by[k]+=z or 0; n[k]+=1
 for k,v in by.most_common(25): print('OUT file',k,n[k],v)
+import json,time
+def rows(split,off):
+    u=f'https://datasets-server.huggingface.co/rows?dataset=undertheseanlp%2FUTS_VLC&config=default&split={split}&offset={off}&length=1'
+    for k in range(5):
+        try: return json.load(urllib.request.urlopen(u,timeout=90))
+        except Exception as e: err=e; time.sleep(3*(k+1))
+    raise err
 def laws():
-    for f,z in fs:
-        if f.endswith('.md') and f.startswith('data/'):
-            t=open(hf_hub_download(R,f,repo_type='dataset'),encoding='utf-8',errors='ignore').read()
-            yield re.sub(r'^---\n.*?\n---\n','',t,flags=re.S)
-    for f,z in fs:
-        if f.endswith('.sqlite'):
-            c=sqlite3.connect(hf_hub_download(R,f,repo_type='dataset'))
-            for (t,) in c.execute("select name from sqlite_master where type='table'").fetchall():
-                cols=[r[1] for r in c.execute(f'pragma table_info("{t}")')]; print('OUT table',f,t,cols[:20])
-                for col in cols:
-                    if col.lower() in('content','text','body','markdown','full_text'):
-                        for (x,) in c.execute(f'select "{col}" from "{t}"'):
-                            if isinstance(x,str): yield x
+    sp=json.load(urllib.request.urlopen('https://datasets-server.huggingface.co/splits?dataset=undertheseanlp%2FUTS_VLC',timeout=60)); print('OUT splits',[(x['config'],x['split']) for x in sp['splits']])
+    n=cut=ch=0
+    for split in ('2026','2023'):
+        r=rows(split,0); total=r['num_rows_total']; print('OUT',split,total,flush=True)
+        for off in range(total):
+            r=rows(split,off)['rows'][0]; n+=1; cut+=bool(r['truncated_cells']); ch+=len(r['row']['content']); yield r['row']['content']
+    print('OUT rows',n,'cut',cut,'chars',ch)
 try: count('law',laws())
 except Exception as e: print('OUT law failed',repr(e)[:300])
-try:
-    r=urllib.request.urlopen('https://downloads.tatoeba.org/exports/per_language/vie/vie_sentences.tsv.bz2',timeout=120).read()
-    count('tatoeba',(l.split('\t')[-1] for l in bz2.decompress(r).decode().split('\n')))
-except Exception as e: print('OUT tatoeba failed',repr(e)[:300])

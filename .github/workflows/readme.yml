@@ -1,6 +1,7 @@
 name: readme
 on: push
 permissions: {contents: read}
+concurrency: {group: readme, cancel-in-progress: true}
 jobs:
   readme:
     strategy: {fail-fast: false, matrix: {os: [ubuntu-latest, ubuntu-24.04-arm]}}
@@ -19,7 +20,8 @@ jobs:
           if platform.machine()=='aarch64': b=[x.replace('GOAMD64=v3 ','') for x in b]
           open('/tmp/blocks.sh','w').write('set -e\n'+''.join(f'echo "OUT block {i+1}"\n{x}\n' for i,x in enumerate(b))+'echo "OUT all blocks done"\n')
           P
-          bash /tmp/blocks.sh 2>&1 | tee /tmp/b.log | cut -c1-180 | grep -vE '^=== |%' | sed 's/^/R /' || true
+          bash /tmp/blocks.sh > /tmp/b.log 2>&1 || true
+          cut -c1-180 /tmp/b.log | grep -vE '^=== |%' | sed 's/^/R /'
           kill $(pgrep -x vieneu) || true
           ls -l /tmp/w | sed 's/^/OUT /'; file *.wav | sed 's/^/OUT /'; grep -q 'all blocks done' /tmp/b.log
           export PATH=$PATH:$(go env GOPATH)/bin; printf '#!/bin/sh\necho "OUT player got $(wc -c) bytes with $*"\n' > /tmp/ffplay; chmod +x /tmp/ffplay; PATH=/tmp:$PATH; vieneu stream chuong-1.txt | ffplay -f s16le -sample_rate 48000 -nodisp -autoexit -

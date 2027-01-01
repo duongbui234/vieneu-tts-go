@@ -1,6 +1,7 @@
 package v3turbo
 
 import (
+	"cmp"
 	"context"
 	"encoding/binary"
 	"encoding/json"
@@ -23,6 +24,7 @@ import (
 
 	"github.com/duongbui234/vieneu-tts-go/internal/assets"
 	"github.com/duongbui234/vieneu-tts-go/internal/audio"
+	"github.com/duongbui234/vieneu-tts-go/internal/g2p"
 	"github.com/duongbui234/vieneu-tts-go/internal/gguf"
 	"github.com/duongbui234/vieneu-tts-go/internal/kernels"
 	"github.com/duongbui234/vieneu-tts-go/internal/moss"
@@ -339,6 +341,37 @@ func TestTokenizerRoundTrip(t *testing.T) {
 	tok.Encode(long + strings.Repeat(" ", 200_000) + long + "\n" + strings.Repeat("<", 200_000))
 	if d := time.Since(start); d > 20*time.Second {
 		t.Errorf("1 MB took %v", d)
+	}
+}
+
+// TestTokenizerKnowsThePhonemes reads the texts of the parity corpus of package g2p.
+// The vocabulary has a token for every byte, so nothing is ever unknown. But what is
+// no phoneme falls into single bytes, which the model has not learned to say.
+func TestTokenizerKnowsThePhonemes(t *testing.T) {
+	tok := tokenizer(t)
+	var corpus map[string][][3]string // text, normalized, phonemes
+	readJSON(t, filepath.Join("..", "g2p", "testdata", "vi_parity_v0131.json"), &corpus)
+	cases := slices.Concat(corpus["upstream"], corpus["own"])
+	if len(cases) < 2800 {
+		t.Fatalf("only %d texts", len(cases))
+	}
+	unknown := map[rune]string{} // with a text for each
+	for _, c := range cases {
+		phonemes := c[2]
+		ids := tok.Encode(phonemes)
+		if got := tok.decode(ids); got != phonemes || slices.Min(append(ids, 0)) < 0 {
+			t.Errorf("%q became %q", phonemes, got)
+		}
+		for _, r := range phonemes {
+			if len(tok.Encode(string(r))) != 1 {
+				unknown[r] = c[0]
+			}
+		}
+	}
+	// sea-g2p has no reading for a single "đ", as in a lone "VNĐ".
+	delete(unknown, 'đ')
+	for r, text := range unknown {
+		t.Errorf("%q in the phonemes of %q is no token", r, text)
 	}
 }
 
@@ -1323,6 +1356,7 @@ func TestPhonemesOfInvalidUTF8(t *testing.T) {
 const (
 	needModel  = "no real model: set VIENEU_TEST_GGUF, or put it at .scratch/vieneu-app/engine/q8.gguf or in the cache with `vieneu download`; go test shows this only with -v"
 	needVoices = "no voices: set VIENEU_TEST_VOICES, or put them in .scratch/vieneu-app/engine/voices or in the cache with `vieneu download`; go test shows this only with -v"
+	needDict   = "no dictionary: set VIENEU_TEST_G2P_DICT, or put it at .scratch/vieneu-app/engine/sea_g2p.bin or in the cache with `vieneu download`"
 
 	// "Xin chào, đây là câu nói đầu tiên của VieNeu chạy hoàn toàn bằng Go."
 	sentence = "sˈin tʃˈaː2w, ɗˈəɪ lˌaː2 kˈə1w nˈɔɜj ɗˈə2w t̪ˈiɛn kˌuə4 vˈaɪ nˈuː tʃˈa6j hwˈaː2n t̪wˈaː2n bˈa2ŋ ɣˈɔ."
@@ -1657,6 +1691,22 @@ func wantSpeech(t *testing.T, what string, audio []float32) {
 	}
 }
 
+func writeWAV(t *testing.T, path string, samples []float32) {
+	t.Helper()
+	path, err := filepath.Abs(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	file, err := os.Create(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := errors.Join(audio.WriteWAV16(file, samples, 48000), file.Close()); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("wrote %s", path)
+}
+
 func TestLogitParityAndEarlySpeechSpeedGate(t *testing.T) {
 	if raceEnabled() {
 		t.Skip("too slow with the race detector")
@@ -1722,18 +1772,7 @@ func TestLogitParityAndEarlySpeechSpeedGate(t *testing.T) {
 	if path == "" {
 		path = filepath.Join(t.TempDir(), "speech.wav")
 	}
-	path, err = filepath.Abs(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	file, err := os.Create(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := errors.Join(audio.WriteWAV16(file, samples, 48000), file.Close()); err != nil {
-		t.Fatal(err)
-	}
-	t.Logf("wrote %s", path)
+	writeWAV(t, path, samples)
 
 	samples, times := s.streamed(t)
 	wantSpeech(t, "stream", samples)
@@ -1746,6 +1785,83 @@ func TestLogitParityAndEarlySpeechSpeedGate(t *testing.T) {
 		}
 	} else {
 		t.Log("set VIENEU_TEST_SPEED_GATE=1 to check the speed too")
+	}
+}
+
+// maxText is where the official package cuts a normalized text, in characters.
+const maxText = 256
+
+// TestSay speaks VIENEU_TEST_TEXT, so that one can hear the model before there is a
+// program for it:
+//
+//	VIENEU_TEST_TEXT='Chào bạn. [cười]' go test ./internal/v3turbo -run TestSay -v -count=1
+//
+// The voice is VIENEU_TEST_VOICE, or else xuan_vinh, and the audio goes to
+// VIENEU_TEST_WAV, or else to vieneu.wav in the directory for temporary files. If the
+// text has several lines, each one gets a file: vieneu-1.wav, vieneu-2.wav.
+func TestSay(t *testing.T) {
+	text := os.Getenv("VIENEU_TEST_TEXT")
+	if text == "" {
+		t.Skip("nothing to say: set VIENEU_TEST_TEXT")
+	}
+	var lines []string
+	for line := range strings.Lines(text) {
+		if line = strings.TrimSpace(line); line != "" {
+			lines = append(lines, line)
+		}
+	}
+	dictionary := os.Getenv("VIENEU_TEST_G2P_DICT")
+	if dictionary == "" {
+		dictionary = firstExisting(filepath.Join("..", "..", ".scratch", "vieneu-app", "engine", "sea_g2p.bin"),
+			filepath.Join(assets.DefaultHome(), "sea_g2p.bin"))
+	}
+	voice := cmp.Or(os.Getenv("VIENEU_TEST_VOICE"), "xuan_vinh")
+	switch {
+	case len(lines) == 0:
+		t.Fatal("VIENEU_TEST_TEXT has only spaces")
+	case realPath() == "":
+		t.Fatal(needModel)
+	case voicesDir() == "":
+		t.Fatal(needVoices)
+	case dictionary == "":
+		t.Fatal(needDict)
+	case firstExisting(filepath.Join(voicesDir(), voice)) == "":
+		t.Fatalf("no voice %q in %s; the preset ones are %s", voice, voicesDir(), strings.Join(assets.PresetVoiceIDs(), ", "))
+	}
+	pipeline, err := g2p.NewPipeline(dictionary)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pipeline.Close()
+	path := cmp.Or(os.Getenv("VIENEU_TEST_WAV"), filepath.Join(os.TempDir(), "vieneu.wav"))
+
+	s := newSpeech(t, newPool(t, 0))
+	for i, line := range lines {
+		normalized, phonemes := pipeline.Normalize(line), pipeline.Phonemize(line)
+		t.Logf("text:       %s", line)
+		t.Logf("normalized: %s", normalized)
+		t.Logf("phonemes:   %s", phonemes)
+		const tooLong = "the text is too long for one pass of the model, and cutting it into parts comes later; use shorter lines"
+		if n := utf8.RuneCountInString(normalized); n > maxText {
+			t.Fatalf("%s: %d characters after normalizing, of at most %d", tooLong, n, maxText)
+		}
+		if strings.Trim(phonemes, " .,!?") == "" {
+			t.Fatal("there is nothing to say in this text")
+		}
+		s.prompt = realPrompt(t, s.m, voice, phonemes)
+		start := time.Now()
+		samples := s.offline(t)
+		took := time.Since(start)
+		if frames := len(samples) / s.codec.DownsampleRate(); frames >= s.opts.MaxFrames {
+			t.Fatalf("%s: the speech is cut off after %.0f s", tooLong, seconds(len(samples)))
+		}
+		t.Logf("voice %s: %.2f s of speech in %.2f s, RTF %.3f", voice, seconds(len(samples)), took.Seconds(), took.Seconds()/seconds(len(samples)))
+		file := path
+		if len(lines) > 1 {
+			ext := filepath.Ext(path)
+			file = fmt.Sprintf("%s-%d%s", strings.TrimSuffix(path, ext), i+1, ext)
+		}
+		writeWAV(t, file, samples)
 	}
 }
 

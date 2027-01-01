@@ -1,5 +1,5 @@
 name: wav
-on: workflow_dispatch
+on: {push: {branches: [claude/project-thread-3m3sp6]}}
 permissions: {contents: read}
 concurrency: {group: wav, cancel-in-progress: true}
 jobs:
@@ -13,12 +13,21 @@ jobs:
         with: {go-version-file: go.mod, cache: false}
       - uses: actions/setup-python@v6
         with: {python-version: "3.12"}
-      - run: |
+      - env:
+          VIENEU_TEST_TEXT: |
+            Hôm nay là ngày 1/1/2027, trời Hà Nội khoảng 18°C, độ ẩm 80%.
+            Hoá đơn tháng 12 là 1.250.000đ, hạn chót 17h30 ngày 15/01, trễ thì phạt 5%.
+            Mình code backend bằng Go, deploy lên Kubernetes, API trả về JSON trong khoảng 35 ms.
+            Trời ơi, 3,5 triệu một tháng à? [cười] Thôi, để mình tính lại.
+        run: |
           D=$HOME/m; mkdir -p $D; B=https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/gguf
           curl -sSfLo $D/q8.gguf $B/vieneu-v3-turbo-q8_0.gguf &
+          curl -sSfLo $D/sea_g2p.bin https://github.com/pnnbao97/sea-g2p/releases/download/v0.13.1/sea_g2p.bin &
           for v in xuan_vinh doan_trang thien_tam_duc; do mkdir -p $D/voices/$v; for f in ref_codes.txt speaker.emb.txt; do curl -sSfLo $D/voices/$v/$f $B/voices/$v/$f; done; done
           python -m pip install -q vieneu==3.9.2 onnxruntime==1.32.0 numpy soundfile soxr huggingface_hub; wait
-          export VIENEU_TEST_GGUF=$D/q8.gguf VIENEU_TEST_VOICES=$D/voices VIENEU_TEST_WAV=/tmp/speech.wav
-          go test ./internal/v3turbo -run EarlySpeech -v
-          sha256sum /tmp/speech.wav | sed 's/^/REF sha /'; python probe/spk.py /tmp/speech.wav $D
-          base64 -w 2000 /tmp/speech.wav | sed 's/^/WAV64 /'
+          export VIENEU_TEST_GGUF=$D/q8.gguf VIENEU_TEST_VOICES=$D/voices VIENEU_TEST_G2P_DICT=$D/sea_g2p.bin VIENEU_TEST_WAV=/tmp/say.wav
+          lscpu | grep 'Model name'
+          go test ./internal/v3turbo -run TestSay -v -count=1
+          for i in 1 2 3 4; do sha256sum /tmp/say-$i.wav | sed 's/^/REF sha /'; python probe/spk.py /tmp/say-$i.wav $D | head -1; base64 -w 2000 /tmp/say-$i.wav | sed "s/^/WAV$i /"; done
+          go test ./internal/g2p -count=1 -v -run 'Parity|Dict' | grep -E '^(---|ok|FAIL)' | sed 's/^/G2P /'
+          go test ./internal/g2p -count=1 -run '^$' -bench 'Phonemize|Pipeline' -benchmem | grep -E 'ns/op|ok' | sed 's/^/G2P /'

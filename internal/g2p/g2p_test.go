@@ -1,0 +1,371 @@
+package g2p
+
+import (
+	"encoding/json"
+	"errors"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+	"unicode/utf8"
+
+	"github.com/duongbui234/vieneu-tts-go/internal/assets"
+)
+
+func openPipeline(t testing.TB, path string) *Pipeline {
+	t.Helper()
+	p, err := NewPipeline(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { p.Close() })
+	return p
+}
+
+// miniPipeline knows only the words of the parity corpus.
+func miniPipeline(t testing.TB) *Pipeline {
+	t.Helper()
+	return openPipeline(t, filepath.Join("testdata", "mini_sea_g2p.bin"))
+}
+
+// A parityCase is a text, and what VieNeu-TTS 3.9.2 with sea-g2p 0.13.1 makes of it:
+// normalized, and its phonemes. Those under "raw" were not normalized.
+type parityCase [3]string
+
+func readCorpus(t testing.TB) map[string][]parityCase {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join("testdata", "vi_parity_v0131.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var corpus map[string][]parityCase
+	if err := json.Unmarshal(data, &corpus); err != nil {
+		t.Fatal(err)
+	}
+	if len(corpus["upstream"]) < 2500 || len(corpus["own"]) < 300 || len(corpus["raw"]) < 10 {
+		t.Fatalf("%d texts of upstream, %d own ones, %d raw ones", len(corpus["upstream"]), len(corpus["own"]), len(corpus["raw"]))
+	}
+	return corpus
+}
+
+func checkPhonemes(t *testing.T, p *Pipeline, cases []parityCase) {
+	t.Helper()
+	wrong := 0
+	for _, c := range cases {
+		normalized, phonemes := p.Normalize(c[0]), p.Phonemize(c[0])
+		if normalized == c[1] && phonemes == c[2] {
+			continue
+		}
+		if wrong++; wrong <= 10 {
+			t.Errorf("%q:\n got %q\nwant %q\n got %q\nwant %q", c[0], normalized, c[1], phonemes, c[2])
+		}
+	}
+	if wrong > 0 {
+		t.Errorf("%d of %d texts are wrong", wrong, len(cases))
+	}
+}
+
+func TestV0131DifferentialParityCorpus(t *testing.T) {
+	corpus := readCorpus(t)
+	check := func(t *testing.T, p *Pipeline) {
+		checkPhonemes(t, p, slices.Concat(corpus["upstream"], corpus["own"]))
+		for _, c := range corpus["raw"] {
+			if got := p.dict.phonemes(c[0]); got != c[2] {
+				t.Errorf("%q, not normalized: %q, want %q", c[0], got, c[2])
+			}
+		}
+	}
+	t.Run("mini", func(t *testing.T) { check(t, miniPipeline(t)) })
+	t.Run("real", func(t *testing.T) {
+		path := realDictPath(t)
+		if err := assets.VerifySHA256(path, "4346e690d0711ebc5231e7a42c5c88aaf6e40377e894b4617c018fd81c6f4096"); err != nil {
+			t.Fatal(err)
+		}
+		check(t, openPipeline(t, path))
+	})
+}
+
+// TestCorpusUsesTheTables shows that the corpus has every entry of vi_tables.go and of
+// the list of brands, so none of them can have a typing error.
+func TestCorpusUsesTheTables(t *testing.T) {
+	var b strings.Builder
+	for _, c := range readCorpus(t)["own"] {
+		b.WriteString(c[0] + "\n")
+	}
+	// Words with a space around them, as the patterns for most of these want a limit.
+	exact := " " + strings.Map(func(r rune) rune {
+		if strings.ContainsRune(",\n", r) {
+			return ' '
+		}
+		return r
+	}, strings.ReplaceAll(b.String(), ".\n", " ")) + " "
+	folded := strings.ToLower(exact)
+	check := func(table, text, word string) {
+		if !strings.Contains(text, word) {
+			t.Errorf("%s: the corpus does not use %q", table, word)
+		}
+	}
+	for _, words := range []map[string]string{expansions, fixedReadings} {
+		for word := range words {
+			check("replaced", exact, " "+word+" ")
+		}
+	}
+	for _, words := range []wordSetOf{wordAcronyms, englishAcronyms, vietnameseAcronyms} {
+		for word := range words {
+			check("acronyms", exact, " "+word+" ")
+		}
+	}
+	for _, words := range []map[string]string{letterNames, brands()} {
+		for word := range words {
+			check("names", folded, " "+word+" ")
+		}
+	}
+	for _, units := range []map[string]string{measureUnits, currencyUnits} {
+		for unit := range units {
+			check("units", exact, unit+" ")
+		}
+	}
+	for element := range chemicalElements {
+		check("elements", exact, element)
+	}
+	for pair := range englishPairs {
+		check("pairs", exact, pair[:len(pair)-1]+"&"+pair[len(pair)-1:]+" ")
+	}
+	for suffix := range domainSuffixes {
+		check("addresses", exact, "vidu."+suffix+" ")
+	}
+	for domain := range emailDomains {
+		check("mail", exact, "@"+domain+" ")
+	}
+	for _, signs := range []map[rune]string{symbols, superscripts, subscripts} {
+		for sign := range signs {
+			check("signs", exact, string(sign))
+		}
+	}
+	for sign := range currencySymbols {
+		check("money", exact, " "+sign+"2")
+	}
+	for _, words := range []wordSetOf{dateKeywords, dateLeadWords, mathKeywords, romanKeywords} {
+		for word := range words {
+			check("keywords", folded, " "+word+" ")
+		}
+	}
+}
+
+// The expected values of these tables are those of sea-g2p v0.13.1, too.
+func TestVietnameseV0131NormalizationAndG2P(t *testing.T) {
+	checkPhonemes(t, miniPipeline(t), []parityCase{
+		{"Đi đâu thế?", "đi đâu thế?", "ɗˈi ɗˈə1w tˈeɜ."},
+		{"Đi đâu thế này hả?", "đi đâu thế này hả?", "ɗˈi ɗˈə1w tˈeɜ nˈa2j hˈaː4?"},
+		{"x^2 + 3! = 10", "ích mũ hai cộng ba giai thừa bằng mười", "ˈiɜc mˈu5 hˈaːj kˈo6ŋ bˈaː zˈaːj tˈyə2 bˈa2ŋ mˈyə2j."},
+		{"125.000đ", "một trăm hai mươi lăm nghìn đồng", "mˈo6t̪ tʃˈam hˈaːj mˈyəj lˈam ŋˈi2n ɗˈo2ŋ."},
+		{"2026", "hai nghìn không trăm hai mươi sáu", "hˈaːj ŋˈi2n xˌoŋ tʃˈam hˈaːj mˈyəj sˈaɜw."},
+		{"31/12/2026", "ngày ba mươi mốt tháng mười hai năm hai nghìn không trăm hai mươi sáu", "ŋˈa2j bˈaː mˈyəj mˈoɜt̪ tˈaːɜŋ mˈyə2j hˈaːj nˈam hˈaːj ŋˈi2n xˌoŋ tʃˈam hˈaːj mˈyəj sˈaɜw."},
+		{"14h30", "mười bốn giờ ba mươi phút", "mˈyə2j bˈoɜn zˈəː2 bˈaː mˈyəj fˈuɜt̪."},
+		{"50km/h", "năm mươi ki lô mét trên giờ", "nˈam mˈyəj kˈi lˈo mˈɛɜt̪ tʃˈen zˈəː2."},
+		{"25°C", "hai mươi lăm độ xê", "hˈaːj mˈyəj lˈam ɗˈo6 sˈe."},
+		{"TP.HCM", "thành phố hồ chí minh", "tˈe-2ɲ fˈoɜ hˈo2 tʃˈiɜ mˈiɲ."},
+		{"VNĐ", "vnđ", "vˈeˈɛnəː2đ."},
+		{"chạy model trên CPU và API", "chạy model trên <en>c p u</en> và <en>a p i</en>", "tʃˈa6j mˈɑːdəl tʃˈen sˈiː pˈiː jˈuː vˌaː2 ˈeɪ pˈiː ˈaɪ."},
+		{"[cười]", "<|emotion_1|>", "<|emotion_1|>."},
+		{"[hắng giọng] Xin chào", "<|emotion_3|> xin chào", "<|emotion_3|> sˈin tʃˈaː2w."},
+		{"bằng Go.", "bằng go.", "bˈa2ŋ ɣˈɔ."},
+		{"ngôn ngữ Go", "ngôn ngữ go", "ŋˈon ŋˈy5 ɣˈɔ."},
+		{"Python và Go", "python và go", "pˈaɪθən vˌaː2 ɣˈɔ."},
+		{"code Go rất nhanh", "code go rất nhanh", "kˈoʊd ɡˈoʊ ɹˈəɜt̪ ɲˈe-ɲ."},
+		{"Go project này", "go project này", "ɡˈoʊ pɹˈɑːdʒɛkt nˈa2j."},
+		{"Let's go ăn", "let's go ăn", "lˈɛts ɡˈoʊ ˈan."},
+		{"<en>Go</en>", "<en>Go</en>", "ɡˈoʊ."},
+		{"", "", ""},
+	})
+}
+
+func TestCues(t *testing.T) {
+	checkPhonemes(t, miniPipeline(t), []parityCase{
+		{"Ừ [ CƯỜI ], vui quá", "ừ <|emotion_1|> vui quá", "ˈy2 <|emotion_1|> vˈuj kwˈaːɜ."},
+		{"[\u001fthở dài\u00a0] thôi", "<|emotion_2|> thôi", "<|emotion_2|> tˈoj."},
+		{"[cu\u031bo\u031b\u0300i] vui", "[cu\u031bo\u031b\u0300i] vui", "kˈyə2j vˈuj."},
+		{"[unknown] vui", "[unknown] vui", "ʌnnˈoʊn vˈuj."},
+		{"<|emotion_9|>", "<|emotion_9|>", "<|emotion_9|>."},
+		{"<|emotion_x|> vui", "nhỏ hơn giá trị tuyệt đối của emotion x lớn hơn vui", "ɲˈɔ4 hˈəːn zˈaːɜ tʃˈi6 t̪wˈiɛ6t̪ ɗˈoɜj kˌuə4 ɪmˈoʊʃən ˈiɜc lˈəːɜn hˈəːn vˈuj."},
+		{"<|emotion_٣|>!", "<|emotion_٣|> !", "<|emotion_٣|>."},
+		{"[[cười]] vui", "[[cười] vui", "kˈyə2j vˈuj."},
+		{"[cười vui", "cười vui", "kˈyə2j vˈuj."},
+		{"cười] vui", "cười vui", "kˈyə2j vˈuj."},
+		{"[] vui [ ]", "vui [ ]", "vˈuj."},
+		{"[cười][thở dài] [chuckle]", "<|emotion_1|> <|emotion_2|> <|emotion_1|>", "<|emotion_1|> <|emotion_2|> <|emotion_1|>."},
+		{"[cười] \u001c\n [thở dài]", "<|emotion_1|> <|emotion_2|>", "<|emotion_1|> <|emotion_2|>."},
+		{`vui [cười], rồi [thở dài]. "Thôi"`, "vui <|emotion_1|> rồi <|emotion_2|> . thôi", "vˈuj <|emotion_1|> ɹˈo2j <|emotion_2|>. tˈoj."},
+		{"[cười] - vui", "<|emotion_1|> vui", "<|emotion_1|> vˈuj."},
+		{"[cười] (vui)", "<|emotion_1|> vui", "<|emotion_1|> vˈuj."},
+		{"3. [cười] Một hai ba bốn năm sáu", "ba. <|emotion_1|> một hai ba bốn năm sáu", "bˈaː, <|emotion_1|> mˈo6t̪ hˈaːj bˈaː bˈoɜn nˈam sˈaɜw."},
+		{"đi [1, 2] và [\ncười\n]", "đi [1, 2] và <|emotion_1|>", "ɗˈi mˈo6t̪, hˈaːj vˌaː2 <|emotion_1|>."},
+		{"[cười] một hai ba bốn năm?", "<|emotion_1|> một hai ba bốn năm?", "<|emotion_1|> mˈo6t̪ hˈaːj bˈaː bˈoɜn nˈam?"},
+		{"một hai ba bốn năm [cười]", "một hai ba bốn năm <|emotion_1|>", "mˈo6t̪ hˈaːj bˈaː bˈoɜn nˈam <|emotion_1|>."},
+	})
+}
+
+// TestPhonemes has texts that were not normalized.
+func TestPhonemes(t *testing.T) {
+	checkReadings(t, miniPipeline(t).dict.phonemes, [][2]string{
+		{"go", "ɡˈoʊ"},
+		{"a", "ɐ"},
+		{"I can do it", "ˈaɪ kˈæn dˈuː ɪt"},
+		{"can go và", "kˈaːn ɣˈɔ vˌaː2"},
+		{"go và", "ɣˈɔ vˌaː2"},
+		{"và go", "vˌaː2 ɣˈɔ"},
+		{"ok go thôi", "ˌoʊkˈeɪ ɡˈoʊ tˈoj"},
+		{"ok, go, thôi", "ˌoʊkˈeɪ, ɡˈoʊ, tˈoj"},
+		{"ok. go thôi", "ˌoʊkˈeɪ. ɣˈɔ tˈoj"},
+		{"ok (go) thôi", "ˌoʊkˈeɪ ɣˈɔ tˈoj"},
+		{"tôi go; ok", "t̪ˈoj ɣˈɔ, ˌoʊkˈeɪ"},
+		{"muốn go to market", "mˈuəɜn ɡˈoʊ tuː mˈɑːɹkɪt"},
+		{"ok a tôi", "ˌoʊkˈeɪ ˈaː t̪ˈoj"},
+		{"ok a, can tôi", "ˌoʊkˈeɪ ɐ, kˈæn t̪ˈoj"},
+		{"tôi i ok", "t̪ˈoj ˈaɪ ˌoʊkˈeɪ"},
+		{"tôi go can ok", "t̪ˈoj ɡˈoʊ kˈæn ˌoʊkˈeɪ"},
+		{"tôi go can và ok", "t̪ˈoj ɣˈɔ kˈaːn vˌaː2 ˌoʊkˈeɪ"},
+		{"<en>a</en> a cat", "ˈeɪ ɐ kˈæt"},
+		{"<en>go, “can” (me)… a: b; c</en> và", "ɡˈoʊ, kˈæn mˈiː. ˈeɪ, bˈiː, sˈiː vˌaː2"},
+		{"<en>tôi go</en>", "t̪ˈoj ɡˈoʊ"},
+		{"<EN> Go </en> đi", "ɡˈoʊ ɗˈi"},
+		{"<en>go <en>can</en></en>", "ɡˈoʊ kˈæn ˈɛn"},
+		{"<en></en> go", "ɡˈoʊ"},
+		{"<en>go", "ˈɛn ɣˈɔ"},
+		{"go</en> và", "ɣˈɔ ˈɛn vˌaː2"},
+		{"<en>go\ncan</en> và", "ˈɛn ɣˈɔ kˈaːn ˈɛn vˌaː2"},
+		{"let’s GO", "lˈɛts ɡˈoʊ"},
+		{"it's 'go' rồi", "ɪts ɡˈoʊ ɹˈo2j"},
+		{"đi ''đi''", "ɗˈi ɗˈi"},
+		{"Tôi/ok-go_và", "t̪ˈoj ˌoʊkˈeɪ ɣˈɔ _ vˌaː2"},
+		{"... ,, đi ,,, .. ! ? ;: !!", "., ɗˈi,.!?,!!"},
+		{"5 và ½ 你好 ²", "5 vˌaː2 你好"},
+		{"vietinbank", "vˈi ˈɛtɪn bˈæŋk"},
+		{"chunkr", "tʃˈʌŋk ˈɑːɹ"},
+		{"qwrtpsd", "kjˈuːdˈʌbəljˌuːˈɑːɹ tˈiːpˈiː ˈɛsdˈiː"},
+		{"zzz", "zˌiːzˌiːzˈiː"},
+		{"finetuning", "fˈaɪn tˈuːnɪŋ"},
+		{"xinchàobạn", "sˈin tʃˈaː2w bˈaː6n"},
+		{"ŋˈa", "ˈɛŋɡˈˈeɪ"},
+		{"go2go", "ɡˈoʊ 2 ɡˈoʊ"},
+		{"tôi'đi", "t̪ˈoj ' ɗˈi"},
+		{"\u0301go", "\u0301 ɡˈoʊ"},
+		{"a\u200db", "ˈeɪ\u200dbˈiː"},
+		{"", ""},
+		{"  \n", ""},
+		{"‥ ․ đi … đi", ". ɗˈi. ɗˈi"},
+	})
+}
+
+// TestHalfKnownWord has a dictionary with entries that the real one lacks: words of two
+// languages with the phonemes of only one.
+func TestHalfKnownWord(t *testing.T) {
+	d, err := parseDict(string(seapFile(2, [][2]string{{"chà", "C"}}, [][3]string{{"ab", "V", ""}, {"ba", "", "E"}, {"bcab", "L", "M"}, {"c", "K", "S"}})))
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkReadings(t, d.phonemes, [][2]string{
+		{"<en>ab ba</en>", "V E"},
+		{"chà ab ba", "C V "},
+		{"chà abba", "C V E"},
+		{"abcd", "V Sd"},
+		{"bcabx", "M x"},
+	})
+}
+
+func TestNewPipelineErrors(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "none.bin")
+	if p, err := NewPipeline(path); !errors.Is(err, fs.ErrNotExist) || p != nil || !strings.Contains(err.Error(), path) {
+		t.Errorf("%v, %v", p, err)
+	}
+}
+
+func TestPathologicalTextInputs(t *testing.T) {
+	p := miniPipeline(t)
+	size := 10_000
+	if raceEnabled() {
+		size = 1000
+	}
+	check := func(read func(string) string, text string) {
+		t.Helper()
+		start := time.Now()
+		if got := read(text); !utf8.ValidString(got) {
+			t.Errorf("%.40q is not UTF-8", text)
+		}
+		// Some 100 times what it takes.
+		if took := time.Since(start); took > 10*time.Second {
+			t.Errorf("%.40q takes %v", text, took)
+		}
+	}
+	for _, text := range []string{"", "   \t\n", "…...", "😀🚀你好\x00\x07", "[unknown_tag]", "<en>unclosed", "\xff\xfe\x00", "[\xe1\xba]", "[", "]", "[]"} {
+		check(p.Normalize, text)
+		check(p.Phonemize, text)
+	}
+	long := func(unit string) string { return strings.Repeat(unit, size/utf8.RuneCountInString(unit)) }
+	for _, unit := range repeated { // TestPathologicalText normalizes them
+		check(p.Phonemize, long(unit))
+	}
+	for _, unit := range []string{
+		"x", "đ", "go ", "go, ", "go. ", "[", "[a", "[]", "[cười]", "[cười] a ", "[ ]a", "<en>", "<en>a", "<en>a</en>",
+		"</en>", "a'", "'", "nghiêng", "finetune", "\u0301", "\u200d", "你", "<|emotion_", "<|emotion_1|>", "qwrtpsdfg",
+	} {
+		check(p.Normalize, long(unit))
+		check(p.Phonemize, "[cười] đi "+long(unit))
+		check(p.dict.phonemes, long(unit))
+	}
+}
+
+func TestPhonemizeConcurrently(t *testing.T) {
+	p := miniPipeline(t)
+	cases := readCorpus(t)["own"]
+	var wg sync.WaitGroup
+	for i := range 8 {
+		wg.Go(func() {
+			for n := range 200 {
+				c := cases[(i*53+n)%len(cases)]
+				if got := p.Phonemize(c[0]); got != c[2] {
+					t.Errorf("%q: %q, want %q", c[0], got, c[2])
+				}
+			}
+		})
+	}
+	wg.Wait()
+}
+
+func FuzzPhonemize(f *testing.F) {
+	for i, c := range readCorpus(f)["own"] {
+		if i%5 == 0 {
+			f.Add(c[0])
+		}
+	}
+	p := miniPipeline(f)
+	f.Fuzz(func(t *testing.T, text string) {
+		p.Normalize(text)
+		if got := p.Phonemize(text); !utf8.ValidString(got) || strings.Contains(got, "..") || strings.Contains(got, " ,") {
+			t.Errorf("%q: %q", text, got)
+		}
+		p.dict.phonemes(strings.ToValidUTF8(text, ""))
+	})
+}
+
+func benchmarkPhonemize(b *testing.B, text string) {
+	p := openPipeline(b, realDictPath(b))
+	b.ReportAllocs()
+	for b.Loop() {
+		p.Phonemize(text)
+	}
+}
+
+func BenchmarkPhonemizeSentence(b *testing.B) { benchmarkPhonemize(b, benchSentence) }
+
+func BenchmarkPhonemize10000(b *testing.B) {
+	benchmarkPhonemize(b, strings.Repeat(benchSentence, 41))
+}
+
+func BenchmarkPhonemizeUnknownWord(b *testing.B) {
+	benchmarkPhonemize(b, strings.Repeat("nghiêngfinetune", 666))
+}

@@ -1,0 +1,12 @@
+name: types
+on: {push: {branches: [claude/project-thread-3m3sp6]}}
+permissions: {contents: read}
+jobs:
+  types:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with: {go-version-file: go.mod, cache: false}
+      - run: curl -sSfLo /tmp/q8.gguf https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/gguf/vieneu-v3-turbo-q8_0.gguf && go run ./probe/types /tmp/q8.gguf

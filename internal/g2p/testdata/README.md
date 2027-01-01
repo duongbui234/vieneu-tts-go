@@ -29,8 +29,8 @@ The hash in `TestNFCOfEveryCharacter` is that of the NFD and NFC that
 In `vi_parity_v0131.json`, `upstream` has every string of the Vietnamese tests of
 sea-g2p (Apache-2.0), the expected results among them too, but for one of 4,097
 letters that takes its G2P minutes, and those with the contact data of a person. `own`
-has texts written for this file, with addresses and numbers that are nobody's. They use
-every entry of `vi_tables.go` and every brand at least once, which
+has texts written for this file, with made-up addresses and numbers. They use every
+entry of `vi_tables.go` and every brand at least once, which
 `TestCorpusUsesTheTables` checks. The normalized form is that of
 `_normalize_sentence_keep_cues` and the phonemes are those of
 `phonemize_text_with_emotions`, both in `vieneu_utils/phonemize_text.py`. The texts in

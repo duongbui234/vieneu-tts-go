@@ -3,6 +3,7 @@ package g2p
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -11,6 +12,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 	"unicode/utf8"
 )
 
@@ -37,8 +39,8 @@ func TestUpstreamPatterns(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// One is ours, and one is in the Python code of VieNeu-TTS.
-	others := []string{`mask[a-j]{4,}mask`, `(\[[^\]]+\]|<\|emotion_\d+\|>)`}
+	// This one is in the Python code of VieNeu-TTS.
+	const cue = `(\[[^\]]+\]|<\|emotion_\d+\|>)`
 	literal := regexp.MustCompile("lazy\\(`([^`]*)`\\)")
 	n := 0
 	for _, name := range files {
@@ -51,7 +53,7 @@ func TestUpstreamPatterns(t *testing.T) {
 		}
 		for _, m := range literal.FindAllStringSubmatch(string(source), -1) {
 			n++
-			if !upstream[m[1]] && !slices.Contains(others, m[1]) {
+			if !upstream[m[1]] && m[1] != cue {
 				t.Errorf("%s: sea-g2p has no pattern %s", name, m[1])
 			}
 		}
@@ -366,8 +368,59 @@ func TestLongWordsAround(t *testing.T) {
 	})
 }
 
+// TestWordOfMatch has matches that start or end inside of a word. What is left of the
+// word counts.
+func TestWordOfMatch(t *testing.T) {
+	checkReadings(t, func(s string) string { return normalize(s, nil, false) }, [][2]string{
+		{"ngày(1/2)", "ngày, ngày một tháng hai"},
+		{"sinh(5/3)", "sinh, ngày năm tháng ba"},
+		{"(5/3)sinh", "ngày năm tháng ba, sinh"},
+		{"chương(II)", "chương, hai"},
+		{"chai(2L)", "chai, hai lít"},
+		{"tháng(1.1800)", "tháng, tháng một năm một nghìn tám trăm"},
+	})
+}
+
+// TestTimeOfLongRuns has texts that took the square of their length: runs in which
+// each match, mark or tag had the stage look at much of the text again. They may take
+// some times as long as plain text, whatever the machine is doing, but not 100 times.
+func TestTimeOfLongRuns(t *testing.T) {
+	d := someDict(t)
+	const size = 100_000
+	run := func(unit string, n int) string { return strings.Repeat(unit, n/utf8.RuneCountInString(unit)) }
+	timeOf := func(text string) time.Duration {
+		start := time.Now()
+		normalize(text, d, true)
+		return time.Since(start)
+	}
+	plain := run("xin chào bạn ", size)
+	for _, tc := range []struct{ name, text string }{
+		{"Roman numbers after brackets", run("(", size/2) + run("I,", size/2)},
+		{"dates after brackets", run("(", size/2) + run("2-9(", size/2)},
+		{"dates before brackets", run("2-9(", size/2) + run("(", size/2)},
+		{"years after brackets", run("(", size/2) + run("1.2345(", size/2)},
+		{"dates in a long word", run("好", size/2) + run("1/2(", size/2)},
+		{"tags", run("a.", size/2) + run("<en>a</en>", size/2)},
+		{"dots of a path", `\\a` + run(".", size) + "b"},
+		{"dots of a mail address", "a@b" + run(".", size) + "zz"},
+		{"dots before a long word", "a@b" + run(".", size/2) + run("z", size/2)},
+	} {
+		var took, limit time.Duration
+		for range 3 { // something else may take the machine for a while
+			limit = 30 * timeOf(plain)
+			if took = timeOf(tc.text); took <= limit {
+				break
+			}
+		}
+		t.Logf("%s: %v of %v", tc.name, took, limit)
+		if took > limit {
+			t.Errorf("%s: %v, limit %v", tc.name, took, limit)
+		}
+	}
+}
+
 func TestMasks(t *testing.T) {
-	// More spans than digits, and than restore takes one by one.
+	// More spans than digits.
 	in := "ở " + strings.Repeat("a@b.vn, ", 1200) + "maskjjjjmask"
 	want := "ở " + strings.Repeat("a a còng bê chấm vê nờ, ", 1200) + "maskjjjjmask"
 	if got := normalize(in, nil, false); got != want {
@@ -386,6 +439,25 @@ func TestMasks(t *testing.T) {
 	if got := normalize(in, nil, false); got != want {
 		t.Errorf("%q", got)
 	}
+	// Each of these stands for the next one twice. In sea-g2p that makes 2 to the 40
+	// words of the first one.
+	var tags, addresses strings.Builder
+	for i := range 40 {
+		name := m[i+1].name
+		fmt.Fprintf(&tags, "<en>entoken%d entoken%[1]d</en> ", i+1)
+		fmt.Fprintf(&addresses, "https://%s.%[1]s the cat ", name)
+	}
+	for _, text := range []string{tags.String(), addresses.String()} {
+		if got := normalize(text, nil, false); len(got) > 10*len(text) {
+			t.Errorf("%d bytes became %d", len(text), len(got))
+		}
+	}
+	checkReadings(t, func(s string) string { return normalize(s, nil, false) }, [][2]string{
+		{"maskchai<en>a</en>mask", "maskchai<en>a</en>mask"},
+		{"<en>a</en> maskaaaa", "<en>a</en> maskaaaa"},
+		{"<en>a</en> entoken5", "<en>a</en> entoken5"},
+		{"<en>a</en> ENTOKEN05", "<en>a</en> <en>a</en>5"},
+	})
 }
 
 func TestSplitSyllables(t *testing.T) {

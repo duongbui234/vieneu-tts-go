@@ -191,12 +191,12 @@ func expandUnits(text string) string {
 		case len(unit) > 1 || isASCIILower(rune(unit[0])) || unit == "W":
 		case strings.Contains("GMBK", unit):
 			return c.text(0)
-		case !strings.ContainsAny(number, ".,") && !(unit == "L" && containerWords.has(trimWord(c.wordBefore(0)))):
+		case !strings.ContainsAny(number, ".,") && !(unit == "L" && containerWords.has(c.wordBefore(0).key())):
 			return c.text(0)
 		}
 		if utf8.RuneCountInString(unit) == 1 {
 			// "2 b c" is left of the formula "2bc". "5 m x 20 m" is no formula.
-			if next := trimWord(c.wordAfter(0)); len(next) == 1 && isASCIILetter(rune(next[0])) && next != "x" {
+			if next := c.wordAfter(0).key(); len(next) == 1 && isASCIILetter(rune(next[0])) && next != "x" {
 				return c.text(0)
 			}
 		}

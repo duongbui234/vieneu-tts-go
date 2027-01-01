@@ -83,9 +83,10 @@ def main():
     for path in sorted(glob.glob(SEA_G2P + "/tests/vi_*.rs")) + [SEA_G2P + "/tests/punc.rs"]:
         texts |= dict.fromkeys(rust_strings(path))
     # A word of 4,097 letters is among them, for which G2P there takes minutes, and the
-    # address and telephone number of a person, which are not for this repository.
-    private = re.compile("pnnbao|nờ nờ bao|0921 978|không chín hai một")
-    texts = [t for t in texts if len(t) < 1000 and not private.search(t)]
+    # address and telephone number of a person, which are not for this repository. Those
+    # texts are known by the start of their SHA-256.
+    private = "003557e5 021c93fd 321d3165 35e0d25c 6958f133 6bbe9cc5 8904f27b e1999206".split()
+    texts = [t for t in texts if len(t) < 1000 and hashlib.sha256(t.encode()).hexdigest()[:8] not in private]
     old = json.load(open(json_path, encoding="utf-8"))
     cases = {
         "upstream": [answer(t) for t in texts],

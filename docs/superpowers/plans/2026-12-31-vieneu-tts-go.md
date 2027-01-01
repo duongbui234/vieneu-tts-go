@@ -480,11 +480,13 @@ git commit -m "feat(moss): implement pure-Go MOSS-Audio-Tokenizer-Nano offline/s
 
 **Files:**
 - Create: `internal/v3turbo/config.go`, `internal/v3turbo/tokenizer.go`, `internal/v3turbo/backbone.go`, `internal/v3turbo/acoustic.go`, `internal/v3turbo/sampler.go`, `internal/v3turbo/model.go`
-- Test: `internal/v3turbo/v3turbo_test.go`
+- Modify: `internal/kernels/kernels.go`, `internal/kernels/kernels_simd_amd64.go`, `internal/kernels/kernels_simd_arm64.go`, `internal/kernels/kernels_scalar.go` (add `MatMulQ8F32Transpose`)
+- Test: `internal/v3turbo/v3turbo_test.go`, `internal/kernels/kernels_test.go`
 
 **Interfaces:**
-- Consumes: `internal/gguf` (`*gguf.File`), `internal/kernels` (`Pool`, `MatVecQ8F32`, `MatVecF32`, `RMSNorm`, `LayerNorm`, `ApplyRoPEHalfSplit`, `SiLUMulInPlace`, `SoftmaxInPlace`, `CausalAttnHead`), `internal/moss` (in integration test/benchmark), `internal/audio` (in integration test).
+- Consumes: `internal/gguf` (`*gguf.File`), `internal/kernels` (`Pool`, `MatVecQ8F32`, `MatVecF32`, `MatMulF32Transpose`, `RMSNorm`, `LayerNorm`, `ApplyRoPEHalfSplit`, `SiLUMulInPlace`, `SoftmaxInPlace`, `CausalAttnHead`), `internal/moss` (in integration test/benchmark), `internal/audio` (in integration test).
 - Produces:
+  - In `internal/kernels`: `func MatMulQ8F32Transpose(p *Pool, x []float32, M int, w *gguf.Q8Matrix, y []float32)` (`Y[M,Rows] = X[M,Cols] * W[Rows,Cols]^T` with Q8_0 weights; same layout as `MatMulF32Transpose`, `y` must not overlap `x`, 0 allocs). It loads and widens each weight block once for several tokens, which one `MatVecQ8F32` per token cannot do. Used for prompt prefill.
   - `type Tokenizer struct{ ... }` (`LoadTokenizer(tokenizerJSON []byte) (*Tokenizer, error)`, `(t *Tokenizer) Encode(text string) []int32`, `(t *Tokenizer) TokenID(tok string) (int32, bool)`, `(t *Tokenizer) VocabSize() int`)
   - `type GenerateOptions struct { Temperature, TopP, RepetitionPenalty float32; TopK, RepWindow, MaxFrames int; Seed uint64; EmotionID int32; StyleID int32 }`
   - `type Prompt struct { TextTokens []int32; RefCodes [][16]int32; SpeakerEmb []float32 }`
@@ -498,6 +500,28 @@ git commit -m "feat(moss): implement pure-Go MOSS-Audio-Tokenizer-Nano offline/s
 - [ ] **Step 1: Write failing tests in `internal/v3turbo/v3turbo_test.go`**
 
 ```go
+// internal/kernels/kernels_test.go
+func TestMatMulQ8F32Transpose(t *testing.T) {
+	// M = 1, 2, 3, 4, 5, 64 and odd row counts against the float64 reference (maxAbs < 1e-5) and against
+	// M separate MatVecQ8F32 calls; identical bits for every thread count; 0 allocs; stays in bounds
+	// (add it to the parity, thread-count, zero-alloc, guard-page and shape-panic tests from Task 3).
+}
+
+func BenchmarkMatMulQ8F32Transpose(b *testing.B) {
+	// 3072x768, 768x3072 and 768x768 with M=64, 1 and 4 threads, next to M calls of MatVecQ8F32.
+	// Target: about the speed of MatMulF32Transpose, so that 200 tokens through the 105M backbone weights take
+	// about 0.3 s on 4 threads (measured on a cloud Xeon: MatMulF32Transpose 0.26 s, MatVecQ8F32 1.2 s).
+}
+```
+
+```go
+// internal/v3turbo/v3turbo_test.go
+func TestPrefillMatchesTokenByToken(t *testing.T) {
+	// On a tiny synthetic model: prefilling a prompt in batches gives the same last hidden state and KV-cache
+	// as feeding the tokens one at a time (maxAbs < 1e-4), for prompt lengths around the batch size
+	// (1, 63, 64, 65, 130).
+}
+
 func TestTokenizerMatchesEmbeddedGGUF(t *testing.T) {
 	// If .scratch/vieneu-app/engine/q8.gguf exists: load embedded tokenizer.json (419 vocab, 119 merges);
 	// assert special tokens (<|bos|>=1, <|emotion_0|>=8) and Vietnamese IPA phoneme strings encode deterministically
@@ -533,7 +557,8 @@ Expected: FAIL
 - `tokenizer.go`: parse `tokenizer.json` embedded inside GGUF (`model.vocab`, `model.merges`, `added_tokens`), implement exact GPT-2/Qwen ByteLevel mapping + pretokenizer split loop (handling `\s+(?!\S)` in Go without RE2 lookahead) + BPE greedy merge rank pass.
 - Parse embedded `config.json` dynamically (`hidden_size=768`, `num_hidden_layers=12`, `num_attention_heads=12`, `num_key_value_heads=4`, `head_dim=64`, `local_num_hidden_layers=1`, `local_num_attention_heads=8`, `n_vq=16`, `audio_vocab_size=1024`, special token IDs `0..25`).
 - `xvec_proj`: `Linear(192→768)` (`xvec_proj.0`) followed by `LayerNorm(768)` (`xvec_proj.1`).
-- `backbone.go`: pre-allocated KV-cache `[12][4][maxPos][64]` (`CausalAttnHead` needs one head's positions contiguous), per-head QK-RMSNorm, half-split RoPE, SwiGLU MLP, `MatVecQ8F32` (for Q8_0 GGUF) or `MatVecF32` (for BF16 GGUF).
+- `backbone.go`: pre-allocated KV-cache `[12][4][maxPos][64]` (`CausalAttnHead` needs one head's positions contiguous), per-head QK-RMSNorm, half-split RoPE, SwiGLU MLP, `MatVecQ8F32` (for Q8_0 GGUF) or `MatVecF32` (for BF16 GGUF) per generated frame.
+- Prompt prefill runs batched, not token by token: up to 64 positions at a time go through each layer with `MatMulQ8F32Transpose` (Q8_0) or `MatMulF32Transpose` (BF16), attention per position and head with `CausalAttnHead` over `[0, pos+1)`, with `ctx.Done()` checked between batches and scratch buffers allocated once. Only the last position needs logits. Reason: one token costs about 6 ms of Q8 linear work (4 threads, cloud Xeon), so a prompt of about 200 tokens fed one by one would take about 1.2 s and miss TTFA ≤ 500 ms.
 - `acoustic.go`: 1-layer local transformer (`slot_pos_emb [17, 768]`, QKV `[2304, 768]`, 8 heads × 96 dim, QK-RMSNorm, SwiGLU `2048`), autoregressive across 16 RVQ slots using `audio_embeddings.0..15 [1024, 768]` (tied output heads).
 - `model.go`: exact VieNeu v3-Turbo prompt layout (matching `VieNeu-TTS-Rust`'s `candle_v3_turbo.rs` token ordering and audio ref code embedding sum); `GenerateFrames` includes short-clip / max-length retry safeguards; `GenerateFramesStream` skips mid-sentence retries and checks `ctx.Done()` before every frame.
 
@@ -541,19 +566,21 @@ Expected: FAIL
 
 Run:
 ```bash
-CGO_ENABLED=0 GOAMD64=v3 GOEXPERIMENT=simd go test ./internal/v3turbo -v
-CGO_ENABLED=1 GOAMD64=v3 GOEXPERIMENT=simd go test -race ./internal/v3turbo -v
+CGO_ENABLED=0 GOAMD64=v3 GOEXPERIMENT=simd go test ./internal/kernels ./internal/v3turbo -v
+CGO_ENABLED=0 go test ./internal/kernels
+CGO_ENABLED=0 GOAMD64=v3 GOEXPERIMENT=simd go test ./internal/kernels -run '^$' -bench 'MatMulQ8F32Transpose|MatVecQ8F32' -benchmem
+CGO_ENABLED=1 GOAMD64=v3 GOEXPERIMENT=simd go test -race ./internal/kernels ./internal/v3turbo -v
 ```
 Verify:
 1. Logit parity (`cosine >= 0.9999`) against reference model dump on the same `q8.gguf` prompt.
 2. Pre-phonemized Vietnamese sentence synthesizes clear 48 kHz speech via `v3turbo` + `moss`.
-3. Measured offline RTF ≤ 0.50 and streaming TTFA ≤ 500 ms / RTF ≤ 0.70 on normal load (tune SIMD kernels / MOSS streaming window here if needed before starting Task 7!).
+3. Measured offline RTF ≤ 0.50 and streaming TTFA ≤ 500 ms / RTF ≤ 0.70 on normal load with the prompt prefill time logged on its own (tune SIMD kernels / MOSS streaming window here if needed before starting Task 7!).
 Expected: PASS
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add internal/v3turbo
+git add internal/kernels internal/v3turbo
 git commit -m "feat(v3turbo): implement pure-Go tokenizer, VieNeu v3-Turbo model, logit parity, and early speed gate"
 ```
 

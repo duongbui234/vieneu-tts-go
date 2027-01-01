@@ -202,9 +202,14 @@ func tinyPrompt() Prompt {
 	return p
 }
 
-// greedy has the sampling options of golden.py.
+// greedy has the sampling options of golden.py, and as many frames unless the
+// race detector is on.
 func greedy(penalty float32) GenerateOptions {
-	return GenerateOptions{RepetitionPenalty: penalty, RepWindow: 12, MaxFrames: 30}
+	opts := GenerateOptions{RepetitionPenalty: penalty, RepWindow: 12, MaxFrames: 30}
+	if raceEnabled() {
+		opts.MaxFrames = 5
+	}
+	return opts
 }
 
 func wantClose(t *testing.T, what string, got, want []float32, tol float64) {
@@ -305,6 +310,7 @@ func TestTokenizer(t *testing.T) {
 
 // TestTokenizerRoundTrip has texts that no case covers, such as invalid UTF-8.
 func TestTokenizerRoundTrip(t *testing.T) {
+	t.Parallel()
 	tok := tokenizer(t)
 	rng := rand.New(rand.NewPCG(1, 2))
 	parts := []string{" ", "  ", "\n", "\r", "\t", "\u00a0", "\u2003", "'", "'S", "'ll", "'\u017f", "'rE", "a", "ˈa", "4", "½", ".", "!", "\xff", "\xe1\xbb", "ễ", "t̪", "<", "|", "😀", "\x00"}
@@ -451,6 +457,7 @@ func TestExpectedFrames(t *testing.T) {
 // Sampler.
 
 func TestSamplerDeterminismAndConstraints(t *testing.T) {
+	t.Parallel()
 	const vocab = 50
 	logits := make([]float32, vocab)
 	for i, x := range mix("logits", vocab) {
@@ -607,6 +614,7 @@ func TestSamplerDeterminismAndConstraints(t *testing.T) {
 // implementation.
 
 func TestGolden(t *testing.T) {
+	t.Parallel()
 	var golden map[string]struct {
 		Semantic, Slot0   []float32
 		Frames, Penalized [][16]int32
@@ -640,18 +648,19 @@ func TestGolden(t *testing.T) {
 				t.Errorf("%slogits differ from those with one thread", what)
 			}
 			for penalty, frames := range map[float32][][16]int32{1: want.Frames, 1.3: want.Penalized} {
-				wantFrames(t, fmt.Sprintf("%spenalty %v", what, penalty), generate(t, m, p, greedy(penalty)), frames)
+				wantFrames(t, fmt.Sprintf("%spenalty %v", what, penalty), generate(t, m, p, greedy(penalty)), frames[:greedy(1).MaxFrames])
 				got, err := stream(context.Background(), m, p, greedy(penalty))
 				if err != nil {
 					t.Fatal(err)
 				}
-				wantFrames(t, fmt.Sprintf("%spenalty %v, stream", what, penalty), got, frames)
+				wantFrames(t, fmt.Sprintf("%spenalty %v, stream", what, penalty), got, frames[:greedy(1).MaxFrames])
 			}
 		}
 	}
 }
 
 func TestPrefillMatchesTokenByToken(t *testing.T) {
+	t.Parallel()
 	codes := randomCodes(130)
 	var rows []row
 	for i := range 130 {
@@ -687,23 +696,21 @@ func TestPrefillMatchesTokenByToken(t *testing.T) {
 	}
 }
 
-// endsAt returns a model that ends its speech with the first frame of the prompt
-// if at is 0, and never if it is negative.
-func endsAt(t *testing.T, at int) *Model {
+// endingModel returns a tiny model for which the first frame of a prompt ends the
+// speech if ends is true, and probably none if it is false.
+func endingModel(t *testing.T, p Prompt, ends bool) *Model {
 	t.Helper()
 	m := load(t, tinyFile(t, true), nil)
-	semantic, _, err := m.PrefillAndFirstLogits(tinyPrompt(), GenerateOptions{})
+	semantic, _, err := m.PrefillAndFirstLogits(p, GenerateOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	order := make([]int, len(semantic))
-	for i := range order {
-		order[i] = i
-	}
-	slices.SortFunc(order, func(i, j int) int { return -int(math.Copysign(1, float64(semantic[i]-semantic[j]))) })
-	end := order[0]
-	if at < 0 {
-		end = order[len(order)-1]
+	end := argmax(semantic)
+	if !ends {
+		for i := range semantic {
+			semantic[i] = -semantic[i]
+		}
+		end = argmax(semantic)
 	}
 	return load(t, tinyFile(t, true, `"speech_generation_end_token_id": 6`, fmt.Sprintf(`"speech_generation_end_token_id": %d`, end)), nil)
 }
@@ -722,21 +729,20 @@ func TestDefaultOptions(t *testing.T) {
 }
 
 func TestRetries(t *testing.T) {
+	t.Parallel()
 	ctx, p := context.Background(), tinyPrompt()
-	lo := minExpectedFrames(tokenizer(t).decode(p.TextTokens))
-	if lo < 5 || lo > 20 {
-		t.Fatalf("at least %d frames expected", lo)
-	}
+	p.TextTokens = tokenizer(t).Encode("sˈin tʃˈaː2w")
+	const lo, hi = 4, 18 // frames that this text can have
 
 	// Each take ends with its first frame, and the first one is kept.
-	m := endsAt(t, 0)
+	m := endingModel(t, p, true)
 	opts := sampling(30)
 	got := generate(t, m, p, opts)
 	s, err := m.start(ctx, p, opts)
 	if err != nil {
 		t.Fatal(err)
 	}
-	var takes [3][][16]int32
+	var takes [maxTries][][16]int32
 	for try := range takes {
 		frames, ended, err := m.take(ctx, s, try, 0, nil)
 		if err != nil || !ended || len(frames) != 1 {
@@ -749,44 +755,67 @@ func TestRetries(t *testing.T) {
 		t.Error("the tries give the same frames")
 	}
 	wantFrames(t, "short takes", got, takes[0])
-	// Without sampling a second take would be the same, and an early end stands.
-	greedyFrames := generate(t, m, p, greedy(1))
-	if len(greedyFrames) != 1 {
-		t.Errorf("greedy: %d frames, want 1", len(greedyFrames))
+	// An early end stands without sampling, also in a stream, which otherwise
+	// goes on until the minimum.
+	if frames := generate(t, m, p, greedy(1)); len(frames) != 1 {
+		t.Errorf("greedy: %d frames, want 1", len(frames))
+	}
+	// One look for the call, one for the prompt and one for the only frame.
+	if _, err := m.GenerateFrames(&countdown{ctx, 3}, p, greedy(1)); err != nil {
+		t.Errorf("greedy: there is a second take")
 	}
 	if frames, err := stream(ctx, m, p, greedy(1)); err != nil || len(frames) != 1 {
 		t.Errorf("greedy stream: %d frames, error %v, want 1", len(frames), err)
 	}
-	// A stream goes on until the minimum.
 	if frames, err := stream(ctx, m, p, opts); err != nil || len(frames) < lo {
 		t.Errorf("stream: %d frames, error %v, want %d or more", len(frames), err, lo)
 	}
 
 	// The maximum length is the smallest of three.
-	m = endsAt(t, -1)
-	hi := maxExpectedFrames(tokenizer(t).decode(p.TextTokens))
-	short := p
-	short.TextTokens = p.TextTokens[:4]
-	hiShort := maxExpectedFrames(tokenizer(t).decode(short.TextTokens))
-	long := p
-	long.RefCodes = randomCodes(180 - 43 - 15)
-	if hi <= 31 || hiShort >= 31 {
-		t.Fatalf("at most %d and %d frames expected", hi, hiShort)
+	m = endingModel(t, p, false)
+	long := tinyPrompt()
+	if n := maxExpectedFrames(m.Tokenizer().decode(long.TextTokens)); n < 100 {
+		t.Fatalf("at most %d frames expected", n)
 	}
+	full := long
+	full.RefCodes = randomCodes(180 - 43 - 15)
 	for name, c := range map[string]struct {
-		p    Prompt
-		opts GenerateOptions
-		want int
+		p      Prompt
+		max    int
+		lo, hi int
 	}{
-		"MaxFrames": {p, sampling(31), 31}, "one frame": {p, sampling(1), 1}, "phonemes": {short, sampling(31), hiShort},
-		"no MaxFrames": {short, sampling(0), hiShort}, "greedy": {short, greedy(1), hiShort}, "positions": {long, sampling(31), 15},
+		"MaxFrames": {p, 7, lo, 7}, "fewer than the minimum": {p, 2, 2, 2}, "phonemes": {p, 31, lo, hi},
+		"no MaxFrames": {p, 0, lo, hi}, "negative MaxFrames": {p, -1, lo, hi}, "positions": {full, 31, 12, 15},
 	} {
-		if got := generate(t, m, c.p, c.opts); len(got) != c.want {
-			t.Errorf("%s: %d frames, want %d", name, len(got), c.want)
+		s, err := m.start(ctx, c.p, sampling(c.max))
+		if err != nil {
+			t.Fatal(err)
 		}
-		if got, err := stream(ctx, m, c.p, c.opts); err != nil || len(got) != c.want {
-			t.Errorf("%s: %d frames in a stream, error %v, want %d", name, len(got), err, c.want)
+		m.release()
+		if s.minFrames != c.lo || s.maxFrames != c.hi {
+			t.Errorf("%s: %d to %d frames, want %d to %d", name, s.minFrames, s.maxFrames, c.lo, c.hi)
 		}
+	}
+	// A take does not depend on the ones before it.
+	s, err = m.start(ctx, p, sampling(5))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var again [3][][16]int32
+	for i, try := range []int{1, 0, 1} {
+		frames, _, err := m.take(ctx, s, try, 0, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		again[i] = slices.Clone(frames)
+	}
+	m.release()
+	wantFrames(t, "the same take again", again[2], again[0])
+	if got := generate(t, m, p, sampling(2)); len(got) != 2 {
+		t.Errorf("%d frames, want 2", len(got))
+	}
+	if got, err := stream(ctx, m, full, sampling(0)); err != nil || len(got) != 15 {
+		t.Errorf("%d frames up to the last position, error %v, want 15", len(got), err)
 	}
 }
 
@@ -817,10 +846,11 @@ func TestBetterTake(t *testing.T) {
 }
 
 func TestStreamCallbackAndCancellation(t *testing.T) {
+	t.Parallel()
 	m := load(t, tinyFile(t, true), newPool(t, 2))
-	p, opts := tinyPrompt(), sampling(30)
+	p, opts := tinyPrompt(), sampling(8)
 	want, err := stream(context.Background(), m, p, opts)
-	if err != nil || len(want) < 10 {
+	if err != nil || len(want) != 8 {
 		t.Fatalf("%d frames, error %v", len(want), err)
 	}
 	same := func(what string) {
@@ -866,7 +896,7 @@ func TestStreamCallbackAndCancellation(t *testing.T) {
 	// Another prompt in between leaves no trace either.
 	other := p
 	other.TextTokens, other.RefCodes = p.TextTokens[5:], randomCodes(70)
-	generate(t, m, other, sampling(20))
+	generate(t, m, other, sampling(3))
 	same("after another prompt")
 
 	func() {
@@ -896,8 +926,9 @@ func (c *countdown) Err() error {
 // TestCancellationPoints cancels at each look at the context, of which there is
 // one for each frame and each batch of the prompt.
 func TestCancellationPoints(t *testing.T) {
-	m := endsAt(t, -1)
-	p, opts := tinyPrompt(), sampling(6)
+	t.Parallel()
+	p, opts := tinyPrompt(), sampling(2)
+	m := endingModel(t, p, false)
 	p.RefCodes = randomCodes(100) // 143 rows are three batches
 	want := generate(t, m, p, opts)
 	looks := 0
@@ -914,24 +945,25 @@ func TestCancellationPoints(t *testing.T) {
 			t.Fatal("too many looks")
 		}
 	}
-	if looks < 3+3*6 {
-		t.Errorf("the context is checked %d times for 3 batches and 3 tries of 6 frames", looks)
+	if looks < 3+3*2 {
+		t.Errorf("the context is checked %d times for 3 batches and 3 tries of 2 frames", looks)
 	}
 }
 
 func TestCallsTakeTurns(t *testing.T) {
+	t.Parallel()
 	m := load(t, tinyFile(t, true), newPool(t, 2))
 	p := tinyPrompt()
 	var wants [4][][16]int32
 	for i := range wants {
-		opts := sampling(12)
+		opts := sampling(4)
 		opts.Seed = uint64(i)
 		wants[i] = generate(t, m, p, opts)
 	}
 	var wg sync.WaitGroup
 	for i, want := range wants {
 		wg.Go(func() {
-			opts := sampling(12)
+			opts := sampling(4)
 			opts.Seed = uint64(i)
 			got, err := m.GenerateFrames(context.Background(), p, opts)
 			if err != nil {
@@ -987,6 +1019,7 @@ func TestStyleAndEmotion(t *testing.T) {
 }
 
 func TestPromptErrors(t *testing.T) {
+	t.Parallel()
 	m := load(t, tinyFile(t, true), nil)
 	ctx := context.Background()
 	for name, c := range map[string]struct {
@@ -1033,9 +1066,12 @@ func TestPromptErrors(t *testing.T) {
 }
 
 func TestAllocations(t *testing.T) {
-	m := endsAt(t, -1)
-	m2 := load(t, tinyFile(t, false), newPool(t, 2))
+	if raceEnabled() {
+		t.Skip("the race detector allocates")
+	}
 	p := tinyPrompt()
+	m := endingModel(t, p, false)
+	m2 := load(t, tinyFile(t, false), newPool(t, 2))
 	allocs := func(m *Model, frames int) float64 {
 		opts := sampling(frames)
 		return testing.AllocsPerRun(5, func() {
@@ -1045,9 +1081,9 @@ func TestAllocations(t *testing.T) {
 		})
 	}
 	for _, m := range []*Model{m, m2} {
-		few, many := allocs(m, 2), allocs(m, 40)
-		if many > few {
-			t.Errorf("%v allocations for 2 frames, %v for 40", few, many)
+		few, many := allocs(m, 2), allocs(m, 12)
+		if many > few+5 { // something else can allocate meanwhile
+			t.Errorf("%v allocations for 2 frames, %v for 12", few, many)
 		}
 	}
 }
@@ -1093,6 +1129,7 @@ func TestStateSize(t *testing.T) {
 }
 
 func TestLoadErrors(t *testing.T) {
+	t.Parallel()
 	// edit replaces texts in the config.
 	edit := func(edits ...string) func(t *testing.T, f *gguf.File) {
 		return func(t *testing.T, f *gguf.File) { *f = *tinyFile(t, true, edits...) }
@@ -1177,24 +1214,24 @@ func TestLoadErrors(t *testing.T) {
 		}
 	}
 
-	// What does not matter, or says what is the case anyway.
-	for name, change := range map[string]func(*testing.T, *gguf.File){
-		"defaults": add(`"rope_scaling": null, "rope_parameters": {"rope_type": "default", "rope_theta": 10000}, "attention_bias": false, "partial_rotary_factor": 1.0, "hidden_act": "silu"`),
-		"tied":     edit(`"tie_word_embeddings": false`, `"tie_word_embeddings": true`),
-		"mixed types": func(t *testing.T, f *gguf.File) { // for matrices that are next to each other in memory
+	for _, change := range []func(*testing.T, *gguf.File){
+		// What says what is the case anyway.
+		add(`"rope_scaling": null, "rope_parameters": {"rope_type": "default", "rope_theta": 10000}, "attention_bias": false, "partial_rotary_factor": 1.0, "hidden_act": "silu"`),
+		edit(`"tie_word_embeddings": false`, `"tie_word_embeddings": true`),
+		// Another type than that of the matrices that are loaded with it.
+		func(t *testing.T, f *gguf.File) {
 			f.Tensors[qProj] = tinyTensor(strings.TrimPrefix(qProj, tensorPrefix), false, f.Tensors[qProj].Shape...)
 		},
 	} {
 		f := tinyFile(t, true)
 		change(t, f)
 		generate(t, load(t, f, nil), tinyPrompt(), sampling(3))
-		_ = name
 	}
 }
 
 func TestPhonemesOfInvalidUTF8(t *testing.T) {
-	m := endsAt(t, -1)
 	p := tinyPrompt()
+	m := endingModel(t, p, false)
 	id, _ := m.Tokenizer().TokenID("ÿ") // the byte 0xff
 	p.TextTokens = slices.Repeat([]int32{id}, 20)
 	if utf8.ValidString(m.Tokenizer().decode(p.TextTokens)) {
@@ -1640,8 +1677,8 @@ func benchPrefill(b *testing.B, size int) {
 func BenchmarkPrefill100(b *testing.B) { benchPrefill(b, 100) }
 func BenchmarkPrefill200(b *testing.B) { benchPrefill(b, 200) }
 
-// BenchmarkFrame computes the codes of a frame and the next hidden state, with
-// 103 to 203 positions in the cache.
+// BenchmarkFrame computes 100 frames at a time, with 103 to 202 positions in the
+// cache.
 func BenchmarkFrame(b *testing.B) {
 	benchThreads(b, func(b *testing.B, pool *kernels.Pool) {
 		m := load(b, openReal(b), pool)

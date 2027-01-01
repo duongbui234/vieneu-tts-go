@@ -30,8 +30,8 @@ type GenerateOptions struct {
 	TopK, RepWindow   int
 	MaxFrames         int // 300 if 0 or less
 	Seed              uint64
-	// EmotionID is the token of an emotion that colors the whole text, as it does
-	// at its start, or 0 for none.
+	// EmotionID is the token of an emotion to put in front of the text, or 0 for
+	// none.
 	EmotionID int32
 	StyleID   int32 // the token of a style, or 0 for the model's default
 }

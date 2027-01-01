@@ -34,19 +34,29 @@ func show(what string) {
 	last = time.Now()
 }
 
+func live(what string) {
+	debug.FreeOSMemory()
+	show("LIVE " + what)
+}
+
 func main() {
 	dir := os.Args[1]
 	f := must(gguf.Load(dir + "/q8.gguf"))
 	show("read file")
 	pool := kernels.NewPool(0)
+	if len(os.Args) > 2 {
+		live("file")
+	}
 	m := must(v3turbo.Load(f, pool))
 	show("v3turbo.Load")
+	if len(os.Args) > 2 {
+		live("file+model")
+	}
 	c := must(moss.Load(f, pool))
 	show("moss.Load")
 	f = nil
 	if len(os.Args) > 2 {
-		debug.FreeOSMemory()
-		show("FreeOSMemory")
+		live("model+codec")
 	}
 	p := v3turbo.Prompt{TextTokens: m.Tokenizer().Encode("sˈin tʃˈaː2w, ɗˈəɪ lˌaː2 kˈə1w nˈɔɜj ɗˈə2w t̪ˈiɛn kˌuə4 vˈaɪ nˈuː tʃˈa6j hwˈaː2n t̪wˈaː2n bˈa2ŋ ɣˈɔ.")}
 	for l := range strings.Lines(string(must(os.ReadFile(dir + "/voices/xuan_vinh/ref_codes.txt")))) {

@@ -90,6 +90,24 @@ func q8Dot2(q0, q1 [][32]int8, s0, s1, x []float32) (float32, float32) {
 	return y0, y1
 }
 
+// dequantize computes the values of Q8_0 blocks.
+func dequantize(q [][32]int8, scales, dst []float32) {
+	n := len(q)
+	scales, dst = scales[:n], dst[:32*n]
+	p, d := unsafe.Pointer(unsafe.SliceData(q)), start(dst)
+	for b := range n {
+		if b > 0 {
+			p, d = unsafe.Add(p, 32), skip(d, 4)
+		}
+		s := splat(scales[b])
+		w0, w1, w2, w3 := widen(p)
+		*(*vec)(d) = w0.Mul(s)
+		*(*vec)(skip(d, 1)) = w1.Mul(s)
+		*(*vec)(skip(d, 2)) = w2.Mul(s)
+		*(*vec)(skip(d, 3)) = w3.Mul(s)
+	}
+}
+
 // widen converts the block at q to float32. It extends 8 values at a time
 // straight from memory, because extending 16 and splitting the result takes
 // twice as many shuffles, of which the CPU does one per cycle. The upper half

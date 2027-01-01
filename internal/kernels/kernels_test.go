@@ -283,6 +283,44 @@ func TestSIMDMatchesScalarParity(t *testing.T) {
 	})
 }
 
+func TestMatMulQ8F32Transpose(t *testing.T) {
+	rng := rand.New(rand.NewPCG(17, 18))
+	pools := []*Pool{nil, newTestPool(t, 1), newTestPool(t, 4)}
+	// The first three are large enough for the pool at any M.
+	for _, d := range [][2]int{{97, 768}, {37, 3072}, {21, 4128}, {1, 32}, {2, 64}, {3, 96}, {7, 32}, {131, 256}} {
+		rows, cols := d[0], d[1]
+		w, x := randQ8(rng, rows, cols), randVec(rng, 64*cols, 1)
+		var want []float64
+		single := make([]float32, 64*rows)
+		for i := range 64 {
+			row := x[i*cols:][:cols]
+			want = append(want, refMatVecQ8(w, row)...)
+			MatVecQ8F32(nil, w, row, single[i*rows:][:rows])
+		}
+		for _, m := range []int{0, 1, 2, 3, 4, 5, 64} {
+			for _, p := range pools {
+				name := fmt.Sprintf("%v M=%d threads=%d", d, m, p.Threads())
+				y := randVec(rng, m*rows, 1) // stale content must not matter
+				MatMulQ8F32Transpose(p, x[:m*cols], m, w, y)
+				check(t, name, y, want[:m*rows], linearTol)
+				check(t, name+" against MatVecQ8F32", y, wide(single[:m*rows]), linearTol)
+			}
+		}
+	}
+
+	w, x := randQ8(rng, 5, 64), slices.Repeat([]float32{1}, 3*64)
+	var want []float64
+	for i := range w.Qs {
+		w.Qs[i] = [32]int8(slices.Repeat([]int8{int8(127 - i%2*255)}, 32))
+	}
+	for range 3 {
+		want = append(want, refMatVecQ8(w, x[:64])...)
+	}
+	y := make([]float32, 3*5)
+	MatMulQ8F32Transpose(nil, x, 3, w, y)
+	check(t, "saturated weights", y, want, linearTol)
+}
+
 func TestElementwiseSweep(t *testing.T) {
 	var x []float32
 	for v := -20.0; v <= 20; v += 1.0 / 512 {
@@ -406,12 +444,13 @@ func TestRoPE(t *testing.T) {
 func TestThreadCountDoesNotChangeResults(t *testing.T) {
 	rng := rand.New(rand.NewPCG(5, 6))
 	q8, f32 := randQ8(rng, 1027, 768), randF32(rng, 1027, 257)
-	xq, xf := randVec(rng, 768, 1), randVec(rng, 5*257, 1)
+	xq, xf := randVec(rng, 5*768, 1), randVec(rng, 5*257, 1)
 	run := func(p *Pool) []float32 {
-		y := make([]float32, 7*1027)
-		MatVecQ8F32(p, q8, xq, y[:1027])
+		y := make([]float32, 12*1027)
+		MatVecQ8F32(p, q8, xq[:768], y[:1027])
 		MatVecF32(p, f32, xf[:257], y[1027:2*1027])
-		MatMulF32Transpose(p, xf, 5, f32, y[2*1027:])
+		MatMulF32Transpose(p, xf, 5, f32, y[2*1027:7*1027])
+		MatMulQ8F32Transpose(p, xq, 5, q8, y[7*1027:])
 		return y
 	}
 	want := run(nil)
@@ -426,24 +465,25 @@ func TestHotKernelsZeroAllocs(t *testing.T) {
 	rng := rand.New(rand.NewPCG(7, 8))
 	q8, f32 := randQ8(rng, 768, 768), randF32(rng, 1024, 256)
 	x, y := randVec(rng, 768, 1), make([]float32, 8*1024)
-	xm := randVec(rng, 8*256, 1)
+	xm, xq := randVec(rng, 8*256, 1), randVec(rng, 5*768, 1)
 	kv, scores := randVec(rng, 100*64, 1), make([]float32, 100)
 	noop := func(int, int) {}
 	for _, p := range []*Pool{nil, newTestPool(t, 1), newTestPool(t, 4)} {
 		for name, fn := range map[string]func(){
-			"MatVecQ8F32":        func() { MatVecQ8F32(p, q8, x, y[:768]) },
-			"MatVecF32":          func() { MatVecF32(p, f32, x[:256], y[:1024]) },
-			"MatMulF32Transpose": func() { MatMulF32Transpose(p, xm, 8, f32, y) },
-			"Run":                func() { p.Run(noop) },
-			"Dot":                func() { y[0] = Dot(x, x) },
-			"Axpy":               func() { Axpy(y[:768], x, 0.1) },
-			"RMSNorm":            func() { RMSNorm(y[:768], x, x, 1e-6) },
-			"LayerNorm":          func() { LayerNorm(y[:768], x, x, x, 1e-5) },
-			"SoftmaxInPlace":     func() { SoftmaxInPlace(y[:101]) },
-			"SiLUMulInPlace":     func() { SiLUMulInPlace(y[:101], x[:101]) },
-			"GELUInPlace":        func() { GELUInPlace(y[:101]) },
-			"RoPE":               func() { ApplyRoPEHalfSplit(y[:768], 64, 9, 1e6) },
-			"CausalAttnHead":     func() { CausalAttnHead(x[:64], kv, kv, y[:64], scores, 0, 100, 64, 0.125) },
+			"MatVecQ8F32":          func() { MatVecQ8F32(p, q8, x, y[:768]) },
+			"MatVecF32":            func() { MatVecF32(p, f32, x[:256], y[:1024]) },
+			"MatMulF32Transpose":   func() { MatMulF32Transpose(p, xm, 8, f32, y) },
+			"MatMulQ8F32Transpose": func() { MatMulQ8F32Transpose(p, xq, 5, q8, y[:5*768]) },
+			"Run":                  func() { p.Run(noop) },
+			"Dot":                  func() { y[0] = Dot(x, x) },
+			"Axpy":                 func() { Axpy(y[:768], x, 0.1) },
+			"RMSNorm":              func() { RMSNorm(y[:768], x, x, 1e-6) },
+			"LayerNorm":            func() { LayerNorm(y[:768], x, x, x, 1e-5) },
+			"SoftmaxInPlace":       func() { SoftmaxInPlace(y[:101]) },
+			"SiLUMulInPlace":       func() { SiLUMulInPlace(y[:101], x[:101]) },
+			"GELUInPlace":          func() { GELUInPlace(y[:101]) },
+			"RoPE":                 func() { ApplyRoPEHalfSplit(y[:768], 64, 9, 1e6) },
+			"CausalAttnHead":       func() { CausalAttnHead(x[:64], kv, kv, y[:64], scores, 0, 100, 64, 0.125) },
 		} {
 			if n := testing.AllocsPerRun(10, fn); n != 0 {
 				t.Errorf("%s with %d threads: %v allocs per run, want 0", name, p.Threads(), n)
@@ -614,24 +654,27 @@ func TestShapeMismatchPanics(t *testing.T) {
 	rng := rand.New(rand.NewPCG(11, 12))
 	q8, f32 := randQ8(rng, 4, 64), randF32(rng, 4, 8)
 	for name, fn := range map[string]func(){
-		"MatVecQ8F32":          func() { MatVecQ8F32(nil, q8, v(63), v(4)) },
-		"MatVecQ8F32 ":         func() { MatVecQ8F32(nil, q8, v(64), v(5)) },
-		"MatVecF32":            func() { MatVecF32(nil, f32, v(9), v(4)) },
-		"MatMulF32Transpose":   func() { MatMulF32Transpose(nil, v(16), 2, f32, v(4)) },
-		"Dot":                  func() { Dot(v(3), v(4)) },
-		"Axpy":                 func() { Axpy(v(3), v(4), 1) },
-		"RMSNorm":              func() { RMSNorm(v(3), v(3), v(4), 0) },
-		"LayerNorm":            func() { LayerNorm(v(3), v(3), v(3), v(2), 0) },
-		"SiLUMulInPlace":       func() { SiLUMulInPlace(v(3), v(2)) },
-		"ApplyRoPEHalfSplit":   func() { ApplyRoPEHalfSplit(v(9), 3, 1, 1e4) },
-		"ApplyRoPEInterleaved": func() { ApplyRoPEInterleaved(v(9), 4, 1, 1e4) },
-		"CausalAttnHead":       func() { CausalAttnHead(v(4), v(8), v(8), v(4), v(3), 0, 3, 4, 1) },
-		"CausalAttnHead ":      func() { CausalAttnHead(v(4), v(8), v(8), v(4), v(1), 0, 2, 4, 1) },
-		"Conv1D":               func() { Conv1D(v(5), 1, 5, v(3), nil, 1, 3, 1, 0, 1, 1, v(4)) },
-		"Conv1D ":              func() { Conv1D(v(9), 3, 3, v(3), nil, 2, 1, 1, 0, 1, 2, v(6)) },
-		"Conv2D":               func() { Conv2D(v(4), 1, 2, 2, v(9), nil, 1, 3, 3, 1, 1, 0, 0, nil) },
-		"BatchNorm1D":          func() { BatchNorm1D(v(4), 2, 2, v(2), v(2), v(2), v(3), 0) },
-		"BatchNorm2D":          func() { BatchNorm2D(v(7), 2, 2, 2, v(2), v(2), v(2), v(2), 0) },
+		"MatVecQ8F32":            func() { MatVecQ8F32(nil, q8, v(63), v(4)) },
+		"MatVecQ8F32 ":           func() { MatVecQ8F32(nil, q8, v(64), v(5)) },
+		"MatVecF32":              func() { MatVecF32(nil, f32, v(9), v(4)) },
+		"MatMulF32Transpose":     func() { MatMulF32Transpose(nil, v(16), 2, f32, v(4)) },
+		"MatMulQ8F32Transpose":   func() { MatMulQ8F32Transpose(nil, v(128), 2, q8, v(4)) },
+		"MatMulQ8F32Transpose ":  func() { MatMulQ8F32Transpose(nil, v(64), 2, q8, v(8)) },
+		"MatMulQ8F32Transpose  ": func() { MatMulQ8F32Transpose(nil, nil, -1, q8, nil) },
+		"Dot":                    func() { Dot(v(3), v(4)) },
+		"Axpy":                   func() { Axpy(v(3), v(4), 1) },
+		"RMSNorm":                func() { RMSNorm(v(3), v(3), v(4), 0) },
+		"LayerNorm":              func() { LayerNorm(v(3), v(3), v(3), v(2), 0) },
+		"SiLUMulInPlace":         func() { SiLUMulInPlace(v(3), v(2)) },
+		"ApplyRoPEHalfSplit":     func() { ApplyRoPEHalfSplit(v(9), 3, 1, 1e4) },
+		"ApplyRoPEInterleaved":   func() { ApplyRoPEInterleaved(v(9), 4, 1, 1e4) },
+		"CausalAttnHead":         func() { CausalAttnHead(v(4), v(8), v(8), v(4), v(3), 0, 3, 4, 1) },
+		"CausalAttnHead ":        func() { CausalAttnHead(v(4), v(8), v(8), v(4), v(1), 0, 2, 4, 1) },
+		"Conv1D":                 func() { Conv1D(v(5), 1, 5, v(3), nil, 1, 3, 1, 0, 1, 1, v(4)) },
+		"Conv1D ":                func() { Conv1D(v(9), 3, 3, v(3), nil, 2, 1, 1, 0, 1, 2, v(6)) },
+		"Conv2D":                 func() { Conv2D(v(4), 1, 2, 2, v(9), nil, 1, 3, 3, 1, 1, 0, 0, nil) },
+		"BatchNorm1D":            func() { BatchNorm1D(v(4), 2, 2, v(2), v(2), v(2), v(3), 0) },
+		"BatchNorm2D":            func() { BatchNorm2D(v(7), 2, 2, 2, v(2), v(2), v(2), v(2), 0) },
 	} {
 		mustPanic(t, "kernels: "+strings.TrimSpace(name), fn)
 	}
@@ -710,6 +753,39 @@ func BenchmarkMatVecQ8F32(b *testing.B) {
 				}
 			})
 		})
+	}
+}
+
+// Each case does the same product: as a batch, token by token, and with the
+// weights as float32, whose speed is the target.
+func BenchmarkMatMulQ8F32Transpose(b *testing.B) {
+	rng := rand.New(rand.NewPCG(1, 1))
+	const m = 64
+	for _, d := range [][2]int{{3072, 768}, {768, 3072}, {768, 768}} {
+		rows, cols := d[0], d[1]
+		w, f32 := randQ8(rng, rows, cols), randF32(rng, rows, cols)
+		x, y := randVec(rng, m*cols, 1), make([]float32, m*rows)
+		for _, c := range []struct {
+			name string
+			fn   func(p *Pool)
+		}{
+			{"batched", func(p *Pool) { MatMulQ8F32Transpose(p, x, m, w, y) }},
+			{"MatVecQ8F32", func(p *Pool) {
+				for i := range m {
+					MatVecQ8F32(p, w, x[i*cols:][:cols], y[i*rows:][:rows])
+				}
+			}},
+			{"MatMulF32Transpose", func(p *Pool) { MatMulF32Transpose(p, x, m, f32, y) }},
+		} {
+			b.Run(fmt.Sprintf("%dx%d/%s", rows, cols, c.name), func(b *testing.B) {
+				benchPools(b, func(b *testing.B, p *Pool) {
+					for b.Loop() {
+						c.fn(p)
+					}
+					b.ReportMetric(float64(b.N*m*rows*cols)/1e9/b.Elapsed().Seconds(), "GMAC/s")
+				})
+			})
+		}
 	}
 }
 

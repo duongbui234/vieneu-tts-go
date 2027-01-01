@@ -79,6 +79,30 @@ func q8Dot2(q0, q1 [][32]int8, s0, s1, x []float32) (float32, float32) {
 	return hsum(a0) * 0x1p-24, hsum(a1) * 0x1p-24
 }
 
+// dequantize computes the values of Q8_0 blocks.
+func dequantize(q [][32]int8, scales, dst []float32) {
+	n := len(q)
+	scales, dst = scales[:n], dst[:32*n]
+	p, d := unsafe.Pointer(unsafe.SliceData(q)), start(dst)
+	i0, i1, i2, i3 := topBytes(0), topBytes(4), topBytes(8), topBytes(12)
+	unscale := splat(0x1p-24)
+	for b := range n {
+		if b > 0 {
+			p, d = unsafe.Add(p, 32), skip(d, 8)
+		}
+		s := splat(scales[b]).Mul(unscale)
+		q, r := *(*archsimd.Int8x16)(p), *(*archsimd.Int8x16)(unsafe.Add(p, 16))
+		*(*vec)(d) = widen(q, i0).Mul(s)
+		*(*vec)(skip(d, 1)) = widen(q, i1).Mul(s)
+		*(*vec)(skip(d, 2)) = widen(q, i2).Mul(s)
+		*(*vec)(skip(d, 3)) = widen(q, i3).Mul(s)
+		*(*vec)(skip(d, 4)) = widen(r, i0).Mul(s)
+		*(*vec)(skip(d, 5)) = widen(r, i1).Mul(s)
+		*(*vec)(skip(d, 6)) = widen(r, i2).Mul(s)
+		*(*vec)(skip(d, 7)) = widen(r, i3).Mul(s)
+	}
+}
+
 // topBytes returns the indices with which widen picks values i to i+3.
 func topBytes(i int8) archsimd.Int8x16 {
 	return archsimd.LoadInt8x16Array(&[16]int8{-1, -1, -1, i, -1, -1, -1, i + 1, -1, -1, -1, i + 2, -1, -1, -1, i + 3})

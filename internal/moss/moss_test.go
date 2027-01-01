@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"runtime/debug"
 	"slices"
 	"strings"
 	"sync"
@@ -254,6 +255,7 @@ func TestWeightNormRLFQAndPatchTransform(t *testing.T) {
 func TestGoldenDecode(t *testing.T) {
 	want := f32s(readTestdata(t, "decode.f32"))
 	codes := randomCodes(tinyFrames, 16)
+	var first []float32
 	for _, threads := range []int{0, 1, 3} {
 		var pool *kernels.Pool // nil for 0
 		if threads > 0 {
@@ -268,6 +270,11 @@ func TestGoldenDecode(t *testing.T) {
 			t.Fatal(err)
 		}
 		wantClose(t, fmt.Sprintf("DecodeFull with %d threads", threads), got, want, 2e-5)
+		if first == nil {
+			first = got
+		} else if !slices.Equal(got, first) {
+			t.Errorf("the samples with %d threads differ from those with one", threads)
+		}
 		for _, sizes := range [][]int{{1}, {2}, {3}, {8}, {44}, {5, 1, 33}, {tinyFrames}} {
 			wantClose(t, fmt.Sprintf("chunks of %v with %d threads", sizes, threads), inChunks(t, c.NewStreamDecoder(), codes, sizes...), want, 2e-5)
 		}
@@ -507,6 +514,13 @@ func firstExisting(paths ...string) string {
 	return ""
 }
 
+// raceEnabled reports whether the race detector is on. It makes the real model
+// some 100 times slower, and then the tests use less of it.
+var raceEnabled = sync.OnceValue(func() bool {
+	info, _ := debug.ReadBuildInfo()
+	return info != nil && slices.Contains(info.Settings, debug.BuildSetting{Key: "-race", Value: "true"})
+})
+
 var realFile = sync.OnceValues(func() (*gguf.File, error) {
 	path := os.Getenv("VIENEU_TEST_GGUF")
 	if path == "" {
@@ -617,7 +631,11 @@ func TestMOSSDecodeFullAndStreamParity(t *testing.T) {
 			t.Fatal("a sample is not finite")
 		}
 	}
-	for _, n := range []int{1, 3, 8} {
+	chunks := []int{1, 3, 8}
+	if raceEnabled() {
+		chunks = chunks[2:]
+	}
+	for _, n := range chunks {
 		got := inChunks(t, c.NewStreamDecoder(), codes, n)
 		cosine, maxErr, _ := compare(got, full)
 		t.Logf("chunks of %d frames against DecodeFull: cosine %.9f, max error %.2g", n, cosine, maxErr)
@@ -659,9 +677,13 @@ func TestONNXReference(t *testing.T) {
 		}
 		return f32s(b)
 	}
-	for _, name := range []string{"xuan_vinh", "doan_trang", "long"} {
+	names, chunks := []string{"xuan_vinh", "doan_trang", "long"}, []int{0, 1, 3, 8, 25} // 0 for DecodeFull
+	if raceEnabled() {
+		names, chunks = names[:1], chunks[:1]
+	}
+	for _, name := range names {
 		codes, want := readCodes(t, filepath.Join(dir, name+".codes")), read(name+".f32")
-		for _, n := range []int{0, 1, 3, 8, 25} {
+		for _, n := range chunks {
 			var got []float32
 			what := "DecodeFull"
 			if n > 0 {
@@ -688,16 +710,25 @@ func TestONNXReference(t *testing.T) {
 		if err != nil || len(got) != (len(in)+3839)/3840 || len(wantCodes) < len(got) {
 			t.Fatalf("%s: %d frames from %d samples, reference %d, error %v", name, len(got), len(in), len(wantCodes), err)
 		}
-		for _, books := range []int{1, 4, 8, 16} {
+		// The rounding of the weights flips a few codes, mostly late ones, and
+		// then those that follow in the same frame.
+		for _, c := range []struct {
+			books int
+			floor float64
+		}{{1, 0.9}, {4, 0.95}, {8, 0.93}, {16, 0.9}} {
 			same := 0
 			for i := range got {
-				for q := range books {
+				for q := range c.books {
 					if got[i][q] == wantCodes[i][q] {
 						same++
 					}
 				}
 			}
-			t.Logf("%s (%d frames), Encode: %.1f%% of the first %d codebooks' codes match", name, len(got), 100*float64(same)/float64(books*len(got)), books)
+			rate := float64(same) / float64(c.books*len(got))
+			t.Logf("%s (%d frames), Encode: %.1f%% of the first %d codebooks' codes match", name, len(got), 100*rate, c.books)
+			if rate < c.floor {
+				t.Errorf("%s: %.3f of the first %d codebooks' codes match, want %v", name, rate, c.books, c.floor)
+			}
 		}
 	}
 }

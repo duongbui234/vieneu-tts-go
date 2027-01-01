@@ -58,7 +58,7 @@
   - `conv.go` — `Conv1D`, `Conv2D`, `BatchNorm1D`, `BatchNorm2D` (used by CAM++); `AvgPool1D` is added in Task 8.
 - `internal/audio/`
   - `wav.go` — pure-Go WAV reader/writer (16-bit PCM & 32-bit float, mono/stereo mixdown) and `s16le` PCM encoding.
-  - `resample.go` — pure-Go Blackman-Harris windowed-sinc resampler (same kernel as `VieNeu-TTS-Rust`'s `resample_sinc_mono`).
+  - `resample.go` — pure-Go Kaiser-windowed sinc resampler with the band edges of soxr's HQ setting, which upstream uses (not the kernel of `VieNeu-TTS-Rust`'s `resample_sinc_mono`).
   - `trim.go` — leading/trailing silence trimming (`TrimSilence`) and valley-cut reference trimmer ≤ 8 s (`TrimRefAudio`).
   - `fbank.go` — pure-Go radix-2 FFT + 80-bin Kaldi log-mel filterbank (16 kHz, Povey window, per-bin mean norm).
   - `wsola.go` — pure-Go pitch-preserving speed scaling (`0.5×–2.0×`): full-buffer `TimeScale` + stateful `StreamTimeScaler`, plus the chunk crossfade helper (pauses are inserted by `engine.go` in Task 9).
@@ -266,8 +266,8 @@ git commit -m "feat(gguf): add pure-Go GGUF v2/v3 parser and Q8_0/F16/BF16 tenso
   - `func SiLUMulInPlace(gate, up []float32)` (SwiGLU `silu(gate) * up`)
   - `func GELUInPlace(x []float32)` (exact erf, matching MOSS's PyTorch `nn.GELU()` default)
   - `func CausalAttnHead(q, kBuf, vBuf, out, scores []float32, kStart, kEnd, headDim int, scale float32)`
-  - `func Conv1D(in []float32, inC, inT int, w, bias []float32, outC, kSize, stride, pad, dilation, groups int, out []float32)`
-  - `func Conv2D(in []float32, inC, inH, inW int, w, bias []float32, outC, kH, kW, sH, sW, pH, pW int, out []float32)`
+  - `func Conv1D(p *Pool, in []float32, inC, inT int, w, bias []float32, outC, kSize, stride, pad, dilation, groups int, out []float32)`
+  - `func Conv2D(p *Pool, in []float32, inC, inH, inW int, w, bias []float32, outC, kH, kW, sH, sW, pH, pW int, out []float32)`
   - `func BatchNorm1D(x []float32, C, T int, weight, bias, mean, variance []float32, eps float32)`
   - `func BatchNorm2D(x []float32, C, H, W int, weight, bias, mean, variance []float32, eps float32)`
 

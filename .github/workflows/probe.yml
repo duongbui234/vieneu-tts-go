@@ -3,21 +3,14 @@ on: {push: {branches: [claude/project-thread-3m3sp6]}}
 permissions: {contents: read}
 concurrency: {group: probe, cancel-in-progress: true}
 jobs:
-  kernels:
-    strategy: {fail-fast: false, matrix: {os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]}}
-    runs-on: ${{ matrix.os }}
+  src:
+    runs-on: ubuntu-latest
     timeout-minutes: 15
-    env: {CGO_ENABLED: 0, GOEXPERIMENT: simd}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
         with: {go-version-file: go.mod, cache: false}
-      - if: runner.arch == 'X64'
-        run: echo GOAMD64=v3 >> $GITHUB_ENV
-      - run: go vet ./internal/audio && go test ./internal/audio -v
-      - if: always()
-        run: CGO_ENABLED=1 go test -race ./internal/audio
-      - if: always()
-        run: GOEXPERIMENT= go test ./internal/audio
-      - if: always()
-        run: (lscpu || sysctl -n machdep.cpu.brand_string hw.ncpu) | head -20; go test ./internal/audio -run '^$' -bench . -benchmem -benchtime 300ms
+      - run: python3 probe/src.py
+      - run: |
+          curl -sSfLo /tmp/q8.gguf https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/gguf/vieneu-v3-turbo-q8_0.gguf
+          go run ./probe/names /tmp/q8.gguf

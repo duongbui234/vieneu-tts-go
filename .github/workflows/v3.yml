@@ -1,5 +1,5 @@
 name: v3
-on: {push: {branches: [claude/project-thread-3m3sp6]}}
+on: workflow_dispatch
 permissions: {contents: read}
 concurrency: {group: v3, cancel-in-progress: true}
 jobs:

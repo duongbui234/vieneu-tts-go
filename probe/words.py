@@ -36,17 +36,20 @@ for k,v in by.most_common(25): print('OUT file',k,n[k],v)
 import json,time
 def rows(split,off):
     u=f'https://datasets-server.huggingface.co/rows?dataset=undertheseanlp%2FUTS_VLC&config=default&split={split}&offset={off}&length=1'
-    for k in range(5):
+    time.sleep(1.2)
+    for k in range(8):
         try: return json.load(urllib.request.urlopen(u,timeout=90))
-        except Exception as e: err=e; time.sleep(3*(k+1))
+        except Exception as e: err=e; time.sleep(20*(k+1))
     raise err
 def laws():
     sp=json.load(urllib.request.urlopen('https://datasets-server.huggingface.co/splits?dataset=undertheseanlp%2FUTS_VLC',timeout=60)); print('OUT splits',[(x['config'],x['split']) for x in sp['splits']])
     n=cut=ch=0
-    for split in ('2026','2023'):
+    for split in ('2026',):
         r=rows(split,0); total=r['num_rows_total']; print('OUT',split,total,flush=True)
         for off in range(total):
-            r=rows(split,off)['rows'][0]; n+=1; cut+=bool(r['truncated_cells']); ch+=len(r['row']['content']); yield r['row']['content']
+            try: r=rows(split,off)['rows'][0]
+            except Exception as e: print('OUT stop at',off,e); break
+            n+=1; cut+=bool(r['truncated_cells']); ch+=len(r['row']['content']); yield r['row']['content']
     print('OUT rows',n,'cut',cut,'chars',ch)
 try: count('law',laws())
 except Exception as e: print('OUT law failed',repr(e)[:300])

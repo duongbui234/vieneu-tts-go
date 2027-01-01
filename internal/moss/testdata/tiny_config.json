@@ -1,0 +1,22 @@
+{
+  "sampling_rate": 48000,
+  "downsample_rate": 12,
+  "number_channels": 2,
+  "enable_channel_interleave": true,
+  "code_dim": 12,
+  "encoder_kwargs": [
+    {"module_type": "PatchedPretransform", "patch_size": 6},
+    {"module_type": "Transformer", "input_dimension": 6, "output_dimension": 4, "d_model": 8, "num_heads": 2, "num_layers": 1, "dim_feedforward": 12, "causal": true, "context_duration": 0.0003125, "norm": "layer_norm", "positional_embedding": "rope", "max_period": 10000, "gating": "none", "layer_scale": 0.01, "conv_layout": true},
+    {"module_type": "PatchedPretransform", "patch_size": 2},
+    {"module_type": "Transformer", "input_dimension": 8, "output_dimension": 6, "d_model": 12, "num_heads": 3, "num_layers": 2, "dim_feedforward": 20, "causal": true, "context_duration": 0.000875, "norm": "layer_norm", "positional_embedding": "rope", "max_period": 100, "gating": "none", "layer_scale": 0.01, "conv_layout": true},
+    {"module_type": "PatchedPretransform", "patch_size": 2}
+  ],
+  "decoder_kwargs": [
+    {"module_type": "PatchedPretransform", "patch_size": 2},
+    {"module_type": "Transformer", "input_dimension": 6, "output_dimension": 8, "d_model": 12, "num_heads": 3, "num_layers": 2, "dim_feedforward": 20, "causal": true, "context_duration": 0.000875, "norm": "layer_norm", "positional_embedding": "rope", "max_period": 100, "gating": "none", "layer_scale": 0.01, "conv_layout": true},
+    {"module_type": "PatchedPretransform", "patch_size": 2},
+    {"module_type": "Transformer", "input_dimension": 4, "output_dimension": 6, "d_model": 8, "num_heads": 2, "num_layers": 1, "dim_feedforward": 12, "causal": true, "context_duration": 0.0003125, "norm": "layer_norm", "positional_embedding": "rope", "max_period": 10000, "gating": "none", "layer_scale": 0.01, "conv_layout": true},
+    {"module_type": "PatchedPretransform", "patch_size": 6}
+  ],
+  "quantizer_kwargs": {"input_dim": 12, "rvq_dim": 10, "output_dim": 12, "num_quantizers": 16, "codebook_size": 16, "codebook_dim": 4, "quantizer_type": "rlfq"}
+}

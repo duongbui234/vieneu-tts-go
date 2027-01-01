@@ -21,12 +21,14 @@
 // Go only uses the vector instructions of the processor, without which the engine is
 // too slow to keep up with speech, in a build with these settings:
 //
-//	GOAMD64=v3 GOEXPERIMENT=simd go build    # x86-64
-//	GOEXPERIMENT=simd go build               # ARM64, such as Apple silicon
+//	CGO_ENABLED=0 GOAMD64=v3 GOEXPERIMENT=simd go build    # x86-64
+//	CGO_ENABLED=0 GOEXPERIMENT=simd go build               # ARM64, such as Apple silicon
 //
-// Without them [Open] logs a warning, or fails if [Options].RequireSIMD is set. A program
-// built with GOAMD64=v3 does not start on a processor without AVX2, which is one from
-// before about 2013.
+// Without GOEXPERIMENT=simd, or GOAMD64=v3 on x86-64, [Open] logs a warning, or fails if
+// [Options].RequireSIMD is set. A program built with GOAMD64=v3 does not start on a
+// processor without AVX2, which is one from before about 2013. CGO_ENABLED=0 is not for the
+// speed: the program then does not need the C library of the system, which Go may otherwise
+// use to look up the names of hosts.
 //
 // # Text
 //

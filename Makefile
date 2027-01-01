@@ -10,6 +10,7 @@ endif
 
 build:
 	CGO_ENABLED=0 $(SIMD_ENV) go build ./...
+	CGO_ENABLED=0 $(SIMD_ENV) go build -o . ./cmd/vieneu
 
 build-arm64:
 	GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 GOEXPERIMENT=simd go build ./...

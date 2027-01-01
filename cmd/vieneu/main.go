@@ -14,8 +14,8 @@
 // It should be built with the vector instructions of the processor, without which it is
 // many times slower:
 //
-//	GOAMD64=v3 GOEXPERIMENT=simd go build ./cmd/vieneu    # x86-64
-//	GOEXPERIMENT=simd go build ./cmd/vieneu               # ARM64, such as Apple silicon
+//	CGO_ENABLED=0 GOAMD64=v3 GOEXPERIMENT=simd go build ./cmd/vieneu    # x86-64
+//	CGO_ENABLED=0 GOEXPERIMENT=simd go build ./cmd/vieneu               # ARM64, such as Apple silicon
 //
 // # HTTP API
 //

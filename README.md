@@ -1,58 +1,221 @@
 # vieneu-tts-go
 
-Bản **thử nghiệm**, **không chính thức**, đưa [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) sang Go. Dự án này không do tác giả VieNeu-TTS làm.
+Đọc văn bản tiếng Việt thành giọng nói 48 kHz ngay trên máy của bạn, bằng model [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) v3 Turbo. Viết hoàn toàn bằng Go, không cgo, không ONNX Runtime; dùng được như thư viện Go, lệnh `vieneu` hoặc HTTP server kiểu OpenAI.
 
-## Trạng thái
+Đây là bản **thử nghiệm** và **không chính thức**: tác giả VieNeu-TTS không tham gia dự án này. Chưa có bản phát hành nào, lệnh và API còn có thể đổi.
 
-Bản v1 đang được xây, viết hoàn toàn bằng Go (không cgo, không ONNX Runtime). Đã có lệnh `vieneu`, một HTTP server kiểu OpenAI và thư viện Go: đọc văn bản tiếng Việt, và nhân bản giọng từ một đoạn ghi âm ngắn. Lệnh và API còn có thể đổi.
+## Tính năng
 
-## Lệnh và server
+- 25 giọng có sẵn, và nhân bản giọng từ một đoạn ghi âm 3 đến 8 giây.
+- Đọc số, ngày giờ, đơn vị, chữ viết tắt và từ tiếng Anh xen trong câu.
+- Phát tiếng trong lúc còn đang đọc, không phải chờ hết bài.
+- Chỉnh tốc độ đọc từ 0,5 đến 2 lần.
+- Chỉ cần mạng để tải model một lần. Sau đó chạy offline.
 
-Cần Go 1.27.5. Trên máy x86-64 (máy Mac chip Apple và ARM64 khác thì bỏ `GOAMD64=v3`):
+## Cài đặt
+
+Cần Go 1.27.5. Trên Linux x86-64 (bộ xử lý có AVX2, tức là từ khoảng năm 2013):
 
 ```sh
-GOAMD64=v3 GOEXPERIMENT=simd go install github.com/duongbui234/vieneu-tts-go/cmd/vieneu@main
+CGO_ENABLED=0 GOAMD64=v3 GOEXPERIMENT=simd go install github.com/duongbui234/vieneu-tts-go/cmd/vieneu@main
+export PATH="$PATH:$(go env GOPATH)/bin"
+```
 
-vieneu download                                   # tải model về máy, khoảng 280 MB, chỉ cần một lần
-vieneu speak "Xin chào các bạn." --out chao.wav   # hoặc một file .txt
-vieneu serve                                      # server ở http://127.0.0.1:8080
+Máy Mac chip Apple và các máy ARM64 khác:
+
+```text
+CGO_ENABLED=0 GOEXPERIMENT=simd go install github.com/duongbui234/vieneu-tts-go/cmd/vieneu@main
+```
+
+Phải có các biến này, vì Go chỉ dùng lệnh vector của bộ xử lý (AVX2, NEON) khi build với chúng. Nếu chỉ gọi `go get` rồi `go build` như thường, chương trình vẫn chạy nhưng chậm hơn nhiều lần và ghi một cảnh báo khi mở model. Trong thư viện, đặt `Options{RequireSIMD: true}` nếu muốn nó báo lỗi thay vì chạy chậm. `CGO_ENABLED=0` cho một file chạy độc lập, không cần libc.
+
+Build từ mã nguồn thì `make` tự chọn đúng các biến:
+
+```sh
+git clone https://github.com/duongbui234/vieneu-tts-go
+make -C vieneu-tts-go build    # ra file vieneu-tts-go/vieneu
+```
+
+## Lệnh
+
+```sh
+vieneu download    # tải model, từ điển và các giọng, khoảng 280 MB, chỉ cần một lần
+vieneu voices      # danh sách giọng
+
+vieneu speak "Xin chào các bạn." --out chao.wav
+
+printf 'Chương một\n\nTrời vừa sáng, cả nhà đã dậy để chuẩn bị cho chuyến đi.\n' > chuong-1.txt
+vieneu speak chuong-1.txt --voice doan_trang --speed 1.1 --out chuong-1.wav
+```
+
+`vieneu stream` ghi PCM (số nguyên 16 bit, little-endian, một kênh, 48 kHz) ra stdout trong lúc đọc. Nối nó với một trình phát:
+
+```text
+vieneu stream chuong-1.txt | ffplay -f s16le -sample_rate 48000 -nodisp -autoexit -
+vieneu stream chuong-1.txt | aplay -f S16_LE -r 48000 -c 1
+```
+
+Nhân bản giọng cần một file WAV có 3 đến 8 giây tiếng nói rõ của một người. Ở đây dùng tạm file do chính `vieneu` đọc:
+
+```sh
+vieneu speak "Sáng nay tôi đi bộ ra công viên, gặp lại mấy người bạn cũ và ngồi nói chuyện đến trưa." --voice doan_trang --out mau.wav
+vieneu clone --name giong-moi mau.wav
+vieneu speak "Đây là giọng vừa nhân bản." --voice giong-moi --out giong-moi.wav
+```
+
+Chỉ nhân bản giọng của người đã đồng ý. `vieneu help` và `vieneu speak -h` nói thêm về các lệnh và cờ.
+
+## Server
+
+```sh
+vieneu serve &    # hoặc bỏ dấu & và mở một terminal khác cho các lệnh dưới
+curl -s --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:8080/health
 ```
 
 ```sh
-curl http://127.0.0.1:8080/v1/audio/speech -H "Content-Type: application/json" \
-  -d '{"input": "Xin chào các bạn.", "voice": "xuan_vinh"}' -o chao.wav
+# WAV, trả về khi đã đọc xong
+curl -s http://127.0.0.1:8080/v1/audio/speech -H "Content-Type: application/json" \
+  -d '{"input": "Xin chào các bạn.", "voice": "xuan_vinh"}' -o server.wav
+
+# PCM như của vieneu stream, trả về dần trong lúc đọc
+curl -s http://127.0.0.1:8080/v1/audio/speech -H "Content-Type: application/json" \
+  -d '{"input": "Xin chào các bạn.", "voice": "xuan_vinh", "response_format": "pcm"}' -o server.pcm
+
+# Nhân bản giọng, rồi xem danh sách giọng
+curl -s http://127.0.0.1:8080/v1/voices/clone -F name=giong-web -F file=@mau.wav
+curl -s http://127.0.0.1:8080/v1/voices
 ```
 
-Server trả về WAV, hoặc PCM 48 kHz ngay trong lúc đang đọc nếu có `"response_format": "pcm"`; chưa có MP3. Server không có xác thực, nên mặc định chỉ máy này gọi được. Nó chỉ nhận yêu cầu gửi tới địa chỉ IP, `localhost` hoặc tên trong `--addr`; tên khác thì phải cho phép bằng `--allow-host`, vì một trang web có thể trỏ tên miền của mình về máy này. Còn có `vieneu stream`, `voices` và `clone`: xem `vieneu help`, và `go doc ./cmd/vieneu` cho HTTP API.
+Chương trình viết cho API giọng nói của OpenAI dùng được nếu đặt:
+
+- base URL là `http://127.0.0.1:8080/v1`, API key là gì cũng được;
+- `model` là `tts-1` hoặc `tts-1-hd`, cả hai đều là model này;
+- `voice` là một giọng của model này, ví dụ `xuan_vinh`;
+- `response_format` là `wav` hoặc `pcm`.
+
+Server đọc lần lượt từng yêu cầu, các yêu cầu khác chờ. Quá 32 yêu cầu cùng lúc thì nhận lỗi 503.
+
+Server không có xác thực, không có CORS, và mặc định chỉ máy này gọi được. Để máy khác trong mạng gọi được, chạy `vieneu serve --addr 0.0.0.0:8080`, nhưng khi đó ai tới được địa chỉ này cũng dùng được.
+
+Yêu cầu phải gửi tới địa chỉ IP, `localhost` hoặc tên trong `--addr`. Tên khác bị từ chối với lỗi 403, vì một trang web có thể trỏ tên miền của nó về máy bạn rồi gọi server qua trình duyệt của bạn. Muốn gọi bằng tên máy, tên container hoặc qua proxy giữ nguyên tên miền thì cho phép tên đó, và có thể lặp lại cờ này: `vieneu serve --allow-host may-toi --allow-host tts.example.com`.
+
+```text
+# nginx: chạy được ngay, vì nó gửi địa chỉ của server
+proxy_pass http://127.0.0.1:8080;
+
+# nginx có thêm dòng này, hoặc Caddy: cần --allow-host tts.example.com
+proxy_set_header Host $host;
+```
+
+`go doc ./cmd/vieneu` trong mã nguồn mô tả đầy đủ HTTP API.
 
 ## Thư viện Go
 
-```go
-// Tải model, từ điển và các giọng có sẵn về máy (khoảng 250 MB), chỉ lần đầu mới tải.
-err := vieneu.Download(ctx, vieneu.DownloadOptions{})
-// ...
-engine, err := vieneu.Open(ctx, vieneu.Options{})
-// ...
-defer engine.Close()
-speech, err := engine.Synthesize(ctx, vieneu.Request{Text: "Xin chào các bạn."})
-// ...
-err = speech.WriteWAV(file)
-```
-
-Chương trình dùng thư viện cũng phải build với các cờ sau, nếu không sẽ chậm hơn nhiều lần:
+Một chương trình đầy đủ:
 
 ```sh
-GOAMD64=v3 GOEXPERIMENT=simd go build ./...   # x86-64
-GOEXPERIMENT=simd go build ./...              # ARM64, ví dụ máy Mac chip Apple
+cat > main.go <<'EOF'
+package main
+
+import (
+	"context"
+	"errors"
+	"log"
+	"os"
+
+	vieneu "github.com/duongbui234/vieneu-tts-go"
+)
+
+func main() {
+	if err := run(context.Background()); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func run(ctx context.Context) error {
+	// Chỉ tải những gì còn thiếu.
+	if err := vieneu.Download(ctx, vieneu.DownloadOptions{}); err != nil {
+		return err
+	}
+	engine, err := vieneu.Open(ctx, vieneu.Options{RequireSIMD: true})
+	if err != nil {
+		return err
+	}
+	defer engine.Close()
+
+	speech, err := engine.Synthesize(ctx, vieneu.Request{Text: "Xin chào các bạn.", Voice: "xuan_vinh"})
+	if err != nil {
+		return err
+	}
+	file, err := os.Create("tu-go.wav")
+	if err != nil {
+		return err
+	}
+	return errors.Join(speech.WriteWAV(file), file.Close())
+}
+EOF
+go mod init vi-du
+go get github.com/duongbui234/vieneu-tts-go@main
+CGO_ENABLED=0 GOAMD64=v3 GOEXPERIMENT=simd go run .
 ```
 
-Xem thêm bằng `go doc -all github.com/duongbui234/vieneu-tts-go`, và ví dụ đầy đủ trong `example_test.go`.
+Trên ARM64 thì bỏ `GOAMD64=v3`. Mỗi chương trình chỉ cần một `Engine`, nhiều goroutine dùng chung được.
 
-- [Spec v1](docs/superpowers/specs/2026-12-31-vieneu-tts-go-design.md)
-- [Kế hoạch v1](docs/superpowers/plans/2026-12-31-vieneu-tts-go.md)
+Nhận tiếng trong lúc còn đang đọc:
 
-Model và từ điển sẽ được tải từ nguồn gốc về máy, không nằm trong repo.
+```go
+err := engine.SynthesizeStream(ctx, vieneu.Request{Text: text}, func(c vieneu.Chunk) error {
+	return play(c.Samples) // []float32, một kênh, 48 kHz
+})
+```
+
+Nhân bản giọng (cần `DownloadOptions{IncludeSpeakerEncoder: true}`, thêm 28 MB):
+
+```go
+voice, err := engine.CloneVoice(ctx, wav) // nội dung một file WAV
+// ...
+err = engine.SaveVoice("giong-moi", voice) // rồi dùng Request{Voice: "giong-moi"}
+```
+
+Ví dụ đầy đủ nằm trong [example_test.go](example_test.go). Tài liệu: `go doc -all github.com/duongbui234/vieneu-tts-go`.
+
+## Tốc độ
+
+Tất cả chạy bằng CPU. RTF là số giây tính toán cho mỗi giây tiếng nói, dưới 1 là nhanh hơn người nghe.
+
+| Máy | Đo gì | RTF | Tiếng đầu tiên |
+| --- | --- | --- | --- |
+| Intel Core i7-12700H, commit ed140fb | một câu | 0,142 | |
+| như trên | một câu, stream | 0,153 | 136 ms |
+| GitHub runner 4 CPU, x64 và ARM64 | bài dài | 0,25 đến 0,29 | |
+| như trên | một câu, qua HTTP | | 0,20 đến 0,23 giây |
+| như trên | một đoạn 240 ký tự, qua HTTP | | 0,57 đến 0,64 giây |
+
+RAM khoảng 650 đến 720 MB.
+
+## Giới hạn
+
+- Chỉ chạy bằng CPU, chưa dùng GPU.
+- Chỉ xuất WAV và PCM, chưa có MP3.
+- Câu chỉ có một hai âm tiết có thể bị thêm tiếng lạ.
+- Các dòng ngắn, như tiêu đề hay mục trong danh sách, được đọc liền với dòng bên cạnh.
+- Chưa có đánh giá bằng tai người.
+- Build được cho Windows nhưng chưa chạy thử ở đó.
+
+## Thử nghiệm và phát triển
+
+`make test` chạy test với lệnh vector, `make test-scalar` chạy không có chúng, `make test-race` tìm data race (cần trình biên dịch C), `make bench` đo tốc độ từng phần. Các test này không cần model.
+
+Khi đã có model (`vieneu download`), lệnh sau chạy cả quá trình từ văn bản đến tiếng nói, stream và nhân bản giọng, rồi in số đo cạnh mục tiêu:
+
+```sh
+CGO_ENABLED=0 GOAMD64=v3 GOEXPERIMENT=simd go -C vieneu-tts-go test . -run TestEndToEnd -bench BenchmarkSynthesize -v -count=1
+```
+
+Đầu file `real_test.go` nói về các test khác với model thật. Thiết kế nằm trong [spec](docs/superpowers/specs/2026-12-31-vieneu-tts-go-design.md) và [kế hoạch](docs/superpowers/plans/2026-12-31-vieneu-tts-go.md).
 
 ## Giấy phép
 
-Apache License 2.0. Xem `LICENSE` và `NOTICE`.
+Mã nguồn theo Apache License 2.0, xem [LICENSE](LICENSE) và [NOTICE](NOTICE). Model, từ điển và các giọng không nằm trong repo mà được tải từ nơi tác giả của chúng đăng.
+
+Ba danh sách từ trong `internal/g2p/data` lấy từ sea-g2p, vốn được sinh từ google-10000-english, vi_50k và Viet74K. **Chưa rõ giấy phép của ba nguồn gốc này có cho phép dùng như vậy hay không.**

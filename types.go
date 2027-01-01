@@ -24,7 +24,9 @@
 //	GOAMD64=v3 GOEXPERIMENT=simd go build    # x86-64
 //	GOEXPERIMENT=simd go build               # ARM64, such as Apple silicon
 //
-// Without them [Open] logs a warning, or fails if [Options].RequireSIMD is set.
+// Without them [Open] logs a warning, or fails if [Options].RequireSIMD is set. A program
+// built with GOAMD64=v3 does not start on a processor without AVX2, which is one from
+// before about 2013.
 //
 // # Text
 //
@@ -32,7 +34,8 @@
 // Vietnamese speaker would say them. Each line is a paragraph, with a pause after it. But
 // a line of fewer than about 20 characters, such as a title or an entry of a list, is
 // read together with the line before or after it, as if both were one paragraph. A line
-// of dots, stars or the like makes a pause longer. The cues [cười], [thở dài] and
+// of dots, stars or the like makes a pause longer, unless such a short line is read
+// together with what is on the other side of it. The cues [cười], [thở dài] and
 // [hắng giọng] laugh, sigh and clear the throat.
 package vieneu
 
@@ -112,7 +115,7 @@ type Request struct {
 	//
 	// Voice is the name of a preset or saved voice, as in ListVoices. CustomVoice is one
 	// from CloneVoice. RefAudioWAV is a clip to clone for this request only, as
-	// CloneVoice does it; for more than one request, calling that once is cheaper.
+	// CloneVoice does it; for more than one request it is cheaper to call CloneVoice once.
 	// The cloning and the speech take a turn each, so that other calls can go in between.
 	Voice       string
 	CustomVoice *Voice

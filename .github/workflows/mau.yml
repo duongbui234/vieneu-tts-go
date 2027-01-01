@@ -1,0 +1,18 @@
+name: mau
+on: {push: {branches: [claude/project-thread-3m3sp6]}}
+permissions: {contents: read}
+jobs:
+  mau:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env: {CGO_ENABLED: 0, GOEXPERIMENT: simd, GOAMD64: v3, GOPRIVATE: "github.com/duongbui234/*"}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with: {go-version-file: go.mod, cache: false}
+      - run: |
+          python3 -m pip install -q --target /tmp/py --no-deps vieneu==3.9.2
+          cp -r probe/mau /tmp/mau; cp /tmp/py/vieneu/assets/samples/Ly*.wav /tmp/clip.wav; cd /tmp/mau
+          go get github.com/duongbui234/vieneu-tts-go@b6ecd4e72c3961a3e13e2d94127d949082165fc0 2>&1 | sed 's/^/SAMPLE /'; sed 's/^/SAMPLE /' go.mod
+          go run . /tmp/clip.wav 2>&1 | sed 's/^/SAMPLE /'; ls -l | sed 's/^/SAMPLE /'
+          ls ~/.cache/vieneu-tts-go ~/.cache/vieneu-tts-go/custom-voices | sed 's/^/SAMPLE /'

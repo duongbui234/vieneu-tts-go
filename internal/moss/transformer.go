@@ -93,7 +93,10 @@ func (l *loader) scaledMatrix(name, scale string, rows, cols int) *gguf.F32Matri
 	for r, f := range s {
 		row := m.Data[r*cols:][:cols]
 		for i := range row {
-			row[i] *= f
+			if row[i] *= f; row[i]-row[i] != 0 {
+				l.err = fmt.Errorf("tensor %q overflows when scaled by %q", tensorPrefix+name, tensorPrefix+scale)
+				return nil
+			}
 		}
 	}
 	return m
@@ -128,23 +131,44 @@ type cache struct{ keys, values []float32 }
 
 type scratch struct{ a, b, scores []float32 }
 
+// stateSize has the lengths of the slices of a transformerState, in 64 bits
+// because stateBytes computes them for any config.
+type stateSize struct {
+	rows          int64 // of a cache
+	hidden, cache int64 // of each of two slices
+	a, b, scores  int64 // of each worker
+}
+
+func newStateSize(dim, ffDim, context int, maxTokens, totalTokens int64) stateSize {
+	d := int64(dim)
+	rows := min(int64(context)-1+maxTokens, totalTokens)
+	return stateSize{
+		rows: rows, hidden: maxTokens * d, cache: rows * d,
+		a: maxBlock * d, b: maxBlock * max(3*d, int64(ffDim)), scores: min(int64(context), rows),
+	}
+}
+
+// total returns the length of all slices together.
+func (s *stateSize) total(layers, threads int) int64 {
+	return 2*s.hidden + 2*int64(layers)*s.cache + int64(threads)*(s.a+s.b+s.scores)
+}
+
 // newState makes a state for up to maxTokens tokens at a time and up to
 // totalTokens in all.
 func (t *transformer) newState(pool *kernels.Pool, maxTokens, totalTokens int) *transformerState {
-	rows := min(t.context-1+maxTokens, totalTokens)
+	size := newStateSize(t.dim, t.ffDim, t.context, int64(maxTokens), int64(totalTokens))
 	s := &transformerState{
-		transformer: t, pool: pool, rows: rows,
+		transformer: t, pool: pool, rows: int(size.rows),
 		caches:  make([]cache, len(t.layers)),
-		hidden:  make([]float32, maxTokens*t.dim),
-		queries: make([]float32, maxTokens*t.dim),
+		hidden:  make([]float32, size.hidden),
+		queries: make([]float32, size.hidden),
 		workers: make([]scratch, pool.Threads()),
 	}
 	for i := range s.caches {
-		s.caches[i] = cache{make([]float32, rows*t.dim), make([]float32, rows*t.dim)}
+		s.caches[i] = cache{make([]float32, size.cache), make([]float32, size.cache)}
 	}
 	for i := range s.workers {
-		wide := maxBlock * max(3*t.dim, t.ffDim)
-		s.workers[i] = scratch{make([]float32, maxBlock*t.dim), make([]float32, wide), make([]float32, min(t.context, rows))}
+		s.workers[i] = scratch{make([]float32, size.a), make([]float32, size.b), make([]float32, size.scores)}
 	}
 	s.run = s.work
 	return s

@@ -12,6 +12,7 @@ import (
 )
 
 const (
+	sampleRate   = 48_000
 	numCodebooks = 16
 	// The codec works on two interleaved channels, which its callers never see.
 	channels         = 2
@@ -30,7 +31,7 @@ type Codec struct {
 // Load reads the codec from a model file, which may be freed afterwards. The
 // codec computes on pool, which can be nil and must stay open.
 func Load(g *gguf.File, pool *kernels.Pool) (*Codec, error) {
-	cfg, err := parseConfig(g)
+	cfg, err := parseConfig(g, pool.Threads())
 	if err != nil {
 		return nil, fmt.Errorf("moss: %w", err)
 	}
@@ -55,6 +56,8 @@ func (c *Codec) SampleRate() int { return c.sampleRate }
 // DownsampleRate returns the number of samples in a frame, 3840.
 func (c *Codec) DownsampleRate() int { return c.downsampleRate }
 
+const tensorPrefix = "speech_tokenizer_weights/"
+
 // loader reads tensors until the first error, after which it returns nil.
 type loader struct {
 	file *gguf.File
@@ -65,7 +68,7 @@ func (l *loader) tensor(name string, shape ...int) []float32 {
 	if l.err != nil {
 		return nil
 	}
-	name = "speech_tokenizer_weights/" + name
+	name = tensorPrefix + name
 	t := l.file.Tensors[name]
 	if t == nil {
 		l.err = fmt.Errorf("the model file has no tensor %q", name)
@@ -76,7 +79,16 @@ func (l *loader) tensor(name string, shape ...int) []float32 {
 		return nil
 	}
 	data, err := t.ToF32Slice()
-	l.err = err
+	if err != nil {
+		l.err = err
+		return nil
+	}
+	for i, v := range data {
+		if v-v != 0 {
+			l.err = fmt.Errorf("tensor %q has the value %v at index %d", name, v, i)
+			return nil
+		}
+	}
 	return data
 }
 
@@ -108,11 +120,10 @@ func (l *loader) stack(name string, modules []moduleConfig, encoder bool) *stack
 	for i := range modules {
 		cfg := &modules[i]
 		m := module{tokens: cfg.tokens, dim: cfg.dim}
-		s.values = max(s.values, m.tokens*m.dim)
+		s.values = max(s.values, int(cfg.values()))
 		switch {
 		case cfg.ModuleType == transformerModule:
 			m.transformer = l.transformer(fmt.Sprintf("%s.%d", name, i), cfg)
-			s.values = max(s.values, m.tokens*cfg.OutputDimension)
 		case encoder:
 			m.repatch, m.channelDim, m.patchSize = patch, m.dim, cfg.PatchSize
 		default:

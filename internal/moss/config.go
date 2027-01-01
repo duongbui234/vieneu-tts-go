@@ -68,7 +68,13 @@ type quantizerConfig struct {
 // products of two or three of them cannot overflow.
 const maxSize = 1 << 16
 
-func parseConfig(g *gguf.File) (*config, error) {
+// maxState bounds the bytes that a stream through the encoder or the decoder
+// needs, which is 43 MiB for the real ones. Without it, a small damaged file
+// could ask for so much memory that the program dies.
+const maxState = 256 << 20
+
+// parseConfig reads the config of a codec for a pool of so many threads.
+func parseConfig(g *gguf.File, threads int) (*config, error) {
 	raw, ok := g.EmbeddedFiles[configFile]
 	if !ok {
 		return nil, fmt.Errorf("the model file embeds no %s", configFile)
@@ -77,17 +83,20 @@ func parseConfig(g *gguf.File) (*config, error) {
 	if err := json.Unmarshal(raw, &c); err != nil {
 		return nil, fmt.Errorf("%s: %w", configFile, err)
 	}
-	if err := c.check(); err != nil {
+	if err := c.check(threads); err != nil {
 		return nil, fmt.Errorf("%s: %w", configFile, err)
 	}
 	return &c, nil
 }
 
 // check accepts only what this package implements.
-func (c *config) check() error {
+func (c *config) check(threads int) error {
+	if c.SamplingRate != sampleRate {
+		return fmt.Errorf("sampling_rate is %d, want %d", c.SamplingRate, sampleRate)
+	}
 	q := c.QuantizerKwargs
 	if err := checkSizes([]size{
-		{"sampling_rate", c.SamplingRate}, {"downsample_rate", c.DownsampleRate},
+		{"downsample_rate", c.DownsampleRate},
 		{"input_dim", q.InputDim}, {"rvq_dim", q.RVQDim}, {"output_dim", q.OutputDim},
 		{"codebook_size", q.CodebookSize}, {"codebook_dim", q.CodebookDim},
 	}); err != nil {
@@ -105,7 +114,8 @@ func (c *config) check() error {
 		return fmt.Errorf("rvq_dim %d equal to input_dim, output_dim or codebook_dim is not supported", q.RVQDim)
 	}
 
-	samples := c.DownsampleRate * channels // for each frame
+	quant := quantizer{size: q.CodebookSize, dim: q.CodebookDim, rvqDim: q.RVQDim} // for its sizes
+	samples := c.DownsampleRate * channels                                         // for each frame
 	tokens, dim, err := c.resolve(c.EncoderKwargs, samples, 1, true)
 	if err != nil {
 		return fmt.Errorf("encoder_kwargs: %w", err)
@@ -113,12 +123,18 @@ func (c *config) check() error {
 	if tokens != 1 || dim != q.InputDim {
 		return fmt.Errorf("the encoder makes %d tokens of dimension %d from a frame, want 1 of %d", tokens, dim, q.InputDim)
 	}
+	if err := checkState(c.EncoderKwargs, quant.encodeScratch(maxFrames), threads); err != nil {
+		return fmt.Errorf("encoder_kwargs: %w", err)
+	}
 	tokens, dim, err = c.resolve(c.DecoderKwargs, 1, q.OutputDim, false)
 	if err != nil {
 		return fmt.Errorf("decoder_kwargs: %w", err)
 	}
 	if tokens != samples || dim != 1 {
 		return fmt.Errorf("the decoder makes %d tokens of dimension %d from a frame, want %d of 1", tokens, dim, samples)
+	}
+	if err := checkState(c.DecoderKwargs, quant.decodeScratch(maxFrames), threads); err != nil {
+		return fmt.Errorf("decoder_kwargs: %w", err)
 	}
 	return nil
 }
@@ -158,6 +174,44 @@ func (c *config) resolve(modules []moduleConfig, tokens, dim int, encoder bool) 
 		}
 	}
 	return tokens, dim, nil
+}
+
+// values returns the most values that a resolved module takes or makes for a
+// frame.
+func (m *moduleConfig) values() int64 {
+	if m.ModuleType == transformerModule {
+		return int64(m.tokens) * int64(max(m.dim, m.OutputDimension))
+	}
+	return int64(m.tokens) * int64(m.dim)
+}
+
+func checkState(modules []moduleConfig, scratch, threads int) error {
+	if n := stateBytes(modules, scratch, threads); n > maxState {
+		return fmt.Errorf("the dimensions, layers and context windows need %d MiB or more for each stream with %d threads, want at most %d MiB",
+			n>>20, threads, maxState>>20)
+	}
+	return nil
+}
+
+// stateBytes returns the size of the state that a stack of resolved modules
+// makes for a long stream, with the values that the quantizer needs as scratch.
+// It stops counting above maxState, so that the sum cannot overflow.
+func stateBytes(modules []moduleConfig, scratch, threads int) int64 {
+	var widest, bytes int64
+	total := int64(scratch)
+	for i := range modules {
+		m := &modules[i]
+		widest = max(widest, m.values())
+		if m.ModuleType == transformerModule {
+			n := int64(m.tokens)
+			size := newStateSize(m.DModel, m.DimFeedforward, m.context, maxFrames*n, unlimited*n)
+			total += size.total(m.NumLayers, threads)
+		}
+		if bytes = 4 * (total + 2*maxFrames*widest); bytes > maxState {
+			break
+		}
+	}
+	return bytes
 }
 
 // checkTransformer also sets the context for the given tokens per second.

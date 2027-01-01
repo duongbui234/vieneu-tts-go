@@ -96,7 +96,7 @@ func (l *loader) conv(name string, out, in int) conv {
 }
 
 // weightNorm returns the matrix whose row r is row r of v scaled to the length
-// g[r].
+// g[r]. None of its values is larger than that, so finite weights stay finite.
 func weightNorm(g, v []float32, cols int) ([]float32, error) {
 	w := make([]float32, len(v))
 	for r := range g {
@@ -144,11 +144,22 @@ func (q *quantizer) decode(pool *kernels.Pool, codes [][numCodebooks]int32, y, s
 	q.out.apply(pool, sum, n, y)
 }
 
+// encodeScratch returns the number of scratch values that encode makes for a
+// number of frames.
+func (q *quantizer) encodeScratch(frames int) int {
+	return frames * (2*q.rvqDim + q.dim + q.size)
+}
+
 // encode finds the codes of x[len(codes), input_dim], the encoder's output.
 func (q *quantizer) encode(pool *kernels.Pool, x []float32, codes [][numCodebooks]int32) {
 	n, d := len(codes), q.dim
-	residual, step := make([]float32, n*q.rvqDim), make([]float32, n*q.rvqDim)
-	z, scores := make([]float32, n*d), make([]float32, n*q.size)
+	scratch := make([]float32, q.encodeScratch(n))
+	part := func(size int) []float32 {
+		p := scratch[:size:size]
+		scratch = scratch[size:]
+		return p
+	}
+	residual, step, z, scores := part(n*q.rvqDim), part(n*q.rvqDim), part(n*d), part(n*q.size)
 	q.in.apply(pool, x, n, residual)
 	for j := range q.books {
 		b := &q.books[j]

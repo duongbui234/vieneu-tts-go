@@ -32,6 +32,9 @@ jobs:
       - run: go vet ./internal/v3turbo && go test ./internal/v3turbo -v
         env: {VIENEU_TEST_WAV: /tmp/speech.wav, VIENEU_TEST_SPEED_GATE: 1}
       - if: always()
+        run: go test ./internal/v3turbo -run EarlySpeech -count 8 -v
+        env: {VIENEU_TEST_SPEED_GATE: 1}
+      - if: always()
         run: go test ./internal/v3turbo -run '^$' -bench . -benchmem -v
       - if: always()
         name: profiles

@@ -3,7 +3,6 @@ package g2p
 import (
 	"slices"
 	"strings"
-	"unicode"
 )
 
 // This file follows src/lang/vi/datestime.rs: dates and times of day.
@@ -77,63 +76,33 @@ func readDate(day, month int) string {
 	return "ngày " + readInt(day) + " tháng " + readMonth(month)
 }
 
-// trimWord takes the marks off both ends of a word and lowers it.
+// isOnlyMarks reports whether word has characters, but no letter and no digit.
+func isOnlyMarks(word string) bool {
+	return word != "" && !strings.ContainsFunc(word, isAlphanumeric)
+}
+
+// longestKeyword is more than any entry of the word lists here has, in bytes.
+const longestKeyword = 64
+
+// trimWord takes the marks off both ends of a word and lowers it, unless it is too
+// long to be in a list. Some text of 10,000 characters is one word with a thousand
+// dates in it, and each of them asks for that word.
 func trimWord(word string) string {
-	return toLower(strings.TrimFunc(word, func(r rune) bool { return !isAlphanumeric(r) }))
-}
-
-// maxWord is how many bytes of a word are looked at to find its ends. Some text of
-// 10,000 characters is one word with a thousand dates in it.
-const maxWord = 1000
-
-// lastWord returns the last word of text and what is before it. Both are "" if there
-// is none or if it is longer than maxWord.
-func lastWord(text string) (rest, word string) {
-	text = strings.TrimRightFunc(text, unicode.IsSpace)
-	from := max(0, len(text)-maxWord)
-	i := strings.LastIndexFunc(text[from:], unicode.IsSpace)
-	if i < 0 {
-		if from > 0 {
-			return "", ""
-		}
-		return "", text
+	word = strings.TrimFunc(word, func(r rune) bool { return !isAlphanumeric(r) })
+	if len(word) > longestKeyword {
+		return word
 	}
-	i += from
-	_, n := nextRune(text, i)
-	return text[:i], text[i+n:]
-}
-
-// firstWord is lastWord for the other end.
-func firstWord(text string) (word, rest string) {
-	text = strings.TrimLeftFunc(text, unicode.IsSpace)
-	if i := strings.IndexFunc(text[:min(len(text), maxWord)], unicode.IsSpace); i >= 0 {
-		return text[:i], text[i:]
-	}
-	if len(text) > maxWord {
-		return "", ""
-	}
-	return text, ""
-}
-
-// wordBefore is the last word of text in lower case, without marks.
-func wordBefore(text string) string {
-	_, word := lastWord(text)
-	return trimWord(word)
+	return toLower(word)
 }
 
 // contextWords returns up to three words of each side of a match in lower case.
 func contextWords(c *captures) []string {
-	var words []string
-	add := func(w string) {
-		words = append(words, toLower(strings.Trim(w, ",.!?;()[]{}")))
-	}
-	before, after, word := c.before(), c.after(), ""
-	for range 3 {
-		if before, word = lastWord(before); word != "" {
-			add(word)
-		}
-		if word, after = firstWord(after); word != "" {
-			add(word)
+	words := make([]string, 0, 6)
+	for i := range 3 {
+		for _, w := range []string{c.wordBefore(i), c.wordAfter(i)} {
+			if w = strings.Trim(w, ",.!?;()[]{}"); len(w) <= longestKeyword {
+				words = append(words, toLower(w))
+			}
 		}
 	}
 	return words
@@ -141,8 +110,8 @@ func contextWords(c *captures) []string {
 
 // countsTime reports whether the text after "5-7" makes it a number of days, weeks,
 // months or years. "2-9 năm nay" is a date: this year's.
-func countsTime(after string) bool {
-	first, after := firstWord(after)
+func countsTime(c *captures) bool {
+	first := c.wordAfter(0)
 	unit := trimWord(first)
 	switch unit {
 	case "ngày", "tuần", "tháng", "năm":
@@ -152,8 +121,8 @@ func countsTime(after string) bool {
 	if last, _ := lastRune(first, len(first)); !isAlphanumeric(last) {
 		return true // the phrase ends here
 	}
-	next, _ := firstWord(after)
-	switch next = trimWord(next); next {
+	next := trimWord(c.wordAfter(1))
+	switch next {
 	case "nay", "ngoái", "xưa", "đó", "ấy":
 		return false
 	case "":
@@ -223,12 +192,11 @@ func expandDates(text string) string {
 		}
 		// "1.2345" may be a decimal. It is a month near our time, or after "tháng".
 		if c.text(2) == "." && (year < 1900 || year > 2100) {
-			before, word := c.before(), ""
-			for before != "" && word == "" {
-				before, word = lastWord(before)
-				word = trimWord(word)
+			n := 0
+			for isOnlyMarks(c.wordBefore(n)) {
+				n++
 			}
-			if word != "tháng" {
+			if trimWord(c.wordBefore(n)) != "tháng" {
 				return c.text(0)
 			}
 		}
@@ -266,8 +234,8 @@ func readDayMonth(c *captures) string {
 		return readDate(day, month)
 	}
 
-	lead := wordBefore(c.before())
-	if dash && day < month && countsTime(c.after()) {
+	lead := trimWord(c.wordBefore(0))
+	if dash && day < month && countsTime(c) {
 		switch lead {
 		case "ngày", "hôm", "mùng", "mồng", "lễ", "dịp", "tết":
 		default:

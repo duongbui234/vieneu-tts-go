@@ -1,8 +1,10 @@
 package g2p
 
 import (
+	"sort"
 	"strings"
 	"sync"
+	"unicode"
 	"unicode/utf8"
 )
 
@@ -130,7 +132,13 @@ func quoteMeta(s string) string {
 type captures struct {
 	src string // the text that was searched
 	loc []int  // start and end of each group; -1 if it took no part
+	// fields are the words of src, from white space to white space. They are looked for
+	// once, when they are first asked for: a long text can have thousands of matches
+	// that ask for the words around them.
+	fields []span
 }
+
+type span struct{ start, end int }
 
 // group returns the text of group i. ok is false if the group took no part in
 // the match; the text is "" then.
@@ -154,6 +162,49 @@ func (c *captures) end(i int) int   { return c.loc[2*i+1] }
 // before and after are the text around the match.
 func (c *captures) before() string { return c.src[:c.loc[0]] }
 func (c *captures) after() string  { return c.src[c.loc[1]:] }
+
+// words returns the fields.
+func (c *captures) words() []span {
+	if len(c.fields) > 0 {
+		return c.fields
+	}
+	start := -1
+	for i, r := range c.src {
+		switch isSpace := unicode.IsSpace(r); {
+		case isSpace && start >= 0:
+			c.fields = append(c.fields, span{start, i})
+			start = -1
+		case !isSpace && start < 0:
+			start = i
+		}
+	}
+	if start >= 0 {
+		c.fields = append(c.fields, span{start, len(c.src)})
+	}
+	return c.fields
+}
+
+// wordBefore returns a word to the left of the match, where 0 is the next one, or ""
+// if there are not that many. Of a word that the match starts in, it is the part
+// before the match.
+func (c *captures) wordBefore(i int) string {
+	words, match := c.words(), c.start(0)
+	i = sort.Search(len(words), func(i int) bool { return words[i].start >= match }) - 1 - i
+	if i < 0 {
+		return ""
+	}
+	return c.src[words[i].start:min(words[i].end, match)]
+}
+
+// wordAfter is wordBefore for the right side.
+func (c *captures) wordAfter(i int) string {
+	words, match := c.words(), c.end(0)
+	i += sort.Search(len(words), func(i int) bool { return words[i].end > match })
+	if i >= len(words) {
+		return ""
+	}
+	return c.src[max(words[i].start, match):words[i].end]
+}
 
 // match reports whether text has a match.
 func (re *regex) match(text string) bool {
@@ -293,7 +344,7 @@ func (re *regex) each(text string, f func(*captures) bool) {
 			break
 		}
 	}
-	m.captures.src, m.re = "", nil
+	m.captures.src, m.captures.fields, m.re = "", m.captures.fields[:0], nil
 	matchers.Put(m)
 }
 

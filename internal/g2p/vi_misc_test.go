@@ -21,7 +21,7 @@ func TestExpandCodes(t *testing.T) {
 		{"Biển kiểm soát 29A1", "Biển kiểm soát hai mươi chín a một"},
 		{"ABC-1234 COVID-19", "ABC một hai ba bốn COVID-19"},
 		{"#45021 #12", "bốn năm không hai một #12"},
-		{"tổng đài 1900.6601", "tổng đài một chín không không sáu sáu không một"},
+		{"tổng đài 1900.0000", "tổng đài một chín không không không không không không"},
 		{"làm 51h", "làm 51h"},
 	})
 }

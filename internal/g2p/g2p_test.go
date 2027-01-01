@@ -277,10 +277,58 @@ func TestHalfKnownWord(t *testing.T) {
 	})
 }
 
+// TestUntidyDictionary has entries that the pinned dictionary does not have: without
+// phonemes, with spaces around them, and with the mark of English words in a
+// Vietnamese reading. The expected values are what sea-g2p makes of this dictionary.
+func TestUntidyDictionary(t *testing.T) {
+	d, err := parseDict(string(seapFile(2,
+		[][2]string{{"chà", "C"}, {"q", " "}, {"qa", " Q "}, {"w", ""}, {"x", " X "}},
+		[][3]string{{"ab", " V ", " <en>E "}, {"b", " <en>B ", "<en>b"}, {"z", "", ""}})))
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkReadings(t, d.phonemes, [][2]string{
+		{"đb", "đB"},
+		{"đbx chà", "đBX C"},
+		{"đz chà", "đ C"},
+		{"wđ", "đ"},
+		{"đw", "đ"},
+		{"đbđb chà", "đ BđB C"},
+		{"qq", ""},
+		{"qqqq đi", " đi"},
+		{"xw xw", "X X"},
+		{"qab chà", "Q b C"},
+		{"qqđ", "đ"},
+		{"zqw, chà", ", C"},
+		{"q b", " <en>B"},
+		{"<en>q b ab</en>", " b E"},
+		{"chà ab", "C V"},
+	})
+}
+
 func TestNewPipelineErrors(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "none.bin")
 	if p, err := NewPipeline(path); !errors.Is(err, fs.ErrNotExist) || p != nil || !strings.Contains(err.Error(), path) {
 		t.Errorf("%v, %v", p, err)
+	}
+}
+
+func TestUseAfterClose(t *testing.T) {
+	p := openPipeline(t, filepath.Join("testdata", "mini_sea_g2p.bin"))
+	if err := errors.Join(p.Close(), p.Close()); err != nil {
+		t.Error(err)
+	}
+	for name, use := range map[string]func(string) string{"Normalize": p.Normalize, "Phonemize": p.Phonemize} {
+		for _, text := range []string{"đi", "[cười]", ""} {
+			func() {
+				defer func() {
+					if got := recover(); got != "g2p: the Pipeline is used after Close" {
+						t.Errorf("%s(%q): %v", name, text, got)
+					}
+				}()
+				t.Errorf("%s(%q) gives %q", name, text, use(text))
+			}()
+		}
 	}
 }
 

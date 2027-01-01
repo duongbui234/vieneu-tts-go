@@ -295,6 +295,10 @@ var (
 
 // protect reads addresses, paths and some exceptions, and hides them from the
 // later stages.
+//
+// As upstream, a mail address inside another address is lost. It is hidden first, then
+// the name of its mask is read as a part of the address around it, so that
+// "https://vidu.vn/dat-lai?email=vidu@vidu.vn" ends in "email equals maskaaaamask".
 func (s sentence) protect(text string, hidden *masks) string {
 	text = reEnglishToken().replaceAllFunc(text, func(c *captures) string { return hidden.hide(toLower(c.text(0))) })
 	text = reMail().replaceAllFunc(text, func(c *captures) string { return hidden.hide(s.readMails(c.text(0))) })
@@ -489,7 +493,7 @@ var (
 	// The "+84" proves that it is a telephone number, so any separator will do.
 	reForeignPhone = lazy(`(?<![\d.,(])\+84[\s.\-–—]\d{1,3}[\s.\-–—]\d{3,4}[\s.\-–—]\d{3,4}(?![.,\-–—]?\d)`)
 	reDashGroups   = lazy(`\b\d+(?:[\u2013\-\u2014]\d+){2,}\b`)
-	// "(028) 3822 1234", but not "1.000 000 000".
+	// "(028) 0012 3456", but not "1.000 000 000".
 	reLandline   = lazy(`(?<![\d.,])\(?(?:\+84\s?|0)\d{1,3}\)?\s\d{3,4}\s\d{3,4}(?!\d)`)
 	rePhoneSpace = lazy(`\b0\d{2,3}(?:\s\d{3}){2}\b`)
 	reHotline    = lazy(`\b(1800|1900)[\s.\-–—]?(\d{3,6})\b`)

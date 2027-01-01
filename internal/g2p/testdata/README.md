@@ -12,6 +12,8 @@ the real dictionary of 63 MB.
 | `vi_parity_v0131.json` | texts, each with its normalized form and its phonemes |
 | `mini_sea_g2p.bin` | the words of these texts, from the real dictionary |
 | `parity.py` | writes both |
+| `tables.tsv` | the size and checksum of each table in the source of sea-g2p |
+| `tables.py` | writes it, and the word lists in `../data` |
 | `nfc_golden.tsv` | random strings and their NFC by `unicode-normalization` 0.1.25, as code points |
 
 `regex_golden.tsv` has every pattern of `src/lang/vi/*.rs`, `src/core/markdown.rs`,
@@ -26,7 +28,8 @@ The hash in `TestNFCOfEveryCharacter` is that of the NFD and NFC that
 
 In `vi_parity_v0131.json`, `upstream` has every string of the Vietnamese tests of
 sea-g2p (Apache-2.0), the expected results among them too, but for one of 4,097
-letters that takes its G2P minutes. `own` has texts written for this file. They use
+letters that takes its G2P minutes, and those with the contact data of a person. `own`
+has texts written for this file, with addresses and numbers that are nobody's. They use
 every entry of `vi_tables.go` and every brand at least once, which
 `TestCorpusUsesTheTables` checks. The normalized form is that of
 `_normalize_sentence_keep_cues` and the phonemes are those of
@@ -37,3 +40,6 @@ every entry of `vi_tables.go` and every brand at least once, which
 of the texts before and after normalizing. Where the real one lacks a word, all parts
 of it that are words are in here, because G2P cuts such a word into known ones. With
 the real dictionary present, the tests also run on that.
+
+`../UPSTREAM.md` tells where each part of sea-g2p went, for whoever follows a later
+version of it.

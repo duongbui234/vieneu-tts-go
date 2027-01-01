@@ -70,8 +70,8 @@ func TestExpandNumbers(t *testing.T) {
 	checkReadings(t, expandNumbers, [][2]string{
 		{"thứ 1, thứ 4, hạng 21", "thứ nhất, thứ tư, hạng hai mươi mốt"},
 		{"Hạng  1", "Hạng  nhất"},
-		{"0912345678", "không chín một hai ba bốn năm sáu bảy tám"},
-		{"+84912345678", "không chín một hai ba bốn năm sáu bảy tám"},
+		{"0900000000", "không chín không không không không không không không không"},
+		{"+84900000000", "không chín không không không không không không không không"},
 		{"-5", " âm năm "},
 		{"- 5", "-  năm "},
 		{"a-5", "a-năm"},

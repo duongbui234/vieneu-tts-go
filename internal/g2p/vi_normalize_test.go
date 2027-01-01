@@ -1,10 +1,13 @@
 package g2p
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"os"
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -90,7 +93,7 @@ func TestNormalize(t *testing.T) {
 		{"ENTOKEN5", "entoken5"},
 		{"This is a test, 3 of 10 at 5%.", "this is a test, three of ten at five percent."},
 		{"text-to-speech và TP-HCM-VN", "text to speech và tp hcm vn"},
-		{"gửi a_b@gmail.com hoặc https://vnedu.vn/tin-tuc", "gửi a gạch dưới bê a còng gmail chấm com hoặc hát tê tê phê ét hai chấm gạch chéo gạch chéo vnedu chấm vê nờ gạch chéo tin gạch nối tuc"},
+		{"gửi a_b@vidu.com.vn hoặc https://vidu.vn/tin-tuc", "gửi a gạch dưới bê a còng vi du chấm com chấm vê nờ hoặc hát tê tê phê ét hai chấm gạch chéo gạch chéo vi du chấm vê nờ gạch chéo tin gạch nối tuc"},
 		{"momo, Zalo  Pay, ViettelPay và MoMo", "mô mô, da lô pay, việt theo pay và mô mô"},
 		{"arXiv GD&ĐT SaaS", "arxiv giáo dục đào tạo saas"},
 		{"20°C-25°C, 10%-20%, 8h30-17h, $5-$10", "hai mươi độ xê đến hai mươi lăm độ xê, mười phần trăm đến hai mươi phần trăm, tám giờ ba mươi phút đến mười bảy giờ, năm <en>u s d</en> đến mười <en>u s d</en>"},
@@ -102,13 +105,13 @@ func TestNormalize(t *testing.T) {
 		{"5-7%, -5%, 3-10%", "năm đến bảy phần trăm, âm năm phần trăm, ba đến mười phần trăm"},
 		{"thắng 2-1, Arsenal 3-0 Chelsea, Điều 3-5 Luật", "thắng hai một, arsenal ba không chelsea, điều ba đến năm luật"},
 		{"+84-28-1234-5678", "cộng tám bốn, hai tám, một hai ba bốn, năm sáu bảy tám"},
-		{"+84 28 3822 1234, (028) 3822 1234", "cộng tám bốn, hai tám, ba tám hai hai, một hai ba bốn, không hai tám, ba tám hai hai, một hai ba bốn"},
-		{"0912 345 678, 091-234-5678, 1-2-3, 19001234", "không chín một hai, ba bốn năm, sáu bảy tám, không chín một, hai ba bốn, năm sáu bảy tám, một đến hai ba, một chín không không một hai ba bốn"},
+		{"+84 28 0012 3456, (028) 0012 3456", "cộng tám bốn, hai tám, không không một hai, ba bốn năm sáu, không hai tám, không không một hai, ba bốn năm sáu"},
+		{"0900 000 000, 090-000-0000, 1-2-3, 19000000", "không chín không không, không không không, không không không, không chín không, không không không, không không không không, một đến hai ba, một chín không không không không không không"},
 		{"012 345 678", "không một hai, ba bốn năm, sáu bảy tám"},
 		{"10^3, 10^-3", "mười mũ ba, mười mũ trừ ba"},
 		{"5 − 3, -2,5 kg, -$5, -5 kg", "five trừ three, minus two, five kilograms, five dollars, five kilograms"},
 		{"5-1000, 700-900, 5 -3", "tháng năm một nghìn, bảy trăm đến chín trăm, năm âm ba"},
-		{"số,0912 345 678 và (+84 28) 3822 1234 và 038-123-4567", "số, không chín một hai, ba bốn năm, sáu bảy tám và cộng tám bốn, hai tám, ba tám hai hai, một hai ba bốn và không ba tám, một hai ba, bốn năm sáu bảy"},
+		{"số,0900 000 000 và (+84 28) 0012 3456 và 030-000-0000", "số, không chín không không, không không không, không không không và cộng tám bốn, hai tám, không không một hai, ba bốn năm sáu và không ba không, không không không, không không không không"},
 		{"tài khoản –12345678, 5‐6, 7⟨8⟩, 90℉, café n\u0303", "tài khoản âm một hai ba bốn năm sáu bảy tám, năm đến sáu, bảy, tám, chín mươi độ ép, café nờ"},
 		{"(-x), = -b, a => b -> c", "âm ích, bằng âm bê, a sang bê sang xê"},
 		{"1,2,3 và 1.234,50% và 1.000.000", "một phẩy hai phẩy ba và một nghìn hai trăm ba mươi bốn phẩy năm phần trăm và một triệu"},
@@ -125,7 +128,7 @@ func TestNormalize(t *testing.T) {
 		{"nga\u0303 ba tie\u0302\u0301ng", "ngã ba tiếng"},
 		{"−5 và 1−17", "âm năm và một đến mười bảy"},
 		{"<en> o  3</en>", "<en> o 3</en>"},
-		{"tk@fpt.vn", "tk at fpt dot vn"},
+		{"vd@fpt.vn", "vd at fpt dot vn"},
 		{"I'm ngày T7", "i'm ngày thứ bảy"},
 		{"b2b?!", "<en>b</en> two <en>b</en>?"},
 		{"#4521", "bốn năm hai một"},
@@ -185,8 +188,8 @@ func TestNormalize(t *testing.T) {
 		{"Xác suất là 3/5", "xác suất là ba trên năm"},
 		{"mùng 5/5 âm lịch", "mùng năm tháng năm âm lịch"},
 		{"12:00:00 giây", "mười hai giờ không phút không giây"},
-		{"tổng đài 1800.6601", "tổng đài một tám không không sáu sáu không một"},
-		{"+84 28 3822 1234", "cộng tám bốn, hai tám, ba tám hai hai, một hai ba bốn"},
+		{"tổng đài 1800.0000", "tổng đài một tám không không không không không không"},
+		{"+84 28 0012 3456", "cộng tám bốn, hai tám, không không một hai, ba bốn năm sáu"},
 		{"Mã số thuế của doanh nghiệp là 0123456789-001.", "mã số thuế của doanh nghiệp là không một hai ba bốn năm sáu bảy tám chín không không một."},
 		{"1000đ", "một nghìn đồng"},
 		{"-5% đến -2%", "âm năm phần trăm đến âm hai phần trăm"},
@@ -341,6 +344,28 @@ func TestDetectLanguage(t *testing.T) {
 	}
 }
 
+// TestMailInAddress pins what sea-g2p does, which is hardly meant: it reads the name
+// of the mask for the mail out loud. See protect.
+func TestMailInAddress(t *testing.T) {
+	checkReadings(t, func(s string) string { return normalize(s, nil, false) }, [][2]string{
+		{"https://vidu.vn/dat-lai?email=vidu@vidu.vn", "https colon slash slash vidu dot <en>v n</en> slash dat dash lai question mark email equals maskaaaamask"},
+		{"Xem https://vidu.vn/dat-lai?email=vidu@vidu.vn nhé", "xem hát tê tê phê ét hai chấm gạch chéo gạch chéo vi du chấm vê nờ gạch chéo dat gạch nối lai hỏi chấm email bằng mask aaa am ask nhé"},
+	})
+}
+
+// TestLongWordsAround has words so long that one would not want to look at them for
+// each date. Still, the words behind them count, as in sea-g2p.
+func TestLongWordsAround(t *testing.T) {
+	long, marks := strings.Repeat("好", 400), strings.Repeat("(", 1200)
+	checkReadings(t, func(s string) string { return normalize(s, nil, false) }, [][2]string{
+		{"sinh nhật " + long + " 5/3", "sinh nhật ngày năm tháng ba"},
+		{"sinh nhật " + long + "5/3", "sinh nhật ngày năm tháng ba"},
+		{"5/3 " + long + " sinh nhật", "ngày năm tháng ba sinh nhật"},
+		{"2-9 năm " + long + " nay", "hai đến chín năm nay"},
+		{"tháng " + marks + " 1.1800", "tháng tháng một năm một nghìn tám trăm"},
+	})
+}
+
 func TestMasks(t *testing.T) {
 	// More spans than digits, and than restore takes one by one.
 	in := "ở " + strings.Repeat("a@b.vn, ", 1200) + "maskjjjjmask"
@@ -399,22 +424,98 @@ func TestSyllableScore(t *testing.T) {
 	}
 }
 
-func TestWordLists(t *testing.T) {
-	if n := len(englishWords()); n != 9996 {
-		t.Errorf("%d English words", n)
+// TestTables compares every table and word list with the one in the source of sea-g2p,
+// by the checksums that testdata/tables.py took there.
+func TestTables(t *testing.T) {
+	words := func(words wordSetOf) map[string]string {
+		entries := map[string]string{}
+		for w := range words {
+			entries[w] = ""
+		}
+		return entries
 	}
-	if n := len(topSyllables()); n != 906 {
-		t.Errorf("%d syllables", n)
+	signs := func(table map[rune]string) map[string]string {
+		entries := map[string]string{}
+		for sign, reading := range table {
+			entries[string(sign)] = reading
+		}
+		return entries
+	}
+	pairs := map[string]string{}
+	for first, seconds := range syllablePairs() {
+		for _, second := range strings.Fields(seconds) {
+			pairs[first+" "+second] = ""
+		}
+	}
+	tables := map[string]map[string]string{
+		"letterNames":        letterNames,
+		"viLetters":          words(setOf(strings.Join(strings.Split(viLetters, ""), " "))),
+		"measureUnits":       measureUnits,
+		"currencyUnits":      currencyUnits,
+		"currencySymbols":    currencySymbols,
+		"chemicalElements":   words(chemicalElements),
+		"expansions":         expansions,
+		"fixedReadings":      fixedReadings,
+		"wordAcronyms":       words(wordAcronyms),
+		"englishAcronyms":    words(englishAcronyms),
+		"vietnameseAcronyms": words(vietnameseAcronyms),
+		"englishPairs":       words(englishPairs),
+		"domainSuffixes":     domainSuffixes,
+		"emailDomains":       emailDomains,
+		"symbols":            signs(symbols),
+		"superscripts":       signs(superscripts),
+		"subscripts":         signs(subscripts),
+		"dateKeywords":       words(dateKeywords),
+		"dateLeadWords":      words(dateLeadWords),
+		"mathKeywords":       words(mathKeywords),
+		"romanKeywords":      words(romanKeywords),
+		"numberWords":        words(numberWords),
+		"containerWords":     words(containerWords),
+		"syllableStarts":     {},
+		"syllableEnds":       words(syllableEnds),
+		"fileSuffixes":       words(fileSuffixes),
+		"alternativeWords":   words(alternativeWords),
+		"mathFunctionWords":  words(mathFunctionWords),
+		"differentials":      words(differentials),
+		"notTeams":           words(notTeams),
+		"plainLetters":       signs(plainLetters),
+		"englishWords":       words(englishWords()),
+		"topSyllables":       words(topSyllables()),
+		"syllablePairs":      pairs,
+		"brands":             brands(),
+	}
+	for _, start := range syllableStarts {
+		tables["syllableStarts"][start] = ""
+	}
+
+	sums, err := os.ReadFile(filepath.Join("testdata", "tables.tsv"))
+	if err != nil {
+		t.Fatal(err)
 	}
 	n := 0
-	for _, seconds := range syllablePairs() {
-		n += len(strings.Fields(seconds))
+	for line := range strings.Lines(string(sums)) {
+		n++
+		f := strings.Fields(line) // name, number of entries, sum
+		table, ok := tables[f[0]]
+		if !ok {
+			t.Errorf("%s is not compared", f[0])
+			continue
+		}
+		var entries []string
+		for key, reading := range table {
+			if reading != "" {
+				key += "\t" + reading
+			}
+			entries = append(entries, key+"\n")
+		}
+		slices.Sort(entries)
+		sum := sha256.Sum256([]byte(strings.Join(entries, "")))
+		if strconv.Itoa(len(entries)) != f[1] || hex.EncodeToString(sum[:]) != f[2] {
+			t.Errorf("%s is not that of sea-g2p: %d entries, want %s", f[0], len(entries), f[1])
+		}
 	}
-	if n != 41562 {
-		t.Errorf("%d pairs", n)
-	}
-	if n := len(brands()); n != 21 {
-		t.Errorf("%d brands", n)
+	if n != len(tables) {
+		t.Errorf("%d checksums for %d tables", n, len(tables))
 	}
 }
 
@@ -425,7 +526,7 @@ var repeated = []string{
 	"<en>a</en>", "<math>", "<math>a", "__start_en__", "https://", "a@", "a@b.co ", `\`, `C:\`, "a:", "A&", "TP.HCM ",
 	"IV. A\n", "Chương I ", "+84 ", "0 123 ", "1,000,", "1x", "10^1", "1e1", "1°C-", "5-7 ", "?", "…", "ENTOKEN1 ",
 	"momo ", "e\u0301", "\u0301", "Σ", "İ", "你", "\x00", "\xff", "😀", "T2, ", "âm ", "năm năm ", "a b ", "x - y ",
-	"=-x", "1!", "mg/", "1kg2", "size M/", "anh/", "fpt.com.vn", "xyz", "$x$", `\(`, `$\sqrt{`, "1L,",
+	"1/2,", "2-9(", "I,", "5L《", "=-x", "1!", "mg/", "1kg2", "size M/", "anh/", "fpt.com.vn", "xyz", "$x$", `\(`, `$\sqrt{`, "1L,",
 }
 
 // TestPathologicalText is about time and panics. The result of some is checked
@@ -497,7 +598,7 @@ func FuzzNormalize(f *testing.F) {
 }
 
 const benchSentence = "Ngày 15/3/2026, công ty TNHH ABC báo doanh thu quý I đạt 125,5 tỷ đồng, tăng 12% so với cùng kỳ; " +
-	"anh Nam ở số 25 đường Lê Lợi, TP.HCM đã gọi 0912 345 678 lúc 14h30 để hỏi về model AI chạy trên CPU 3.5 GHz, " +
+	"anh Nam ở số 25 đường Lê Lợi, TP.HCM đã gọi 0900 000 000 lúc 14h30 để hỏi về model AI chạy trên CPU 3.5 GHz, " +
 	"giá khoảng 15-20 triệu một chiếc. "
 
 func benchmarkNormalize(b *testing.B, text string) {

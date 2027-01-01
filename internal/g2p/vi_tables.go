@@ -3,7 +3,7 @@ package g2p
 import "strings"
 
 // The tables of sea-g2p v0.13.1, from src/lang/vi/resources.rs. Where that gives a
-// key twice, the last reading counts, and is here.
+// key twice, the last reading counts, and is here. TestTables compares them.
 // __start_en__ and __end_en__ around a reading become <en> and </en> at the very
 // end: what is between them is read in English.
 

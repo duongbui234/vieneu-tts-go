@@ -53,7 +53,7 @@ func (d *Dict) phonemes(text string) string {
 	parts := make([]string, 0, len(tokens))
 	for _, t := range tokens {
 		if t.lang != noLanguage {
-			parts = append(parts, d.readToken(t))
+			parts = append(parts, strings.TrimSpace(d.readToken(t)))
 		} else if mark := pauseOf(t.text); mark != "" {
 			parts = append(parts, mark)
 		}
@@ -266,6 +266,9 @@ func (d *Dict) readUnknown(word string, lang language) string {
 	best := make([]*way, len(ends)) // to read the first letters
 	best[0] = &way{}
 	for i, base := range best[:len(best)-1] {
+		if base == nil {
+			continue
+		}
 		hasVowel, hasConsonant := false, false
 		for j := i + 1; j < len(ends); j++ {
 			part, letters := word[ends[i]:ends[j]], j-i
@@ -289,7 +292,9 @@ func (d *Dict) readUnknown(word string, lang language) string {
 				if letters > 3 {
 					continue
 				}
-				next.phonemes = d.spell(part, lang)
+				if next.phonemes = d.spell(part, lang); strings.TrimSpace(next.phonemes) == "" {
+					continue // an entry of the dictionary without phonemes
+				}
 				next.cost = base.cost + spellingCost + letters
 			}
 			if englishWords().has(part) {
@@ -300,6 +305,9 @@ func (d *Dict) readUnknown(word string, lang language) string {
 				best[j] = &next
 			}
 		}
+	}
+	if best[len(best)-1] == nil {
+		return d.spell(word, lang)
 	}
 	var parts []string
 	for i := len(best) - 1; i > 0; i = best[i].from {
@@ -322,7 +330,7 @@ func (d *Dict) spell(word string, lang language) string {
 	var b strings.Builder
 	for _, r := range word {
 		if phonemes, ok := d.lookup(string(r), lang); ok {
-			b.WriteString(phonemes)
+			b.WriteString(plainReading(phonemes))
 		} else {
 			b.WriteRune(r)
 		}

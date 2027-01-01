@@ -1593,7 +1593,7 @@ type speech struct {
 	opts   GenerateOptions
 }
 
-func newSpeech(t testing.TB, pool *kernels.Pool) *speech {
+func newSpeech(t testing.TB, pool *kernels.Pool, voice, phonemes string) *speech {
 	t.Helper()
 	f := openReal(t)
 	m := load(t, f, pool)
@@ -1603,7 +1603,7 @@ func newSpeech(t testing.TB, pool *kernels.Pool) *speech {
 	}
 	opts := DefaultGenerateOptions()
 	opts.Seed = 1
-	return &speech{m, codec, codec.NewStreamDecoder(), realPrompt(t, m, "xuan_vinh", sentence), opts}
+	return &speech{m, codec, codec.NewStreamDecoder(), realPrompt(t, m, voice, phonemes), opts}
 }
 
 func (s *speech) offline(t testing.TB) []float32 {
@@ -1722,7 +1722,7 @@ func TestLogitParityAndEarlySpeechSpeedGate(t *testing.T) {
 		}
 	}
 	pool := newPool(t, 0)
-	s := newSpeech(t, pool)
+	s := newSpeech(t, pool, "xuan_vinh", sentence)
 	m, ctx := s.m, context.Background()
 	t.Logf("kernels %s, %s/%s, %d CPUs, %d threads", kernels.KernelBackend(), runtime.GOOS, runtime.GOARCH, runtime.NumCPU(), pool.Threads())
 
@@ -1794,7 +1794,11 @@ const maxText = 256
 // TestSay speaks VIENEU_TEST_TEXT, so that one can hear the model before there is a
 // program for it:
 //
-//	VIENEU_TEST_TEXT='Chào bạn. [cười]' go test ./internal/v3turbo -run TestSay -v -count=1
+//	VIENEU_TEST_TEXT='Chào bạn. [cười]' CGO_ENABLED=0 GOAMD64=v3 GOEXPERIMENT=simd \
+//		go test ./internal/v3turbo -run TestSay -v -count=1
+//
+// Without GOAMD64 and GOEXPERIMENT it speaks too, but slower, with the scalar kernels. On
+// ARM64 leave out GOAMD64.
 //
 // The voice is VIENEU_TEST_VOICE, or else xuan_vinh, and the audio goes to
 // VIENEU_TEST_WAV, or else to vieneu.wav in the directory for temporary files. If the
@@ -1835,20 +1839,29 @@ func TestSay(t *testing.T) {
 	defer pipeline.Close()
 	path := cmp.Or(os.Getenv("VIENEU_TEST_WAV"), filepath.Join(os.TempDir(), "vieneu.wav"))
 
-	s := newSpeech(t, newPool(t, 0))
-	for i, line := range lines {
-		normalized, phonemes := pipeline.Normalize(line), pipeline.Phonemize(line)
+	const tooLong = "the text is too long for one pass of the model, and cutting it into parts comes later; use shorter lines"
+	phonemes := make([]string, len(lines))
+	for i, line := range lines { // all of them before the model, which takes its time
+		normalized := pipeline.Normalize(line)
+		phonemes[i] = pipeline.Phonemize(line)
 		t.Logf("text:       %s", line)
 		t.Logf("normalized: %s", normalized)
-		t.Logf("phonemes:   %s", phonemes)
-		const tooLong = "the text is too long for one pass of the model, and cutting it into parts comes later; use shorter lines"
+		t.Logf("phonemes:   %s", phonemes[i])
 		if n := utf8.RuneCountInString(normalized); n > maxText {
-			t.Fatalf("%s: %d characters after normalizing, of at most %d", tooLong, n, maxText)
+			t.Errorf("%s: %d characters after normalizing, of at most %d", tooLong, n, maxText)
 		}
-		if strings.Trim(phonemes, " .,!?") == "" {
-			t.Fatal("there is nothing to say in this text")
+		if strings.Trim(phonemes[i], " .,!?") == "" {
+			t.Error("there is nothing to say in this text")
 		}
-		s.prompt = realPrompt(t, s.m, voice, phonemes)
+	}
+	if t.Failed() {
+		return
+	}
+
+	t.Logf("kernels: %s", kernels.KernelBackend())
+	s := newSpeech(t, newPool(t, 0), voice, phonemes[0])
+	for i := range lines {
+		s.prompt = realPrompt(t, s.m, voice, phonemes[i])
 		start := time.Now()
 		samples := s.offline(t)
 		took := time.Since(start)
@@ -1921,7 +1934,7 @@ func BenchmarkFrame(b *testing.B) {
 
 func BenchmarkPipelineOffline(b *testing.B) {
 	benchThreads(b, func(b *testing.B, pool *kernels.Pool) {
-		s := newSpeech(b, pool)
+		s := newSpeech(b, pool, "xuan_vinh", sentence)
 		total := 0.0
 		for b.Loop() {
 			total += seconds(len(s.offline(b)))
@@ -1932,7 +1945,7 @@ func BenchmarkPipelineOffline(b *testing.B) {
 
 func BenchmarkPipelineStream(b *testing.B) {
 	benchThreads(b, func(b *testing.B, pool *kernels.Pool) {
-		s := newSpeech(b, pool)
+		s := newSpeech(b, pool, "xuan_vinh", sentence)
 		total, first := 0.0, time.Duration(0)
 		for b.Loop() {
 			audio, times := s.streamed(b)

@@ -45,9 +45,9 @@ func TestReadTechnicalOtherwise(t *testing.T) {
 
 func TestReadMailsInVietnamese(t *testing.T) {
 	checkReadings(t, sentence{vietnamese: true}.readMails, [][2]string{
-		{"nguyen_van-a@gmail.com", "nguyen gạch dưới van gạch nối a a còng gmail chấm com"},
-		{"hotro24@thongbao.com.vn", "ho tro hai mươi bốn a còng thong bao chấm com chấm vê nờ"},
-		{"admin+1@fpt.vn", "admin cộng một a còng ép phê tê chấm vê nờ"},
+		{"vi_du-a@gmail.com", "vi gạch dưới du gạch nối a a còng gmail chấm com"},
+		{"hotro24@vidu.com.vn", "ho tro hai mươi bốn a còng vi du chấm com chấm vê nờ"},
+		{"vidu+1@fpt.vn", "vi du cộng một a còng ép phê tê chấm vê nờ"},
 		{"x%y@a.bc", "ích % y a còng a chấm bê xê"},
 		{"a1b22@bcd.xyz", "a một bê hai mươi hai a còng bê xê đê chấm xyz"},
 	})
@@ -55,13 +55,13 @@ func TestReadMailsInVietnamese(t *testing.T) {
 
 func TestReadMailsInEnglish(t *testing.T) {
 	checkReadings(t, sentence{english: true}.readMails, [][2]string{
-		{"john.doe-12@gmail.com", "john dot doe dash twelve at gmail dot com"},
+		{"vi.du-12@gmail.com", "vi dot du dash twelve at gmail dot com"},
 	})
 }
 
 func TestReadMailsOtherwise(t *testing.T) {
 	checkReadings(t, sentence{}.readMails, [][2]string{
-		{"abc@mail.io", "abc a còng mail chấm i ô"},
+		{"abc@vidu.io", "abc a còng vidu chấm i ô"},
 		{"me+x@foo|b.co", "me+x@foo|b.co"},
 	})
 }

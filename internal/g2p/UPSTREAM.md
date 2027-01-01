@@ -98,7 +98,10 @@ They are copied as they are, which `TestUpstreamPatterns` checks. `RE_FULL_DATE`
 
 Plain code does what ELLIPSIS, DEGREE, TECH_SPLIT and EMAIL_SPLIT do. PHONE_WITH_DASH
 is left out because NUMERIC_DASH_GROUPS, which comes first, takes all it could match.
-`reMask` is ours and `reCue` is from VieNeu-TTS.
+`reCue` is from VieNeu-TTS.
+
+One answer is not upstream's: that for a text in which the author has written the name of
+a mask ("maskaaabmask", "entoken1") inside of a span that is hidden. See `masks.restore`.
 
 ## Tables and word lists
 

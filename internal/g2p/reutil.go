@@ -135,10 +135,24 @@ type captures struct {
 	// fields are the words of src, from white space to white space. They are looked for
 	// once, when they are first asked for: a long text can have thousands of matches
 	// that ask for the words around them.
-	fields []span
+	fields []field
 }
 
 type span struct{ start, end int }
+
+// A field is where a word is, and where the parts of it are that a word has.
+type field struct{ text, letters, bare span }
+
+// A word is the text between two white spaces. Of one that a match is in, letters and
+// bare have only what is on one side of the match.
+type word struct {
+	text    string // all of it
+	letters string // from the first letter or digit to the last one
+	bare    string // without the wordMarks at both ends
+}
+
+// wordMarks are those around a word that may be a sign, such as "+".
+const wordMarks = ",.!?;()[]{}"
 
 // group returns the text of group i. ok is false if the group took no part in
 // the match; the text is "" then.
@@ -164,46 +178,79 @@ func (c *captures) before() string { return c.src[:c.loc[0]] }
 func (c *captures) after() string  { return c.src[c.loc[1]:] }
 
 // words returns the fields.
-func (c *captures) words() []span {
+func (c *captures) words() []field {
 	if len(c.fields) > 0 {
 		return c.fields
 	}
 	start := -1
+	add := func(end int) {
+		all := span{start, end}
+		c.fields = append(c.fields, field{all, trimSpan(c.src, all, notAlphanumeric), trimSpan(c.src, all, isWordMark)})
+		start = -1
+	}
 	for i, r := range c.src {
 		switch isSpace := unicode.IsSpace(r); {
 		case isSpace && start >= 0:
-			c.fields = append(c.fields, span{start, i})
-			start = -1
+			add(i)
 		case !isSpace && start < 0:
 			start = i
 		}
 	}
 	if start >= 0 {
-		c.fields = append(c.fields, span{start, len(c.src)})
+		add(len(c.src))
 	}
 	return c.fields
 }
 
-// wordBefore returns a word to the left of the match, where 0 is the next one, or ""
-// if there are not that many. Of a word that the match starts in, it is the part
-// before the match.
-func (c *captures) wordBefore(i int) string {
+func notAlphanumeric(r rune) bool { return !isAlphanumeric(r) }
+func isWordMark(r rune) bool      { return strings.ContainsRune(wordMarks, r) }
+
+// trimSpan is strings.TrimFunc for a part of text.
+func trimSpan(text string, s span, isMark func(rune) bool) span {
+	rest := strings.TrimLeftFunc(text[s.start:s.end], isMark)
+	start := s.end - len(rest)
+	return span{start, start + len(strings.TrimRightFunc(rest, isMark))}
+}
+
+// wordBefore returns a word to the left of the match, where 0 is the next one, which the
+// match may start in. It is empty if there are not that many.
+func (c *captures) wordBefore(i int) word {
 	words, match := c.words(), c.start(0)
-	i = sort.Search(len(words), func(i int) bool { return words[i].start >= match }) - 1 - i
+	i = sort.Search(len(words), func(i int) bool { return words[i].text.start >= match }) - 1 - i
 	if i < 0 {
-		return ""
+		return word{}
 	}
-	return c.src[words[i].start:min(words[i].end, match)]
+	return c.cut(words[i], 0, match)
 }
 
 // wordAfter is wordBefore for the right side.
-func (c *captures) wordAfter(i int) string {
+func (c *captures) wordAfter(i int) word {
 	words, match := c.words(), c.end(0)
-	i += sort.Search(len(words), func(i int) bool { return words[i].end > match })
+	i += sort.Search(len(words), func(i int) bool { return words[i].text.end > match })
 	if i >= len(words) {
-		return ""
+		return word{}
 	}
-	return c.src[max(words[i].start, match):words[i].end]
+	return c.cut(words[i], match, len(c.src))
+}
+
+// cut returns a word with what letters and bare have from one place of the text to
+// another. It trims only the end that it cuts, up to the next letter, and never looks at
+// the whole word again: that can be as long as the text, with a match every few
+// characters.
+func (c *captures) cut(f field, from, to int) word {
+	part := func(s span, isMark func(rune) bool) string {
+		s.start, s.end = max(s.start, from), min(s.end, to)
+		if s.start >= s.end {
+			return ""
+		}
+		s = trimSpan(c.src, s, isMark)
+		return c.src[s.start:s.end]
+	}
+	return word{
+		text:    c.src[f.text.start:f.text.end],
+		letters: part(f.letters, notAlphanumeric),
+		bare:    part(f.bare, isWordMark),
+	}
 }
 
 // match reports whether text has a match.

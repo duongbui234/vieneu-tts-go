@@ -414,19 +414,21 @@ func splitAround(text, separators string) []string {
 	return parts
 }
 
-// suffixAfter returns how the next part after a dot is read if it is "com", "vn" and
-// so on, and how many parts there are up to it. Parts of skip can come in between. An
-// English text has no such names.
-func (s sentence) suffixAfter(parts []string, skip string) (name string, n int) {
-	if s.english {
-		return "", 0
+// nextPart returns where the first one of parts from i on is that is not in skip.
+func nextPart(parts []string, i int, skip string) int {
+	for i < len(parts) && strings.Contains(skip, parts[i]) {
+		i++
 	}
-	for i, part := range parts {
-		if !strings.Contains(skip, part) {
-			return domainSuffixes[toLower(part)], i + 1
-		}
+	return i
+}
+
+// suffixName returns how parts[i], after a dot, is read if it is "com", "vn" and so on.
+// An English text has no such names.
+func (s sentence) suffixName(parts []string, i int) string {
+	if s.english || i >= len(parts) {
+		return ""
 	}
-	return "", 0
+	return domainSuffixes[toLower(parts[i])]
 }
 
 // readTechnical reads the addresses and paths in text.
@@ -453,6 +455,7 @@ func (s sentence) readTechnical(text string) string {
 			rest = rest[1:]
 		}
 		parts := splitAround(rest, pathSeparators)
+		next := 0 // the last part looked up as a suffix; each dot of "a...b" finds the "b"
 		for i := 0; i < len(parts); i++ {
 			part := parts[i]
 			if !strings.Contains(pathSeparators, part) {
@@ -461,9 +464,12 @@ func (s sentence) readTechnical(text string) string {
 			}
 			out = append(out, s.separatorName(part))
 			if part == "." {
-				if name, n := s.suffixAfter(parts[i+1:], `./:?&=_-\`); name != "" {
-					out = append(out, name)
-					i += n
+				if n := nextPart(parts, max(next, i+1), `./:?&=_-\`); n != next {
+					next = n
+					if name := s.suffixName(parts, n); name != "" {
+						out = append(out, name)
+						i = n
+					}
 				}
 			}
 		}
@@ -514,6 +520,7 @@ func (s sentence) readMails(text string) string {
 func (s sentence) readMailPart(text string, isDomain bool) string {
 	var out []string
 	parts := splitAround(text, mailSeparators)
+	next := 0 // as in readTechnical
 	for i := 0; i < len(parts); i++ {
 		part := parts[i]
 		if !strings.Contains(mailSeparators, part) {
@@ -522,9 +529,12 @@ func (s sentence) readMailPart(text string, isDomain bool) string {
 		}
 		out = append(out, s.separatorName(part))
 		if part == "." && isDomain {
-			if name, n := s.suffixAfter(parts[i+1:], mailSeparators); name != "" {
-				out = append(out, name)
-				i += n
+			if n := nextPart(parts, max(next, i+1), mailSeparators); n != next {
+				next = n
+				if name := s.suffixName(parts, n); name != "" {
+					out = append(out, name)
+					i = n
+				}
 			}
 		}
 	}

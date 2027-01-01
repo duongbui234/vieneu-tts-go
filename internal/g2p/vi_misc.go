@@ -134,13 +134,13 @@ func expandRoman(text string) string {
 		return c.text(1) + readInt(value) + c.text(3)
 	})
 	text = reRoman().replaceAllFunc(text, func(c *captures) string {
-		if !romanKeywords.has(trimWord(c.wordBefore(0))) {
+		if !romanKeywords.has(c.wordBefore(0).key()) {
 			return c.text(0)
 		}
 		return " " + readInt(romanValue(c.text(0))) + " "
 	})
 	return reRomanLetter().replaceAllFunc(text, func(c *captures) string {
-		if !romanKeywords.has(trimWord(c.wordBefore(0))) {
+		if !romanKeywords.has(c.wordBefore(0).key()) {
 			return c.text(0)
 		}
 		return readInt(romanValue(c.text(0)))

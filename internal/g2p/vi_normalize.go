@@ -76,10 +76,18 @@ func normalize(text string, dict *Dict, puncNorm bool) string {
 	s.dict = dict
 	s.english = s.english && !hasMath
 	text = strings.TrimSpace(reExtraSpaces().replaceAll(s.clean(text), " "))
-	for i, tag := range english {
+	if len(english) > 0 {
 		// As upstream: with more than ten tags, "entoken1" also takes the start of
-		// "entoken10".
-		text = strings.ReplaceAll(text, "entoken"+strconv.Itoa(i), tag)
+		// "entoken10". In one go for the same reasons as masks.restore.
+		parts := strings.Split(text, "entoken")
+		for i, part := range parts[1:] {
+			if r, _ := nextRune(part, 0); isDigit(r) && int(r-'0') < len(english) {
+				parts[i+1] = english[r-'0'] + part[1:]
+			} else {
+				parts[i+1] = "entoken" + part
+			}
+		}
+		text = strings.Join(parts, "")
 	}
 	text = strings.TrimSpace(reExtraSpaces().replaceAll(text, " "))
 	if puncNorm {
@@ -166,31 +174,30 @@ func (m *masks) hide(text string) string {
 	return name
 }
 
-// reMask is the name of any mask.
-var reMask = lazy(`mask[a-j]{4,}mask`)
-
-// restore puts the spans back.
+// restore puts the spans back, in one go, as the time would grow with the square of the
+// text. Names of masks that the author has written in a span stay there. Upstream
+// replaces those too, so that a text of 1,000 characters, where each of 30 spans names
+// the next one twice, would become one of some gigabytes.
 func (m masks) restore(text string) string {
-	if len(m) > 50 {
-		// In one go, as the time would grow with the square of the text. The result is
-		// the same unless the author writes names of masks.
-		names := make(map[string]string, len(m))
-		for _, mask := range m {
-			names[mask.name] = mask.text
-		}
-		return reMask().replaceAllFunc(text, func(c *captures) string {
-			if span, ok := names[c.text(0)]; ok {
-				return span
-			}
-			return c.text(0)
-		})
+	if len(m) == 0 {
+		return text
 	}
+	spans := make(map[string]string, len(m))
 	for _, mask := range m {
-		// Twice, as upstream: a span may hold the name of its mask.
-		text = strings.ReplaceAll(text, mask.name, mask.text)
-		text = strings.ReplaceAll(text, mask.name, mask.text)
+		spans[mask.name] = mask.text
 	}
-	return text
+	parts := strings.Split(text, "mask")
+	var b strings.Builder
+	b.WriteString(parts[0])
+	for i := 1; i < len(parts); i++ {
+		if span, ok := spans["mask"+parts[i]+"mask"]; ok && i+1 < len(parts) {
+			i++
+			b.WriteString(span + parts[i])
+		} else {
+			b.WriteString("mask" + parts[i])
+		}
+	}
+	return b.String()
 }
 
 var (

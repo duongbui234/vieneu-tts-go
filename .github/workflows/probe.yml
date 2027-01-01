@@ -14,10 +14,10 @@ jobs:
         with: {go-version-file: go.mod, cache: false}
       - if: runner.arch == 'X64'
         run: echo GOAMD64=v3 >> $GITHUB_ENV
-      - run: go vet ./internal/kernels && go test ./internal/kernels -v
+      - run: go vet ./internal/audio && go test ./internal/audio -v
       - if: always()
-        run: CGO_ENABLED=1 go test -race ./internal/kernels
+        run: CGO_ENABLED=1 go test -race ./internal/audio
       - if: always()
-        run: GOEXPERIMENT= go test ./internal/kernels
+        run: GOEXPERIMENT= go test ./internal/audio
       - if: always()
-        run: (lscpu || sysctl -n machdep.cpu.brand_string hw.ncpu) | head -20; go test ./internal/kernels -run '^$' -bench . -benchmem -benchtime 300ms
+        run: (lscpu || sysctl -n machdep.cpu.brand_string hw.ncpu) | head -20; go test ./internal/audio -run '^$' -bench . -benchmem -benchtime 300ms

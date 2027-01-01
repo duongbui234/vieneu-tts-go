@@ -18,7 +18,7 @@ import (
 type ErrAssetMissing struct{ Name, Path string }
 
 func (e *ErrAssetMissing) Error() string {
-	return fmt.Sprintf("vieneu: %s not found at %s; run `vieneu download`", e.Name, e.Path)
+	return fmt.Sprintf("vieneu: %s not found at %s; call vieneu.Download or run `vieneu download`", e.Name, e.Path)
 }
 
 // Is matches any *ErrAssetMissing whose set fields are equal, so
@@ -162,7 +162,7 @@ func ensurePinned(ctx context.Context, home string, spec AssetSpec, download boo
 	case download && (wrongSize || errors.Is(err, &ErrAssetMissing{})):
 		return fetchAsset(ctx, home, spec, nil)
 	case wrongSize:
-		return fmt.Errorf("vieneu: %s at %s has the wrong size: got %d bytes, want %d; run `vieneu download`",
+		return fmt.Errorf("vieneu: %s at %s has the wrong size: got %d bytes, want %d; call vieneu.Download or run `vieneu download`",
 			spec.ID, path, info.Size(), spec.Size)
 	}
 	return err

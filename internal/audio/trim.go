@@ -10,10 +10,20 @@ import (
 
 const silenceLevel float32 = 0.005623413 // -45 dBFS
 
+// IsSilent reports whether the mean absolute value of a window of samples is at most
+// -45 dBFS. Windows of 10 ms are long enough for the lowest voices.
+func IsSilent(window []float32) bool {
+	var sum float32
+	for _, v := range window {
+		sum += max(v, -v)
+	}
+	return !(sum/float32(len(window)) > silenceLevel)
+}
+
 // TrimSilence removes the silence at both ends of samples, except for 10 ms on
-// each side. A 10 ms window is silent if its mean absolute value is at most
-// -45 dBFS. The result aliases samples, with its capacity cut to its length,
-// and is empty if no whole window is louder than that.
+// each side. It goes by windows of 10 ms, as IsSilent sees them. The result aliases
+// samples, with its capacity cut to its length, and is empty if all whole windows are
+// silent.
 func TrimSilence(samples []float32, sampleRate int) []float32 {
 	lead, tail := edgeSilence(samples, sampleRate)
 	if lead == len(samples) {
@@ -35,11 +45,7 @@ func edgeSilence(samples []float32, sampleRate int) (lead, tail int) {
 	win := silenceWindow(sampleRate)
 	first, end := -1, 0
 	for s := 0; s+win <= len(samples); s += win {
-		var sum float32
-		for _, v := range samples[s : s+win] {
-			sum += max(v, -v)
-		}
-		if sum/float32(win) > silenceLevel {
+		if !IsSilent(samples[s : s+win]) {
 			if first < 0 {
 				first = s
 			}

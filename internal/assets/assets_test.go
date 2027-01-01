@@ -128,8 +128,8 @@ func TestResolveOfflineReturnsErrAssetMissing(t *testing.T) {
 		t.Fatal("errors.Is matched a different asset")
 	}
 	msg := err.Error()
-	if !strings.Contains(msg, "vieneu-v3-turbo-q8_0.gguf") || !strings.Contains(msg, "vieneu download") {
-		t.Fatalf("message must name the file and the command: %q", msg)
+	if !strings.Contains(msg, "vieneu-v3-turbo-q8_0.gguf") || !strings.Contains(msg, "vieneu.Download") || !strings.Contains(msg, "`vieneu download`") {
+		t.Fatalf("message must name the file, the function and the command: %q", msg)
 	}
 }
 

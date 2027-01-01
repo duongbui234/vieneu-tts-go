@@ -22,9 +22,11 @@ const (
 	speakerEmbFile = "speaker.emb.txt" // the values of SpeakerEmb
 	maxVoiceFile   = 64 << 10          // bytes, several times what a voice needs
 
+	// What every model file has to agree with.
 	codebookSize  = 1024
 	embeddingSize = 192
-	maxRefFrames  = 125 // 10 s
+	frameSamples  = 3840 // 80 ms
+	maxRefFrames  = 125  // 10 s
 	// padCode starts the last frame of a clip that older versions of VieNeu-TTS cut off
 	// in the middle of a frame. It is an audible noise, which the model imitates.
 	padCode = 455

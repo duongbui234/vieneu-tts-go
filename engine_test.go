@@ -181,6 +181,34 @@ func TestOpenErrors(t *testing.T) {
 	t.Errorf("%d goroutines, %d before", runtime.NumGoroutine(), goroutines)
 }
 
+// TestOpenRefusesOtherModels has files whose parts are fine by themselves, but would
+// fail or make noise with a voice or with each other.
+func TestOpenRefusesOtherModels(t *testing.T) {
+	for want, change := range map[string]func(*tinySizes){
+		"2048 audio codes":     func(s *tinySizes) { s.audioVocab = 2048 },
+		"512 audio codes":      func(s *tinySizes) { s.audioVocab = 512 },
+		"codebooks of 512":     func(s *tinySizes) { s.codebook = 512 },
+		"voices of 256 values": func(s *tinySizes) { s.embedding = 256 },
+		"1920 samples":         func(s *tinySizes) { s.frame = 1920 },
+		"voice of 125 frames":  func(s *tinySizes) { s.positions = 129 },
+	} {
+		sizes := realSizes
+		change(&sizes)
+		opts := tinyOptions(t, tinyGGUF(sizes))
+		e, err := Open(t.Context(), opts)
+		if err == nil {
+			e.Close()
+		}
+		if err == nil || !strings.Contains(err.Error(), want) || !strings.Contains(err.Error(), opts.ModelPath) {
+			t.Errorf("error %v, want one about %s", err, want)
+		}
+	}
+	// The fewest positions that are enough.
+	sizes := realSizes
+	sizes.positions = 130
+	open(t, tinyOptions(t, tinyGGUF(sizes)))
+}
+
 func TestRequestErrors(t *testing.T) {
 	e := openTiny(t)
 	nan, inf := math.NaN(), float32(math.Inf(1))
@@ -330,7 +358,9 @@ func TestStreamEqualsWhole(t *testing.T) {
 func TestPassages(t *testing.T) {
 	// With so few positions, a full chunk does not fit.
 	log, out := logger()
-	opts := tinyOptions(t, tinyGGUF(420))
+	sizes := realSizes
+	sizes.positions = 420
+	opts := tinyOptions(t, tinyGGUF(sizes))
 	opts.Logger = log
 	e := open(t, opts)
 	word := strings.Repeat("mười ", 60) + "."

@@ -56,6 +56,9 @@ func (c *Codec) SampleRate() int { return c.sampleRate }
 // DownsampleRate returns the number of samples in a frame, 3840.
 func (c *Codec) DownsampleRate() int { return c.downsampleRate }
 
+// CodebookSize returns the number of codes in each codebook.
+func (c *Codec) CodebookSize() int { return c.quant.size }
+
 const tensorPrefix = "speech_tokenizer_weights/"
 
 // loader reads tensors until the first error, after which it returns nil.

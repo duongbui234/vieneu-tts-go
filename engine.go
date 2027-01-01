@@ -144,11 +144,32 @@ func (e *Engine) loadModel(path string) error {
 	if e.codec, err = moss.Load(file, e.pool); err != nil {
 		return fmt.Errorf("%s: %w", path, err)
 	}
+	if err := checkModel(e.model, e.codec); err != nil {
+		return fmt.Errorf("%s: %w", path, err)
+	}
 	e.decoder = e.codec.NewStreamDecoder()
 	// The models have copies of the weights in their own formats, and the file is large
 	// enough to give its memory back at once.
 	file = nil
 	debug.FreeOSMemory()
+	return nil
+}
+
+// checkModel refuses a file whose parts do not fit each other and the voices, such as
+// that of another version of the model. Each package has only checked its own part.
+func checkModel(model *v3turbo.Model, codec *moss.Codec) error {
+	switch {
+	case model.AudioVocabSize() != codebookSize:
+		return fmt.Errorf("the model has %d audio codes, want %d", model.AudioVocabSize(), codebookSize)
+	case codec.CodebookSize() != codebookSize:
+		return fmt.Errorf("the codec has codebooks of %d, want %d", codec.CodebookSize(), codebookSize)
+	case codec.DownsampleRate() != frameSamples:
+		return fmt.Errorf("the codec has frames of %d samples, want %d", codec.DownsampleRate(), frameSamples)
+	case model.SpeakerEmbeddingDim() != embeddingSize:
+		return fmt.Errorf("the model takes voices of %d values, want %d", model.SpeakerEmbeddingDim(), embeddingSize)
+	case model.Room(1, maxRefFrames) < 1:
+		return fmt.Errorf("the model has too few positions for a voice of %d frames and a text", maxRefFrames)
+	}
 	return nil
 }
 

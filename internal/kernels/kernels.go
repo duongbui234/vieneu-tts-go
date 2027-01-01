@@ -532,6 +532,20 @@ func silu(x vec) vec {
 	return x.Div(one.Add(fastExp(zero.Sub(x))))
 }
 
+// ReLUInPlace computes max(x, 0).
+func ReLUInPlace(x []float32) {
+	i := 0
+	for ; i <= len(x)-width; i += width {
+		v := loadVec(x[i:])
+		keepNaN(v.Max(zero), v).Store(x[i:])
+	}
+	if i < len(x) {
+		v := loadPart(x[i:])
+		storePart(keepNaN(v.Max(zero), v), x[i:])
+	}
+	endVec()
+}
+
 // GELUInPlace computes x * (1 + erf(x/sqrt(2))) / 2, which is PyTorch's
 // nn.GELU() and not its tanh approximation.
 func GELUInPlace(x []float32) {

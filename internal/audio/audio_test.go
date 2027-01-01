@@ -111,8 +111,8 @@ func maxStep(x []float32) (m float64) {
 	return m
 }
 
-func chunk(id string, size int, body []byte) []byte {
-	b := binary.LittleEndian.AppendUint32([]byte(id), uint32(size))
+func chunk(id string, size uint32, body []byte) []byte {
+	b := binary.LittleEndian.AppendUint32([]byte(id), size)
 	b = append(b, body...)
 	if len(body)%2 == 1 {
 		b = append(b, 0)
@@ -143,7 +143,7 @@ func riff(chunks ...[]byte) []byte {
 }
 
 func wav(format, data []byte) []byte {
-	return riff(chunk("fmt ", len(format), format), chunk("data", len(data), data))
+	return riff(chunk("fmt ", uint32(len(format)), format), chunk("data", uint32(len(data)), data))
 }
 
 func s16(v ...int16) (b []byte) {
@@ -661,7 +661,7 @@ func TestReferenceResample(t *testing.T) {
 }
 
 func TestReferenceFbank(t *testing.T) {
-	// The first second's worth of samples, taken as 16 kHz audio.
+	// The first 16000 samples, taken as 16 kHz audio.
 	frames, feats, err := KaldiFbank80(readS16(t, "voice_24k.s16")[:16000])
 	if err != nil || frames != 98 {
 		t.Fatalf("%d frames, error %v", frames, err)

@@ -31,7 +31,8 @@ func ResampleSinc(in []float32, srcRate, dstRate int) []float32 {
 	up, down := dstRate/g, srcRate/g
 	filter := make([]float64, 0, 2*int(support)+2)
 	for first := range min(up, len(out)) {
-		frac := float64(first*down%up) / float64(up)
+		pos := int64(first) * int64(down) // in units of 1/up
+		frac := float64(pos%int64(up)) / float64(up)
 		lo := int(math.Ceil(frac - support))
 		hi := int(math.Floor(frac + support))
 		filter = filter[:0]
@@ -41,8 +42,9 @@ func ResampleSinc(in []float32, srcRate, dstRate int) []float32 {
 			filter = append(filter, w)
 			total += w
 		}
+		start := int(pos/int64(up)) + lo - down
 		for i := first; i < len(out); i += up {
-			start := i*down/up + lo
+			start += down
 			if start >= 0 && start+len(filter) <= len(in) {
 				out[i] = float32(dot64(filter, in[start:]) / total)
 				continue

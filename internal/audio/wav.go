@@ -5,10 +5,11 @@
 //
 // In the hot loops, products are converted explicitly, as in float64(a*b) + c,
 // which forbids the compiler to fuse them into multiply-add instructions. Every
-// processor then computes the same bits. It also matters for speed on AMD64
-// with GOEXPERIMENT=simd: there, preempting a goroutine leaves the upper halves
-// of the AVX registers in use, after which loops that mix fused instructions
-// with ordinary scalar ones were measured 5 to 50 times slower.
+// processor then computes the same bits. It also matters for speed with
+// GOAMD64=v3 GOEXPERIMENT=simd: loops that mix fused and ordinary scalar
+// instructions were measured 5 to 50 times slower there, unless asynchronous
+// preemption was off. The likely cause is that resuming a preempted goroutine
+// leaves the upper halves of the AVX registers in use.
 package audio
 
 import (

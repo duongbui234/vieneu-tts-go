@@ -214,6 +214,8 @@ func TestRequestErrors(t *testing.T) {
 	nan, inf := math.NaN(), float32(math.Inf(1))
 	broken := tinyVoice("x")
 	broken.RefCodes[3][5] = codebookSize
+	huge := tinyVoice("x")
+	huge.SpeakerEmb[7] = 3e38
 	voice := tinyVoice("x")
 	for name, c := range map[string]struct {
 		req  Request
@@ -235,6 +237,7 @@ func TestRequestErrors(t *testing.T) {
 		"two clips":            {Request{Text: short, CustomVoice: voice, RefAudioWAV: []byte{}}, "only one"},
 		"empty clip":           {Request{Text: short, RefAudioWAV: []byte{}}, "WAV"},
 		"broken voice":         {Request{Text: short, CustomVoice: broken}, "1024"},
+		"huge voice":           {Request{Text: short, CustomVoice: huge}, "3e+38 in SpeakerEmb at index 7"},
 		"empty voice":          {Request{Text: short, CustomVoice: &Voice{}}, "0 frames"},
 		"unknown voice":        {Request{Text: short, Voice: "nobody"}, `unknown voice "nobody"`},
 		"path as voice":        {Request{Text: short, Voice: "../voices/xuan_vinh"}, "unknown voice"},

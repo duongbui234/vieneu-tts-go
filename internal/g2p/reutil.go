@@ -89,6 +89,12 @@ func mustCompile(pattern string) *regex {
 	return re
 }
 
+// lazy is mustCompile on the first call, so that a program that never reads a text
+// does not wait for the patterns.
+func lazy(pattern string) func() *regex {
+	return sync.OnceValue(func() *regex { return mustCompile(pattern) })
+}
+
 // quoteMeta escapes what has a meaning in a pattern, as regex::escape does.
 func quoteMeta(s string) string {
 	var b strings.Builder

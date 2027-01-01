@@ -252,3 +252,23 @@ var (
 	digitSet = sync.OnceValue(func() *runeSet { return setOfTables(unicode.Nd) })
 	spaceSet = sync.OnceValue(func() *runeSet { return setOfTables(unicode.White_Space) })
 )
+
+func isASCIILetter(r rune) bool { return 'a' <= r && r <= 'z' || 'A' <= r && r <= 'Z' }
+
+func isASCIILower(r rune) bool { return 'a' <= r && r <= 'z' }
+
+func isASCIIAlphanumeric(r rune) bool { return isASCIILetter(r) || isDigit(r) }
+
+func isASCII(s string) bool { return strings.IndexFunc(s, isNotASCII) < 0 }
+
+func isNotASCII(r rune) bool { return r >= utf8.RuneSelf }
+
+// all reports whether f holds for every character of s.
+func all(s string, f func(rune) bool) bool {
+	for _, r := range s {
+		if !f(r) {
+			return false
+		}
+	}
+	return true
+}

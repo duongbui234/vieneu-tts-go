@@ -83,13 +83,14 @@
   - `onnx_weights.go` — minimal pure-Go ONNX `ModelProto`/`TensorProto` initializer extractor (reads `speaker_encoder.onnx` directly).
   - `campplus.go` — pure-Go CAM++ (`CAMPPlus`) 2D FCM + 3 dense TDNN CAM blocks + StatsPool → 192-dim speaker embedding.
 - Root package `vieneu` (`github.com/duongbui234/vieneu-tts-go`):
-  - `types.go` — public `Options`, `Request`, `Audio`, `Chunk`, `Voice`, `VoiceInfo`, `DownloadOptions`, `ErrAssetMissing`, `ErrSIMDRequired`, `SIMDEnabled()`, `KernelBackend()`.
+  - `types.go` — public `Options`, `Request`, `Audio`, `Chunk`, `Voice`, `VoiceInfo`, `DownloadOptions`, `ErrAssetMissing`, `ErrSIMDRequired`, `ErrInvalidInput`, `SIMDEnabled()`, `KernelBackend()`.
   - `chunker.go` — Vietnamese sentence/clause text chunker (~256 chars, as VieNeu-TTS 3.9.2 cuts) and ellipsis/pause handling.
   - `join.go` — leading-silence trimming, pauses and fades between chunks, the same for a whole text and for a stream.
   - `voices.go` — preset + custom saved voice loader/saver/validator (`ref_codes.txt` + `speaker.emb.txt`).
   - `engine.go` — `Open`, `Download`, `Engine` serialized queue, `Synthesize`, `SynthesizeStream`, `CloneVoice`, `Close`.
 - `cmd/vieneu/`
-  - `main.go` — CLI dispatcher (`speak`, `stream`, `clone`, `voices`, `download`, `serve`) with visible scalar-build warning.
+  - `main.go` — CLI dispatcher, help texts, flags that the commands share, exit codes.
+  - `speak.go` (`speak`, `stream`), `voices.go` (`voices`, `clone`), `download.go`, `serve.go` (listening and shutdown) — the commands. The engine warns of scalar builds.
   - `server.go` — `net/http` OpenAI-compatible 48 kHz server (`/v1/audio/speech`, `/v1/voices/clone`, `/v1/voices`, `/v1/models`, `/health`).
 
 ---

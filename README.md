@@ -4,7 +4,28 @@ Bản **thử nghiệm**, **không chính thức**, đưa [VieNeu-TTS](https://g
 
 ## Trạng thái
 
-Bản v1 đang được xây, viết hoàn toàn bằng Go (không cgo, không ONNX Runtime). Thư viện Go đã đọc được văn bản tiếng Việt và nhân bản được giọng từ một đoạn ghi âm ngắn. **Chưa có lệnh hay server**, và API còn có thể đổi.
+Bản v1 đang được xây, viết hoàn toàn bằng Go (không cgo, không ONNX Runtime). Đã có lệnh `vieneu`, một HTTP server kiểu OpenAI và thư viện Go: đọc văn bản tiếng Việt, và nhân bản giọng từ một đoạn ghi âm ngắn. Lệnh và API còn có thể đổi.
+
+## Lệnh và server
+
+Cần Go 1.27.5. Trên máy x86-64 (máy Mac chip Apple và ARM64 khác thì bỏ `GOAMD64=v3`):
+
+```sh
+GOAMD64=v3 GOEXPERIMENT=simd go install github.com/duongbui234/vieneu-tts-go/cmd/vieneu@main
+
+vieneu download                                   # tải model về máy, khoảng 280 MB, chỉ cần một lần
+vieneu speak "Xin chào các bạn." --out chao.wav   # hoặc một file .txt
+vieneu serve                                      # server ở http://127.0.0.1:8080
+```
+
+```sh
+curl http://127.0.0.1:8080/v1/audio/speech -H "Content-Type: application/json" \
+  -d '{"input": "Xin chào các bạn.", "voice": "xuan_vinh"}' -o chao.wav
+```
+
+Server trả về WAV, hoặc PCM 48 kHz ngay trong lúc đang đọc nếu có `"response_format": "pcm"`; chưa có MP3. Server không có xác thực, nên mặc định chỉ máy này gọi được. Còn có `vieneu stream`, `voices` và `clone`: xem `vieneu help`, và `go doc ./cmd/vieneu` cho HTTP API.
+
+## Thư viện Go
 
 ```go
 // Tải model, từ điển và các giọng có sẵn về máy (khoảng 250 MB), chỉ lần đầu mới tải.
@@ -18,7 +39,7 @@ speech, err := engine.Synthesize(ctx, vieneu.Request{Text: "Xin chào các bạn
 err = speech.WriteWAV(file)
 ```
 
-Cần Go 1.27.5 và phải build với các cờ sau, nếu không sẽ chậm hơn nhiều lần:
+Chương trình dùng thư viện cũng phải build với các cờ sau, nếu không sẽ chậm hơn nhiều lần:
 
 ```sh
 GOAMD64=v3 GOEXPERIMENT=simd go build ./...   # x86-64

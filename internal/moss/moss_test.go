@@ -536,6 +536,46 @@ func TestStateBytes(t *testing.T) {
 	}
 }
 
+// TestInexactLayerScale has products that F32 cannot hold exactly, as those of
+// real scales are. The check for overflow must not take the rounding for one.
+func TestInexactLayerScale(t *testing.T) {
+	const prefix = tensorPrefix + "decoder.3.transformer.layers.0."
+	f := tinyFile(t)
+	scales := []float32{0.3, 0.1}
+	for _, name := range []string{"layer_scale_1.scale", "layer_scale_2.scale"} {
+		data := f.Tensors[prefix+name].Data
+		for i := range len(data) / 4 {
+			binary.LittleEndian.PutUint32(data[4*i:], math.Float32bits(scales[i%2]))
+		}
+	}
+	c, err := Load(f, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	l := c.decoder.modules[3].transformer.layers[0]
+	for name, m := range map[string]*gguf.F32Matrix{"self_attn.out_proj.weight": l.attnOut, "ffn.2.weight": l.ff2} {
+		want, err := f.Tensors[prefix+name].ToF32Slice()
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i := range want {
+			want[i] = float32(want[i] * scales[i/m.Cols%2])
+		}
+		wantClose(t, name, m.Data, want, 0)
+	}
+}
+
+// TestStateErrorRoundsUp is about the message just above the limit.
+func TestStateErrorRoundsUp(t *testing.T) {
+	patch := []moduleConfig{{ModuleType: patchModule}}
+	if err := checkState(patch, maxState/4, 1); err != nil {
+		t.Errorf("at the limit: %v", err)
+	}
+	if err := checkState(patch, maxState/4+1, 1); err == nil || !strings.Contains(err.Error(), "need 257 MiB") {
+		t.Errorf("just above the limit: error %v, want one about 257 MiB", err)
+	}
+}
+
 func TestLoadErrors(t *testing.T) {
 	edit := func(old, new string) func(*gguf.File) {
 		return func(f *gguf.File) {

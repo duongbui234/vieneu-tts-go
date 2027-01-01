@@ -188,7 +188,7 @@ func (m *moduleConfig) values() int64 {
 func checkState(modules []moduleConfig, scratch, threads int) error {
 	if n := stateBytes(modules, scratch, threads); n > maxState {
 		return fmt.Errorf("the dimensions, layers and context windows need %d MiB or more for each stream with %d threads, want at most %d MiB",
-			n>>20, threads, maxState>>20)
+			(n+1<<20-1)>>20, threads, maxState>>20)
 	}
 	return nil
 }

@@ -93,7 +93,7 @@ func (l *loader) scaledMatrix(name, scale string, rows, cols int) *gguf.F32Matri
 	for r, f := range s {
 		row := m.Data[r*cols:][:cols]
 		for i := range row {
-			if row[i] *= f; row[i]-row[i] != 0 {
+			if row[i] = float32(row[i] * f); row[i]-row[i] != 0 { // float32 keeps ARM from fusing the two
 				l.err = fmt.Errorf("tensor %q overflows when scaled by %q", tensorPrefix+name, tensorPrefix+scale)
 				return nil
 			}

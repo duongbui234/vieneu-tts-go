@@ -548,7 +548,7 @@ func TestHostNames(t *testing.T) {
 		"evil.example": false, "evil.example:8080": false, "127.0.0.1.evil.example": false, "localhost.evil.example:8080": false,
 		"[::1].evil.example": false, "notlocalhost": false, "localhost..": false, "my-pc.evil.example": false, "a.my-pc": false,
 		"tts": false, "evil.example:80:127.0.0.1": false, "127.0.0.1,evil.example": false,
-		".": false, ":8080": false,
+		".": false, ":8080": false, "::1": false, // an IPv6 address needs brackets
 	} {
 		resp, body := s.raw(t, "GET /health HTTP/1.1\r\nHost: "+host+"\r\nX-Forwarded-Host: my-pc\r\nConnection: close\r\n\r\n")
 		if ok && resp.StatusCode != 200 {
@@ -558,9 +558,11 @@ func TestHostNames(t *testing.T) {
 			wantError(t, fmt.Sprintf("host %q", host), resp, body, 403, "", "--allow-host NAME")
 		}
 	}
-	// The name is in the message, without the port.
-	resp, body := s.raw(t, "GET /health HTTP/1.1\r\nHost: Evil.example:8080\r\nConnection: close\r\n\r\n")
-	wantError(t, "the message", resp, body, 403, "", `"Evil.example"`)
+	// The name is in the message, without the port. What is no name is there as it came.
+	for host, name := range map[string]string{"Evil.example:8080": "Evil.example", "::1": "::1", ":8080": ":8080", ".": "."} {
+		resp, body := s.raw(t, "GET /health HTTP/1.1\r\nHost: "+host+"\r\nConnection: close\r\n\r\n")
+		wantError(t, "the message", resp, body, 403, "", fmt.Sprintf("host name %q;", name))
+	}
 
 	// Old programs send no Host. An address in the first line counts instead of it.
 	for request, status := range map[string]int{

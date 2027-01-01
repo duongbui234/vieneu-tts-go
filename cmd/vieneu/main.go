@@ -47,8 +47,9 @@
 //
 // There is no authentication, and no access for the pages of other web sites. A site whose
 // name leads to this computer would pass for the server itself, so a request must also be
-// for an IP address, localhost, the host in --addr or a name from --allow-host. Any other
-// Host header gets the status 403.
+// for an IP address, localhost, a name that ends in .localhost, the host in --addr or a
+// name from --allow-host. Any other Host header gets the status 403. A request without
+// one, which no browser sends, is let in.
 package main
 
 import (

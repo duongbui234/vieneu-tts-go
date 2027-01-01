@@ -190,7 +190,11 @@ func catch(f func() error) (err error) {
 
 func (s *server) route(w *response, r *http.Request) error {
 	if !s.knows(r.Host) {
-		return &apiError{status: http.StatusForbidden, message: fmt.Sprintf("this server does not answer requests for the host name %q; start it with --allow-host NAME to let a name in", hostName(r.Host))}
+		name := hostName(r.Host)
+		if !reHostName.MatchString(name) { // what is left of "::1" or ":8080" would only puzzle
+			name = r.Host
+		}
+		return &apiError{status: http.StatusForbidden, message: fmt.Sprintf("this server does not answer requests for the host name %q; start it with --allow-host NAME to let a name in", name)}
 	}
 	route, ok := s.routes[r.URL.Path]
 	if !ok {

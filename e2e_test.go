@@ -51,7 +51,7 @@ func (n noNetwork) RoundTrip(r *http.Request) (*http.Response, error) {
 }
 
 func TestEndToEndSynthesizeStreamAndClone(t *testing.T) {
-	wanted, load := os.Getenv("VIENEU_TEST_TARGETS") == "1", loadAverage()
+	load := loadAverage()
 
 	// Without a network. This covers all the ways that the package has to one, as it only
 	// uses http.DefaultClient, which uses this.
@@ -60,7 +60,7 @@ func TestEndToEndSynthesizeStreamAndClone(t *testing.T) {
 	http.DefaultTransport = noNetwork{t}
 
 	start := time.Now()
-	e := openReal(t, true, wanted)
+	e := openReal(t, true, false)
 	opened := time.Since(start)
 	speak(t, e, Request{Text: sentence, Seed: 1}) // and the first call is not one to measure
 
@@ -128,7 +128,7 @@ func TestEndToEndSynthesizeStreamAndClone(t *testing.T) {
 
 	if !SIMDEnabled() {
 		t.Log("no figures, as this build has no SIMD kernels")
-		if wanted {
+		if targetsCount() {
 			t.Error("VIENEU_TEST_TARGETS needs a build with SIMD kernels")
 		}
 		return
@@ -150,7 +150,7 @@ func TestEndToEndSynthesizeStreamAndClone(t *testing.T) {
 			verdict = "missed"
 		}
 		t.Logf("TARGET %-44s %8s   %-15s %s", what, value, want, verdict)
-		if !met && wanted {
+		if !met && targetsCount() {
 			t.Errorf("%s: %s, want %s", what, value, want)
 		}
 	}
@@ -227,7 +227,8 @@ func firstAudio(t *testing.T, e *Engine, text string) time.Duration {
 	})
 }
 
-// switchVoice returns how long it takes to get a voice that has not been used yet.
+// switchVoice returns how long it takes to get a voice that has not been used yet, without
+// the time for the disk.
 func switchVoice(t *testing.T, e *Engine, used ...string) time.Duration {
 	t.Helper()
 	names, err := voiceNames(e.voices.presets)
@@ -235,7 +236,13 @@ func switchVoice(t *testing.T, e *Engine, used ...string) time.Duration {
 		t.Fatal(err)
 	}
 	names = slices.DeleteFunc(names, func(name string) bool { return slices.Contains(used, name) })
+	if len(names) < 3 {
+		t.Fatalf("%d voices to switch to in %s, want 3", len(names), e.voices.presets)
+	}
 	return median(func(i int) time.Duration {
+		if _, err := readVoice(e.voices.presets, names[i], false); err != nil { // so that the system has the files in memory
+			t.Fatal(err)
+		}
 		start := time.Now()
 		if _, err := e.voiceOf(t.Context(), &Request{Voice: names[i]}); err != nil {
 			t.Fatal(err)

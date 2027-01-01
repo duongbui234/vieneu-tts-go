@@ -34,11 +34,15 @@ import (
 //	VIENEU_TEST_OUT=/tmp CGO_ENABLED=0 GOAMD64=v3 GOEXPERIMENT=simd \
 //		go test . -run TestRealLongText -v -count=1
 //
-// VIENEU_TEST_TEXT replaces the text. Without the SIMD settings it is many times slower.
-// e2e_test.go measures everything else, with a shorter text.
+// VIENEU_TEST_TEXT replaces the text. Without the SIMD settings it is many times slower,
+// and the tests are skipped then, unless VIENEU_TEST_OUT or VIENEU_TEST_TARGETS=1 asks for
+// them. e2e_test.go measures everything else, with a shorter text.
 
 // outputDir is where the audio goes, or "".
 func outputDir() string { return os.Getenv("VIENEU_TEST_OUT") }
+
+// targetsCount reports whether a missed target is an error.
+func targetsCount() bool { return os.Getenv("VIENEU_TEST_TARGETS") == "1" }
 
 // realFile returns the path in the environment, or else the first one that exists. If
 // there is none, it skips the test, or fails it if the caller wants to see results: go
@@ -62,10 +66,12 @@ func realFile(t testing.TB, variable, scratch, cached string, wanted bool) strin
 }
 
 // openReal opens an engine with the real model, and with what it needs to clone voices. If
-// that is not there, it skips the test, or fails it if it is wanted.
+// that is not there, or this build is slow, it skips the test. If the caller or the
+// environment wants to see results, it fails the test instead, or takes its time without
+// SIMD kernels.
 func openReal(t testing.TB, cloning, wanted bool) *Engine {
 	t.Helper()
-	wanted = wanted || outputDir() != ""
+	wanted = wanted || outputDir() != "" || targetsCount()
 	opts := Options{
 		Home:        t.TempDir(), // for saved voices
 		ModelPath:   realFile(t, "VIENEU_TEST_GGUF", "q8.gguf", "vieneu-v3-turbo-q8_0.gguf", wanted),
@@ -77,8 +83,13 @@ func openReal(t testing.TB, cloning, wanted bool) *Engine {
 	if cloning {
 		opts.SpeakerEncoderPath = realFile(t, "VIENEU_TEST_SPEAKER_ONNX", "speaker_encoder.onnx", "speaker_encoder.onnx", wanted)
 	}
-	if raceEnabled() {
-		t.Skip("too slow with the race detector")
+	switch {
+	case raceEnabled() && wanted:
+		t.Fatal("the real model is too slow with the race detector")
+	case raceEnabled():
+		t.Skip("the real model is too slow with the race detector")
+	case !SIMDEnabled() && !wanted: // it only takes long
+		t.Skip("the real model is slow without SIMD kernels: set VIENEU_TEST_OUT to run this test all the same")
 	}
 	start := time.Now()
 	e := open(t, opts)
@@ -143,7 +154,8 @@ func TestRealEngine(t *testing.T) {
 
 // afterCancel yields how long Synthesize and SynthesizeStream take at most to return after
 // they are cancelled. It tries that at many moments of the time for the text, to hit the
-// prompt, the frames and the codec.
+// prompt, the frames and the codec. A call that goes on to its end and returns no error
+// counts too, as it may not have noticed.
 func afterCancel(t *testing.T, e *Engine, text string, moments int) iter.Seq2[string, time.Duration] {
 	return func(yield func(string, time.Duration) bool) {
 		start := time.Now()
@@ -151,7 +163,7 @@ func afterCancel(t *testing.T, e *Engine, text string, moments int) iter.Seq2[st
 		total := time.Since(start)
 		for _, way := range []string{"Synthesize", "SynthesizeStream"} {
 			var slowest time.Duration
-			cancelled := 0
+			during := 0 // calls that were cancelled after their start
 			for i := range moments {
 				ctx, cancel := context.WithCancel(t.Context())
 				at := make(chan time.Time, 1)
@@ -169,14 +181,18 @@ func afterCancel(t *testing.T, e *Engine, text string, moments int) iter.Seq2[st
 				if err != nil && err != context.Canceled {
 					t.Errorf("%s: error %v", way, err)
 				}
-				if err != nil {
-					slowest = max(slowest, now.Sub(<-at))
-					cancelled++
+				select {
+				case a := <-at:
+					slowest = max(slowest, now.Sub(a))
+					if i > 0 && a.Before(now) {
+						during++
+					}
+				default: // it was done before
 				}
 				cancel()
 			}
-			if cancelled == 0 {
-				t.Errorf("%s: no call was cancelled before its end", way)
+			if during == 0 {
+				t.Errorf("%s: no call was cancelled between its start and its end", way)
 			}
 			if !yield(way, slowest) {
 				return

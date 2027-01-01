@@ -14,6 +14,6 @@ if official == "1":
     for r in refs:
         for denoise in (False, True):
             c = []
-            for _ in range(3):
+            for _ in range(1):
                 w = tts.infer(text, ref_audio=r, denoise=denoise, apply_watermark=False); p = r.replace("-ref", "-official"); sf.write(p, w, 48000); c.append(cos(emb(r), emb(p)))
             print("RESULT official clone denoise=%s" % denoise, os.path.basename(r), " ".join("%.3f" % x for x in c), "%.2f s" % (len(w)/48000))

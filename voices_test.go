@@ -122,6 +122,9 @@ func TestUnusableVoicesAreNotSaved(t *testing.T) {
 			t.Errorf("%s: saved", name)
 		}
 	}
+	if err := s.save("x", nil); err == nil || !strings.HasPrefix(err.Error(), "vieneu: ") {
+		t.Errorf("no voice: error %v", err)
+	}
 	wantNames(t, s, VoiceInfo{"doan_trang", false}, VoiceInfo{"xuan_vinh", false})
 }
 

@@ -29,9 +29,11 @@
 // # Text
 //
 // Numbers, dates, units, abbreviations and English words in a text are read as a
-// Vietnamese speaker would say them. Each line is a paragraph, with a pause after it. A
-// line of dots, stars or the like makes that pause longer. The cues [cười], [thở dài]
-// and [hắng giọng] laugh, sigh and clear the throat.
+// Vietnamese speaker would say them. Each line is a paragraph, with a pause after it. But
+// a line of fewer than about 20 characters, such as a title or an entry of a list, is
+// read together with the line before or after it, as if both were one paragraph. A line
+// of dots, stars or the like makes a pause longer. The cues [cười], [thở dài] and
+// [hắng giọng] laugh, sigh and clear the throat.
 package vieneu
 
 import (
@@ -111,6 +113,7 @@ type Request struct {
 	// Voice is the name of a preset or saved voice, as in ListVoices. CustomVoice is one
 	// from CloneVoice. RefAudioWAV is a clip to clone for this request only, as
 	// CloneVoice does it; for more than one request, calling that once is cheaper.
+	// The cloning and the speech take a turn each, so that other calls can go in between.
 	Voice       string
 	CustomVoice *Voice
 	RefAudioWAV []byte
@@ -159,7 +162,9 @@ type Chunk struct {
 	Samples    []float32 // the receiver may keep and change them
 	SampleRate int       // in Hz, which is 48000
 	Index      int       // counts from 0
-	Final      bool      // set in the last chunk only, which may have few samples or none
+	// Final is set in the last chunk only. That one has few samples or none, unless the
+	// speech is so short and silent that it is the only chunk.
+	Final bool
 }
 
 // Voice is what the engine knows of a voice: a sample of it in the codes of the model,

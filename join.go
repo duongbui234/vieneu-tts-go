@@ -1,6 +1,7 @@
 package vieneu
 
 import (
+	"math"
 	"slices"
 	"time"
 
@@ -10,7 +11,7 @@ import (
 const (
 	silenceWindow = sampleRate / 100      // 10 ms
 	leadMargin    = 5 * silenceWindow     // silence to keep before the first sound
-	maxStreamLead = sampleRate            // silence that a stream holds back at the start
+	maxStreamLead = sampleRate            // silence of the model that a stream holds back at the start
 	joinFade      = sampleRate / 1000 * 5 // where speech meets zeros
 )
 
@@ -44,7 +45,16 @@ type joiner struct {
 	sound   soundFinder
 }
 
-func newJoiner(maxLead int) *joiner { return &joiner{maxLead: maxLead, waiting: true} }
+// newJoiner returns a joiner for speech whose speed has been changed already. The limit
+// of a stream counts silence as the model made it, which takes longer to play at a low
+// speed. Without a stream nobody waits, and there is no limit.
+func newJoiner(stream bool, speed float64) *joiner {
+	maxLead := math.MaxInt
+	if stream {
+		maxLead = int(maxStreamLead / speed)
+	}
+	return &joiner{maxLead: maxLead, waiting: true}
+}
 
 // begin starts a chunk after a border, which means nothing before the first one.
 func (j *joiner) begin(border gap) {
@@ -67,8 +77,9 @@ func (j *joiner) push(samples []float32) []float32 {
 	j.head = append(j.head, samples...)
 	switch {
 	case j.started:
-		// The fade needs some samples, and the join the silence at the start.
-		if len(j.head) < joinFade || !j.sound.found() && j.silence+len(j.head) < j.pause {
+		// The fade needs some samples, and the join the silence at the start. That is
+		// counted in whole windows, as a sound may have begun in an incomplete one.
+		if len(j.head) < joinFade || !j.sound.found() && j.silence+j.sound.n-len(j.sound.window) < j.pause {
 			return nil
 		}
 		return j.join()

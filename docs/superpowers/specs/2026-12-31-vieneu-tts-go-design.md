@@ -139,7 +139,8 @@ Text (+ voice name OR ref WAV)
   - Fallback (`!(goexperiment.simd && (amd64.v3 || arm64))`): portable pure-Go scalar kernels with identical math; exports `SIMDEnabled() bool` and `KernelBackend() string` so callers never hit slow scalar mode silently.
 - Required kernels (all zero heap allocations in hot path):
   - `MatVecQ8F32` (backbone & acoustic decode steps).
-  - `MatVecF32` & cache-tiled `MatMulF32Transpose` (MOSS decoder/encoder batched stages & prefill).
+  - `MatMulQ8F32Transpose` (batched prompt prefill on Q8_0 weights; token-by-token prefill would miss TTFA ≤ 500 ms).
+  - `MatVecF32` & cache-tiled `MatMulF32Transpose` (MOSS decoder/encoder batched stages, and prefill on BF16 weights).
   - `Conv1D` & `Conv2D` + `BatchNorm` (for CAM++ speaker encoder; only runs once per cloned clip).
   - Vectorized `Dot`, `Axpy`, `RMSNorm`, `LayerNorm`, `RoPE`, `FastExp` (vectorized degree-5 minimax polynomial replacing scalar `math.Exp` in softmax/SiLU/GELU), and causal sliding-window attention.
 - Reusable bounded-spin goroutine pool (`SpinPool`) with configurable thread count (defaulting to physical/P-core friendly count, overridable via option/env).

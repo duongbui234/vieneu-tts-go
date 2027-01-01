@@ -19,6 +19,7 @@
   - Pure-Go scalar tests: `CGO_ENABLED=0 go test ./...`
   - Race detector tests (Linux `-race` requires cgo for Go's race runtime only): `CGO_ENABLED=1 GOAMD64=v3 GOEXPERIMENT=simd go test -race ./...`
 - Never mix scalar Go `float32` math inside `simd/archsimd` AVX2 hot loops (avoids Intel AVX-SSE transition stalls); hot GEMV/attention loops must report `0 allocs/op`.
+- Scalar float loops anywhere else in the module: write `float64(a*b) + c` (or `float32(a*b) + c`) so that Go does not fuse the multiply-add. With `GOAMD64=v3 GOEXPERIMENT=simd` on Go 1.27.5, a loop that mixes fused and ordinary scalar instructions can run about 50x slower once its goroutine has been preempted (measured on the 30 s fbank on a cloud Xeon: 21 ms -> 1.1 s; back to 21 ms with `GODEBUG=asyncpreemptoff=1` or without fusing). Benchmark such loops in the SIMD build, not only in the scalar one.
 - Non-silent scalar guardrail: builds without `GOEXPERIMENT=simd` expose `SIMDEnabled() == false`, warn visibly on SDK `Open` and CLI startup with the exact rebuild command (unless `AllowScalar: true`), and fail fast when `Options.RequireSIMD == true` (`ErrSIMDRequired`).
 - Performance targets on normal-load i7-12700H (`GOAMD64=v3 GOEXPERIMENT=simd`): full-utterance `RTF ≤ 0.50`; intra-sentence streaming `TTFA ≤ 500 ms` and `RTF ≤ 0.70`.
 - Offline by default at runtime: `Open`, `Synthesize`, `SynthesizeStream`, `CloneVoice`, `vieneu speak`, `vieneu stream`, `vieneu serve` never make outbound network calls unless `Options.AutoDownload == true`; missing files return typed `ErrAssetMissing`.
@@ -54,13 +55,13 @@
   - `kernels_simd_amd64.go` (`//go:build goexperiment.simd && amd64.v3`) — AVX2+FMA `Float32x8`/`Int8x32` kernels (`SIMDEnabled() == true`, `KernelBackend() == "amd64-avx2-archsimd"`).
   - `kernels_simd_arm64.go` (`//go:build goexperiment.simd && arm64`) — NEON `Float32x4`/`Int8x16` kernels (`SIMDEnabled() == true`, `KernelBackend() == "arm64-neon-archsimd"`).
   - `kernels_scalar.go` (`//go:build !(goexperiment.simd && (amd64.v3 || arm64))`) — portable pure-Go scalar fallback (`SIMDEnabled() == false`, `KernelBackend() == "scalar"`).
-  - `conv.go` — `Conv1D`, `Conv2D`, `BatchNorm1D`, `BatchNorm2D`, `AvgPool1D` (used by CAM++).
+  - `conv.go` — `Conv1D`, `Conv2D`, `BatchNorm1D`, `BatchNorm2D` (used by CAM++); `AvgPool1D` is added in Task 8.
 - `internal/audio/`
   - `wav.go` — pure-Go WAV reader/writer (16-bit PCM & 32-bit float, mono/stereo mixdown) and `s16le` PCM encoding.
-  - `resample.go` — pure-Go Kaiser-windowed sinc resampler.
+  - `resample.go` — pure-Go Blackman-Harris windowed-sinc resampler (same kernel as `VieNeu-TTS-Rust`'s `resample_sinc_mono`).
   - `trim.go` — leading/trailing silence trimming (`TrimSilence`) and valley-cut reference trimmer ≤ 8 s (`TrimRefAudio`).
   - `fbank.go` — pure-Go radix-2 FFT + 80-bin Kaldi log-mel filterbank (16 kHz, Povey window, per-bin mean norm).
-  - `wsola.go` — pure-Go pitch-preserving speed scaling (`0.5×–2.0×`): full-buffer `TimeScale` + stateful `StreamTimeScaler`, plus chunk crossfade/pause helpers.
+  - `wsola.go` — pure-Go pitch-preserving speed scaling (`0.5×–2.0×`): full-buffer `TimeScale` + stateful `StreamTimeScaler`, plus the chunk crossfade helper (pauses are inserted by `engine.go` in Task 9).
 - `internal/moss/`
   - `config.go` — parser for embedded `speech_tokenizer/config.json`.
   - `rlfq.go` — weight-norm (`W = g * v / ||v||_2`) RLFQ quantizer & dequantizer (16 codebooks).
@@ -263,7 +264,7 @@ git commit -m "feat(gguf): add pure-Go GGUF v2/v3 parser and Q8_0/F16/BF16 tenso
   - `func ApplyRoPEInterleaved(vec []float32, headDim, pos int, maxPeriod float64)`
   - `func SoftmaxInPlace(x []float32)` (uses vectorized fast-exp in SIMD builds)
   - `func SiLUMulInPlace(gate, up []float32)` (SwiGLU `silu(gate) * up`)
-  - `func GELUInPlace(x []float32)` (exact erf / tanh matching MOSS PyTorch GELU)
+  - `func GELUInPlace(x []float32)` (exact erf, matching MOSS's PyTorch `nn.GELU()` default)
   - `func CausalAttnHead(q, kBuf, vBuf, out, scores []float32, kStart, kEnd, headDim int, scale float32)`
   - `func Conv1D(in []float32, inC, inT int, w, bias []float32, outC, kSize, stride, pad, dilation, groups int, out []float32)`
   - `func Conv2D(in []float32, inC, inH, inW int, w, bias []float32, outC, kH, kW, sH, sW, pH, pW int, out []float32)`
@@ -301,12 +302,12 @@ Expected: FAIL
 
 - [ ] **Step 3: Implement `kernels.go`, `pool.go`, `kernels_simd_amd64.go`, `kernels_simd_arm64.go`, `kernels_scalar.go`, and `conv.go`**
 
-- `kernels_simd_amd64.go` (`//go:build goexperiment.simd && amd64.v3`): strictly zero scalar `float32` arithmetic inside AVX2 vector loops (`MatVecQ8F32` 2-row unrolled `Int8x32 -> Int16x16 -> Int32x8 -> Float32x8.MulAdd`, register-tiled `MatMulF32Transpose`, vectorized `Float32x8` degree-5 polynomial `FastExp` for `Softmax`/`SiLU`/`GELU`, `Dot`/`Axpy` AVX2). Using `amd64.v3` ensures building with `GOEXPERIMENT=simd` alone (default `GOAMD64=v1`) does NOT silently select AVX2 with scalar SSE stalls.
+- `kernels_simd_amd64.go` (`//go:build goexperiment.simd && amd64.v3`): strictly zero scalar `float32` arithmetic inside AVX2 vector loops (`MatVecQ8F32` 2-row unrolled int8 straight to int32 `Int8x16.ExtendLo8ToInt32 -> Float32x8.MulAdd`, register-tiled `MatMulF32Transpose`, vectorized `Float32x8` degree-5 polynomial `FastExp` for `Softmax`/`SiLU`/`GELU`, `Dot`/`Axpy` AVX2). Using `amd64.v3` ensures building with `GOEXPERIMENT=simd` alone (default `GOAMD64=v1`) does NOT silently select AVX2 with scalar SSE stalls. `archsimd.LoadFloat32x8Part` in Go 1.27.5 reads past the slice, so tails are copied to a buffer.
 - `kernels_simd_arm64.go` (`//go:build goexperiment.simd && arm64`): NEON `Float32x4`/`Int8x16` (`ExtendLo8ToInt16`, `HiToLo`, `ExtendLo4ToInt32`, `Float32x4.MulAdd`) implementations with identical exported signatures and math (covers macOS Apple Silicon & Linux ARM64).
 - `kernels_scalar.go` (`//go:build !(goexperiment.simd && (amd64.v3 || arm64))`): exact portable scalar fallback reporting `SIMDEnabled() == false`, `KernelBackend() == "scalar"`.
 - `kernels.go`: build-tag-free exported entry points (shape checks, row partitioning, math shared by every backend) so the three backends only hold their own primitives.
 - `.github/workflows/ci.yml`: on `ubuntu-latest` add `CGO_ENABLED=0 GOEXPERIMENT=simd go test ./internal/kernels` (verifies fallback to scalar without `v3`).
-- `pool.go`: atomic generation counter + bounded hot spin (~8000 iters) + `sync.Cond` park when idle (`waiters` atomic avoids missed wakeups and keeps hot path lock-free).
+- `pool.go`: atomic generation counter + bounded hot spin (100,000 polls, about 30 to 50 µs, to be retuned on the i7-12700H in Task 6) + `sync.Cond` park when idle (`waiters` atomic avoids missed wakeups and keeps hot path lock-free).
 
 - [ ] **Step 4: Run SIMD, `GOEXPERIMENT=simd` without `v3` fallback, scalar, race, and ARM64 cross-compile checks**
 
@@ -334,6 +335,8 @@ git commit -m "feat(kernels): add Go 1.27 archsimd AMD64+ARM64 kernels, scalar f
 
 **Files:**
 - Create: `internal/audio/wav.go`, `internal/audio/resample.go`, `internal/audio/trim.go`, `internal/audio/fbank.go`, `internal/audio/wsola.go`
+- Create: `internal/audio/testdata/` (small reference outputs of `VieNeu-TTS-Rust`, raw binary, no `.wav`: `.gitignore` blocks it)
+- Modify: `NOTICE` (which files are ported from `VieNeu-TTS-Rust`)
 - Test: `internal/audio/audio_test.go`
 
 **Interfaces:**
@@ -391,7 +394,7 @@ Expected: FAIL
 
 - [ ] **Step 3: Implement `wav.go`, `resample.go`, `trim.go`, `fbank.go`, and `wsola.go`**
 
-Match `VieNeu-TTS-Rust`'s `ort_runtime.rs` (`kaldi_fbank` with Povey window `pow(0.5 - 0.5*cos(2πn/(N-1)), 0.85)`, frame length 400, shift 160, FFT size 512, pre-emphasis 0.97, DC removal, mel 20–8000 Hz, log energy floor `1e-10`, per-mel-bin mean norm), `engine.rs` (`edge_silence` / `trim_long_reference_at_valley` for leading/trailing silence trim + valley cut ≤ 8 s), and `wsola.rs` (monotonic forward-cursor TD-PICOLA / WSOLA pitch-period overlap-add, supporting both batch and streaming chunk push/flush).
+Match `VieNeu-TTS-Rust`'s `ort_runtime.rs` (`kaldi_fbank` with Povey window `pow(0.5 - 0.5*cos(2πn/(N-1)), 0.85)`, frame length 400, shift 160, FFT size 512, pre-emphasis 0.97, DC removal, mel 20–8000 Hz, log energy floor `1.1920929e-07` (float32 epsilon, as in `torchaudio`), per-mel-bin mean norm), `engine.rs` (`resample_sinc_mono`; `edge_silence` / `trim_long_reference_at_valley` for leading/trailing silence trim + valley cut ≤ 8 s), and `wsola.rs` (monotonic forward-cursor TD-PICOLA / WSOLA pitch-period overlap-add, supporting both batch and streaming chunk push/flush).
 
 - [ ] **Step 4: Run pure-Go and race tests**
 
@@ -401,7 +404,7 @@ Expected: PASS
 - [ ] **Step 5: Commit**
 
 ```bash
-git add internal/audio
+git add internal/audio NOTICE
 git commit -m "feat(audio): add pure-Go WAV, sinc resampler, silence trimmer, Kaldi fbank, and streaming WSOLA"
 ```
 
@@ -454,7 +457,7 @@ Expected: FAIL
 - Parse `speech_tokenizer/config.json` from `g.EmbeddedFiles`.
 - Fold PyTorch `weight_norm` tensors (`parametrizations.weight.original0` `[out,1,1]` and `original1` `[out,in,1]`) at load time into standard `F32Matrix` weights (`W[o] = g[o] * v[o] / ||v[o]||_2`).
 - Implement `Decoder` (RLFQ dequantize across 16 codebooks → `output_proj` → 4 stages: `patch 4 → 4L@50Hz (ctx 10s = 500) → patch 2 → 2L@100Hz (ctx 8s = 800) → patch 2 → 2L@200Hz (ctx 6s = 1200) → patch 2 → 4L@400Hz (ctx 4s = 1600) → patch 240 → stereo interleave → mono mixdown`).
-- Implement `StreamDecoder` maintaining a sliding causal ring/window KV-cache per layer of each of the 4 stages, bounded to `context_duration * stageHz` tokens.
+- Implement `StreamDecoder` maintaining a sliding causal KV-cache per layer of each of the 4 stages, bounded to `context_duration * stageHz` tokens: a linear window that is compacted when full (`CausalAttnHead` takes one contiguous `[kStart, kEnd)`).
 - Implement `Encoder` (mono→2ch interleave → symmetric 4 encoder stages `encoder.0..8` → `input_proj` → greedy residual L2-nearest quantization across 16 codebooks).
 
 - [ ] **Step 4: Run SIMD, scalar, race tests and verify waveform parity against reference MOSS decode**
@@ -480,11 +483,13 @@ git commit -m "feat(moss): implement pure-Go MOSS-Audio-Tokenizer-Nano offline/s
 
 **Files:**
 - Create: `internal/v3turbo/config.go`, `internal/v3turbo/tokenizer.go`, `internal/v3turbo/backbone.go`, `internal/v3turbo/acoustic.go`, `internal/v3turbo/sampler.go`, `internal/v3turbo/model.go`
-- Test: `internal/v3turbo/v3turbo_test.go`
+- Modify: `internal/kernels/kernels.go`, `internal/kernels/kernels_simd_amd64.go`, `internal/kernels/kernels_simd_arm64.go`, `internal/kernels/kernels_scalar.go` (add `MatMulQ8F32Transpose`)
+- Test: `internal/v3turbo/v3turbo_test.go`, `internal/kernels/kernels_test.go`
 
 **Interfaces:**
-- Consumes: `internal/gguf` (`*gguf.File`), `internal/kernels` (`Pool`, `MatVecQ8F32`, `MatVecF32`, `RMSNorm`, `LayerNorm`, `ApplyRoPEHalfSplit`, `SiLUMulInPlace`, `SoftmaxInPlace`, `CausalAttnHead`), `internal/moss` (in integration test/benchmark), `internal/audio` (in integration test).
+- Consumes: `internal/gguf` (`*gguf.File`), `internal/kernels` (`Pool`, `MatVecQ8F32`, `MatVecF32`, `MatMulF32Transpose`, `RMSNorm`, `LayerNorm`, `ApplyRoPEHalfSplit`, `SiLUMulInPlace`, `SoftmaxInPlace`, `CausalAttnHead`), `internal/moss` (in integration test/benchmark), `internal/audio` (in integration test).
 - Produces:
+  - In `internal/kernels`: `func MatMulQ8F32Transpose(p *Pool, x []float32, M int, w *gguf.Q8Matrix, y []float32)` (`Y[M,Rows] = X[M,Cols] * W[Rows,Cols]^T` with Q8_0 weights; same layout as `MatMulF32Transpose`, `y` must not overlap `x`, 0 allocs). It loads and widens each weight block once for several tokens, which one `MatVecQ8F32` per token cannot do. Used for prompt prefill.
   - `type Tokenizer struct{ ... }` (`LoadTokenizer(tokenizerJSON []byte) (*Tokenizer, error)`, `(t *Tokenizer) Encode(text string) []int32`, `(t *Tokenizer) TokenID(tok string) (int32, bool)`, `(t *Tokenizer) VocabSize() int`)
   - `type GenerateOptions struct { Temperature, TopP, RepetitionPenalty float32; TopK, RepWindow, MaxFrames int; Seed uint64; EmotionID int32; StyleID int32 }`
   - `type Prompt struct { TextTokens []int32; RefCodes [][16]int32; SpeakerEmb []float32 }`
@@ -498,6 +503,28 @@ git commit -m "feat(moss): implement pure-Go MOSS-Audio-Tokenizer-Nano offline/s
 - [ ] **Step 1: Write failing tests in `internal/v3turbo/v3turbo_test.go`**
 
 ```go
+// internal/kernels/kernels_test.go
+func TestMatMulQ8F32Transpose(t *testing.T) {
+	// M = 1, 2, 3, 4, 5, 64 and odd row counts against the float64 reference (maxAbs < 1e-5) and against
+	// M separate MatVecQ8F32 calls; identical bits for every thread count; 0 allocs; stays in bounds
+	// (add it to the parity, thread-count, zero-alloc, guard-page and shape-panic tests from Task 3).
+}
+
+func BenchmarkMatMulQ8F32Transpose(b *testing.B) {
+	// 3072x768, 768x3072 and 768x768 with M=64, 1 and 4 threads, next to M calls of MatVecQ8F32.
+	// Target: about the speed of MatMulF32Transpose, so that 200 tokens through the 105M backbone weights take
+	// about 0.3 s on 4 threads (measured on a cloud Xeon: MatMulF32Transpose 0.26 s, MatVecQ8F32 1.2 s).
+}
+```
+
+```go
+// internal/v3turbo/v3turbo_test.go
+func TestPrefillMatchesTokenByToken(t *testing.T) {
+	// On a tiny synthetic model: prefilling a prompt in batches gives the same last hidden state and KV-cache
+	// as feeding the tokens one at a time (maxAbs < 1e-4), for prompt lengths around the batch size
+	// (1, 63, 64, 65, 130).
+}
+
 func TestTokenizerMatchesEmbeddedGGUF(t *testing.T) {
 	// If .scratch/vieneu-app/engine/q8.gguf exists: load embedded tokenizer.json (419 vocab, 119 merges);
 	// assert special tokens (<|bos|>=1, <|emotion_0|>=8) and Vietnamese IPA phoneme strings encode deterministically
@@ -533,7 +560,8 @@ Expected: FAIL
 - `tokenizer.go`: parse `tokenizer.json` embedded inside GGUF (`model.vocab`, `model.merges`, `added_tokens`), implement exact GPT-2/Qwen ByteLevel mapping + pretokenizer split loop (handling `\s+(?!\S)` in Go without RE2 lookahead) + BPE greedy merge rank pass.
 - Parse embedded `config.json` dynamically (`hidden_size=768`, `num_hidden_layers=12`, `num_attention_heads=12`, `num_key_value_heads=4`, `head_dim=64`, `local_num_hidden_layers=1`, `local_num_attention_heads=8`, `n_vq=16`, `audio_vocab_size=1024`, special token IDs `0..25`).
 - `xvec_proj`: `Linear(192→768)` (`xvec_proj.0`) followed by `LayerNorm(768)` (`xvec_proj.1`).
-- `backbone.go`: pre-allocated KV-cache `[12][maxPos][4][64]`, per-head QK-RMSNorm, half-split RoPE, SwiGLU MLP, `MatVecQ8F32` (for Q8_0 GGUF) or `MatVecF32` (for BF16 GGUF).
+- `backbone.go`: pre-allocated KV-cache `[12][4][maxPos][64]` (`CausalAttnHead` needs one head's positions contiguous), per-head QK-RMSNorm, half-split RoPE, SwiGLU MLP, `MatVecQ8F32` (for Q8_0 GGUF) or `MatVecF32` (for BF16 GGUF) per generated frame.
+- Prompt prefill runs batched, not token by token: up to 64 positions at a time go through each layer with `MatMulQ8F32Transpose` (Q8_0) or `MatMulF32Transpose` (BF16), attention per position and head with `CausalAttnHead` over `[0, pos+1)`, with `ctx.Done()` checked between batches and scratch buffers allocated once. Only the last position needs logits. Reason: one token costs about 6 ms of Q8 linear work (4 threads, cloud Xeon), so a prompt of about 200 tokens fed one by one would take about 1.2 s and miss TTFA ≤ 500 ms.
 - `acoustic.go`: 1-layer local transformer (`slot_pos_emb [17, 768]`, QKV `[2304, 768]`, 8 heads × 96 dim, QK-RMSNorm, SwiGLU `2048`), autoregressive across 16 RVQ slots using `audio_embeddings.0..15 [1024, 768]` (tied output heads).
 - `model.go`: exact VieNeu v3-Turbo prompt layout (matching `VieNeu-TTS-Rust`'s `candle_v3_turbo.rs` token ordering and audio ref code embedding sum); `GenerateFrames` includes short-clip / max-length retry safeguards; `GenerateFramesStream` skips mid-sentence retries and checks `ctx.Done()` before every frame.
 
@@ -541,19 +569,21 @@ Expected: FAIL
 
 Run:
 ```bash
-CGO_ENABLED=0 GOAMD64=v3 GOEXPERIMENT=simd go test ./internal/v3turbo -v
-CGO_ENABLED=1 GOAMD64=v3 GOEXPERIMENT=simd go test -race ./internal/v3turbo -v
+CGO_ENABLED=0 GOAMD64=v3 GOEXPERIMENT=simd go test ./internal/kernels ./internal/v3turbo -v
+CGO_ENABLED=0 go test ./internal/kernels
+CGO_ENABLED=0 GOAMD64=v3 GOEXPERIMENT=simd go test ./internal/kernels -run '^$' -bench 'MatMulQ8F32Transpose|MatVecQ8F32' -benchmem
+CGO_ENABLED=1 GOAMD64=v3 GOEXPERIMENT=simd go test -race ./internal/kernels ./internal/v3turbo -v
 ```
 Verify:
 1. Logit parity (`cosine >= 0.9999`) against reference model dump on the same `q8.gguf` prompt.
 2. Pre-phonemized Vietnamese sentence synthesizes clear 48 kHz speech via `v3turbo` + `moss`.
-3. Measured offline RTF ≤ 0.50 and streaming TTFA ≤ 500 ms / RTF ≤ 0.70 on normal load (tune SIMD kernels / MOSS streaming window here if needed before starting Task 7!).
+3. Measured offline RTF ≤ 0.50 and streaming TTFA ≤ 500 ms / RTF ≤ 0.70 on normal load with the prompt prefill time logged on its own (tune SIMD kernels / MOSS streaming window here if needed before starting Task 7!).
 Expected: PASS
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add internal/v3turbo
+git add internal/kernels internal/v3turbo
 git commit -m "feat(v3turbo): implement pure-Go tokenizer, VieNeu v3-Turbo model, logit parity, and early speed gate"
 ```
 
@@ -644,7 +674,8 @@ git commit -m "feat(g2p): port Vietnamese sea-g2p v0.13.1 with Unicode boundary 
 
 **Files:**
 - Create: `internal/speaker/onnx_weights.go`, `internal/speaker/campplus.go`
-- Test: `internal/speaker/speaker_test.go`
+- Modify: `internal/kernels/conv.go` (add `AvgPool1D`)
+- Test: `internal/speaker/speaker_test.go`, `internal/kernels/kernels_test.go` (`AvgPool1D`)
 
 **Interfaces:**
 - Consumes: `internal/audio` (`TrimSilence`, `ResampleSinc`, `KaldiFbank80`), `internal/kernels` (`Conv1D`, `Conv2D`, `BatchNorm1D`, `BatchNorm2D`, `MatVecF32`, `Pool`).
@@ -652,6 +683,7 @@ git commit -m "feat(g2p): port Vietnamese sea-g2p v0.13.1 with Unicode boundary 
   - `type Encoder struct{ ... }`
   - `func LoadONNX(path string, pool *kernels.Pool) (*Encoder, error)`
   - `func (e *Encoder) Extract(samples []float32, sampleRate int) ([]float32, error)` (trims leading/trailing silence, caps to 30 s, resamples to 16 kHz, returns `[192]float32` speaker embedding)
+  - `AvgPool1D` in `internal/kernels` (fixed-segment average pool of `cam_layer`)
 
 - [ ] **Step 1: Write failing tests in `internal/speaker/speaker_test.go`**
 
@@ -697,7 +729,7 @@ Expected: PASS, cosine ≥ 0.9999.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add internal/speaker
+git add internal/speaker internal/kernels
 git commit -m "feat(speaker): add pure-Go ONNX initializer reader and CAM++ speaker encoder"
 ```
 

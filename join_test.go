@@ -5,6 +5,8 @@ import (
 	"math/rand/v2"
 	"slices"
 	"testing"
+
+	"github.com/duongbui234/vieneu-tts-go/internal/audio"
 )
 
 const ms = sampleRate / 1000
@@ -110,7 +112,7 @@ func TestPausesBetweenChunks(t *testing.T) {
 			[]int{0, 500, 0},
 		},
 	} {
-		got := joinAll(newJoiner(math.MaxInt), c.chunks, whole)
+		got := joinAll(newJoiner(false, 1), c.chunks, whole)
 		if s := silences(got); !near(s, c.want) {
 			t.Errorf("%s: silences of %v ms, want %v", name, s, c.want)
 		}
@@ -133,7 +135,7 @@ func TestJoinsDoNotClick(t *testing.T) {
 	// No zeros are needed before this one, whose tone starts at 0.
 	quiet := slices.Concat(hush(700*ms), loud[55:])
 	for _, next := range [][]float32{loud, quiet} {
-		x := joinAll(newJoiner(math.MaxInt), []chunkAudio{{0, loud}, {insideSentence, next}}, whole)
+		x := joinAll(newJoiner(false, 1), []chunkAudio{{0, loud}, {insideSentence, next}}, whole)
 		for i := 1; i < len(x); i++ {
 			if step := math.Abs(float64(x[i] - x[i-1])); step > 0.02 { // the tone has steps of 0.0144
 				t.Fatalf("a step of %.3f after %d ms", step, i/ms)
@@ -150,7 +152,7 @@ func TestLeadingSilenceIsTrimmed(t *testing.T) {
 	}
 	speech := slices.Concat(hush(580*ms), soft, rest)
 	stream := func() int { return 320 * ms } // four frames
-	for name, j := range map[string]*joiner{"offline": newJoiner(math.MaxInt), "stream": newJoiner(maxStreamLead)} {
+	for name, j := range map[string]*joiner{"offline": newJoiner(false, 1), "stream": newJoiner(true, 1)} {
 		got := joinAll(j, []chunkAudio{{0, speech}}, stream)
 		if want := speech[(580+30-50)*ms:]; !slices.Equal(got, want) {
 			t.Errorf("%s: %d ms are left of %d, want %d", name, len(got)/ms, len(speech)/ms, len(want)/ms)
@@ -158,17 +160,40 @@ func TestLeadingSilenceIsTrimmed(t *testing.T) {
 	}
 
 	// Sound from the start stays as it is.
-	if got := joinAll(newJoiner(math.MaxInt), []chunkAudio{{0, rest}}, stream); !slices.Equal(got, rest) {
+	if got := joinAll(newJoiner(false, 1), []chunkAudio{{0, rest}}, stream); !slices.Equal(got, rest) {
 		t.Error("speech without silence at the start was changed")
 	}
 	// Silence over two chunks is trimmed as one.
-	got := joinAll(newJoiner(math.MaxInt), []chunkAudio{{0, hush(200 * ms)}, {betweenParagraphs, slices.Concat(hush(100*ms), rest)}}, whole)
+	got := joinAll(newJoiner(false, 1), []chunkAudio{{0, hush(200 * ms)}, {betweenParagraphs, slices.Concat(hush(100*ms), rest)}}, whole)
 	if s := silences(got); !near(s, []int{50, 300}) {
 		t.Errorf("silences of %v ms after a silent first chunk", s)
 	}
 
+	// At any speed, the silence of the model counts as it came from the model.
+	for _, speed := range []float64{0.5, 1, 2} {
+		var got [2][]float32
+		for i, j := range []*joiner{newJoiner(false, speed), newJoiner(true, speed)} {
+			scaler, err := audio.NewStreamTimeScaler(sampleRate, speed)
+			if err != nil {
+				t.Fatal(err)
+			}
+			j.begin(0)
+			for part := range slices.Chunk(slices.Concat(hush(750*ms), rest), stream()) {
+				got[i] = append(got[i], j.push(scaler.Push(part))...)
+			}
+			got[i] = append(got[i], j.push(scaler.Flush())...)
+			got[i] = slices.Concat(got[i], j.end(), j.finish())
+		}
+		if s := silences(got[0]); !near(s[:1], []int{50}) {
+			t.Errorf("speed %v: %d ms of silence at the start, want 50", speed, s[0])
+		}
+		if !slices.Equal(got[1], got[0]) {
+			t.Errorf("speed %v: silences of %v ms in a stream, %v as a whole", speed, silences(got[1]), silences(got[0]))
+		}
+	}
+
 	// A stream does not wait forever, and then leaves nothing out.
-	j := newJoiner(maxStreamLead)
+	j := newJoiner(true, 1)
 	j.begin(0)
 	held := 0
 	var out []float32
@@ -184,7 +209,7 @@ func TestLeadingSilenceIsTrimmed(t *testing.T) {
 		t.Errorf("%d samples of %d", len(out), held)
 	}
 	// Nor is short silence lost.
-	if got := joinAll(newJoiner(maxStreamLead), []chunkAudio{{0, hush(100 * ms)}}, whole); len(got) != 100*ms {
+	if got := joinAll(newJoiner(true, 1), []chunkAudio{{0, hush(100 * ms)}}, whole); len(got) != 100*ms {
 		t.Errorf("%d samples of silence, want all", len(got))
 	}
 }
@@ -198,27 +223,39 @@ func TestJoinerIgnoresDivision(t *testing.T) {
 			c := chunkAudio{before: gap(r.IntN(4))}
 			for range r.IntN(4) {
 				part := hush(r.IntN(900 * ms))
-				if r.IntN(2) == 0 {
+				switch r.IntN(4) {
+				case 0, 1:
 					part = tone(r.IntN(300 * ms))
+				case 2: // shorter than a window
+					part = part[:min(len(part), r.IntN(silenceWindow))]
 				}
 				c.samples = append(c.samples, part...)
 			}
 			chunks = append(chunks, c)
 		}
-		lead := []int{maxStreamLead, math.MaxInt}[r.IntN(2)]
-		want := joinAll(newJoiner(lead), chunks, whole)
-		got := joinAll(newJoiner(lead), chunks, func() int { return 1 + r.IntN(400*ms) })
+		stream, speed := r.IntN(2) == 0, 0.5+1.5*r.Float64()
+		want := joinAll(newJoiner(stream, speed), chunks, whole)
+		longest := []int{silenceWindow / 2, 400 * ms}[r.IntN(2)]
+		got := joinAll(newJoiner(stream, speed), chunks, func() int { return 1 + r.IntN(longest) })
 		if !slices.Equal(got, want) {
 			t.Fatalf("%d samples in parts, %d as a whole", len(got), len(want))
 		}
+	}
+
+	// The pause is complete in the middle of the window in which the sound begins.
+	chunks := []chunkAudio{{0, slices.Concat(tone(200*ms), hush(5*ms))}, {insideSentence, slices.Concat(hush(291*ms), tone(200*ms))}}
+	want := joinAll(newJoiner(false, 1), chunks, whole)
+	got := joinAll(newJoiner(false, 1), chunks, func() int { return ms })
+	if !slices.Equal(got, want) {
+		t.Errorf("around such a pause, %d samples in parts, %d as a whole", len(got), len(want))
 	}
 }
 
 // TestJoinerSlicesAreSeparate checks that the receiver may change what it got.
 func TestJoinerSlicesAreSeparate(t *testing.T) {
 	chunks := []chunkAudio{{0, tone(300 * ms)}, {insideSentence, tone(300 * ms)}}
-	want := joinAll(newJoiner(maxStreamLead), chunks, whole)
-	j := newJoiner(maxStreamLead)
+	want := joinAll(newJoiner(true, 1), chunks, whole)
+	j := newJoiner(true, 1)
 	var got []float32
 	take := func(x []float32) {
 		got = append(got, x...)

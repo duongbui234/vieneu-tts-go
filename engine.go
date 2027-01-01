@@ -266,10 +266,7 @@ func (e *Engine) synthesize(ctx context.Context, req Request, stream bool, emit 
 
 		s := &session{
 			e: e, opts: opts, refCodes: voice.prompt(), speakerEmb: voice.SpeakerEmb,
-			scaler: scaler, joiner: newJoiner(math.MaxInt), emit: emit,
-		}
-		if stream {
-			s.joiner = newJoiner(maxStreamLead)
+			scaler: scaler, joiner: newJoiner(stream, speed), emit: emit,
 		}
 		for i, p := range passages {
 			if err := s.speak(ctx, i, p, stream); err != nil {

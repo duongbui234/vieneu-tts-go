@@ -1,0 +1,13 @@
+name: i7
+on: push
+permissions: {contents: read}
+jobs:
+  i7:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with: {go-version: 1.27.5, cache: false}
+      - run: |
+          git clone -q https://github.com/duongbui234/vieneu-tts-go /tmp/src; cp probe/do-may-i7.sh /tmp/; cd /tmp/src; bash /tmp/do-may-i7.sh > /tmp/o 2>&1 || echo "OUT exit $?"; grep -v '%' /tmp/o | sed 's/^/OUT /'; git status --short | sed 's/^/OUT git /'

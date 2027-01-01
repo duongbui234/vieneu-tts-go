@@ -1,5 +1,5 @@
 name: readme
-on: push
+on: workflow_dispatch
 permissions: {contents: read}
 concurrency: {group: readme, cancel-in-progress: true}
 jobs:

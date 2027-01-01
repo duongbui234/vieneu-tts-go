@@ -15,13 +15,29 @@ import (
 )
 
 // ErrAssetMissing reports a file or directory that is not on the local disk.
-type ErrAssetMissing struct{ Name, Path string }
-
-func (e *ErrAssetMissing) Error() string {
-	return fmt.Sprintf("vieneu: %s not found at %s; call vieneu.Download or run `vieneu download`", e.Name, e.Path)
+type ErrAssetMissing struct {
+	Name, Path string
+	Override   bool // whether the caller gave the path, which no download changes
 }
 
-// Is matches any *ErrAssetMissing whose set fields are equal, so
+func (e *ErrAssetMissing) Error() string {
+	advice := "check the path"
+	if !e.Override {
+		advice = downloadAdvice(e.Name)
+	}
+	return fmt.Sprintf("vieneu: %s not found at %s; %s", e.Name, e.Path, advice)
+}
+
+// downloadAdvice says how to get a file that is missing or damaged.
+func downloadAdvice(name string) string {
+	option := ""
+	if name == speakerEncoderSpec.ID {
+		option = " with IncludeSpeakerEncoder"
+	}
+	return "call vieneu.Download" + option + " or run `vieneu download`"
+}
+
+// Is matches any *ErrAssetMissing whose set names and paths are equal, so
 // errors.Is(err, &ErrAssetMissing{}) matches every missing asset.
 func (e *ErrAssetMissing) Is(target error) bool {
 	t, ok := target.(*ErrAssetMissing)
@@ -98,7 +114,7 @@ func resolve(ctx context.Context, opts ResolveOptions, set assetSet) (Paths, err
 		if o.path == "" {
 			continue
 		}
-		if _, err := checkExists(o.name, o.path, o.dir); err != nil {
+		if _, err := checkOverride(o.name, o.path, o.dir); err != nil {
 			return Paths{}, err
 		}
 	}
@@ -137,7 +153,7 @@ func ResolveSpeakerEncoder(ctx context.Context, opts ResolveOptions) (string, er
 
 func resolveSpeakerEncoder(ctx context.Context, opts ResolveOptions, spec AssetSpec) (string, error) {
 	if path := opts.SpeakerEncoderPath; path != "" {
-		if _, err := checkExists(spec.ID, path, false); err != nil {
+		if _, err := checkOverride(spec.ID, path, false); err != nil {
 			return "", err
 		}
 		return path, nil
@@ -162,10 +178,20 @@ func ensurePinned(ctx context.Context, home string, spec AssetSpec, download boo
 	case download && (wrongSize || errors.Is(err, &ErrAssetMissing{})):
 		return fetchAsset(ctx, home, spec, nil)
 	case wrongSize:
-		return fmt.Errorf("vieneu: %s at %s has the wrong size: got %d bytes, want %d; call vieneu.Download or run `vieneu download`",
-			spec.ID, path, info.Size(), spec.Size)
+		return fmt.Errorf("vieneu: %s at %s has the wrong size: got %d bytes, want %d; %s",
+			spec.ID, path, info.Size(), spec.Size, downloadAdvice(spec.ID))
 	}
 	return err
+}
+
+// checkOverride checks a path that the caller gave.
+func checkOverride(name, path string, wantDir bool) (fs.FileInfo, error) {
+	info, err := checkExists(name, path, wantDir)
+	var missing *ErrAssetMissing
+	if errors.As(err, &missing) {
+		missing.Override = true
+	}
+	return info, err
 }
 
 func checkExists(name, path string, wantDir bool) (fs.FileInfo, error) {

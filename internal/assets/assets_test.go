@@ -133,6 +133,38 @@ func TestResolveOfflineReturnsErrAssetMissing(t *testing.T) {
 	}
 }
 
+// TestAdviceForMissingFiles checks that the advice helps: only cached files come with a
+// download, and that of the speaker encoder is an option.
+func TestAdviceForMissingFiles(t *testing.T) {
+	home := t.TempDir()
+	gone := filepath.Join(home, "gone")
+	core := func(opts ResolveOptions) error { _, err := Resolve(context.Background(), opts); return err }
+	encoder := func(opts ResolveOptions) error {
+		_, err := ResolveSpeakerEncoder(context.Background(), opts)
+		return err
+	}
+	for name, c := range map[string]struct {
+		err    error
+		advice string
+	}{
+		"model":         {core(ResolveOptions{Home: home}), "; call vieneu.Download or run `vieneu download`"},
+		"encoder":       {encoder(ResolveOptions{Home: home}), "; call vieneu.Download with IncludeSpeakerEncoder or run `vieneu download`"},
+		"own model":     {core(ResolveOptions{Home: home, ModelPath: gone}), "; check the path"},
+		"own dict":      {core(ResolveOptions{Home: home, DictPath: gone}), "; check the path"},
+		"own voices":    {core(ResolveOptions{Home: home, VoicesDir: gone}), "; check the path"},
+		"own encoder":   {core(ResolveOptions{Home: home, SpeakerEncoderPath: gone}), "; check the path"},
+		"own encoder 2": {encoder(ResolveOptions{Home: home, SpeakerEncoderPath: gone}), "; check the path"},
+	} {
+		if !errors.Is(c.err, &ErrAssetMissing{}) || !strings.HasSuffix(c.err.Error(), c.advice) {
+			t.Errorf("%s: got %v, want ErrAssetMissing with %q", name, c.err, c.advice)
+		}
+	}
+	writeFile(t, speakerEncoderSpec.pathIn(home), []byte("short"))
+	if err := encoder(ResolveOptions{Home: home}); err == nil || !strings.Contains(err.Error(), "IncludeSpeakerEncoder") {
+		t.Errorf("a damaged encoder: %v", err)
+	}
+}
+
 func TestDownloadVerifiesSHA256AndRejectsCorruption(t *testing.T) {
 	good, bad := []byte("valid bytes"), []byte("wrong bytes")
 	mux := http.NewServeMux()

@@ -230,7 +230,9 @@ func engineFlags(flags *flag.FlagSet) *vieneu.Options {
 // openEngine loads the model. A build without SIMD gets a warning from the engine.
 func (a *app) openEngine(ctx context.Context, opts *vieneu.Options) (engine, error) {
 	e, err := a.open(ctx, *opts)
-	if errors.Is(err, vieneu.ErrAssetMissing) && (opts.Home != "" || opts.ModelVariant != "") {
+	// For a path of --model and the like, the advice is another one.
+	toDownload := errors.Is(err, vieneu.ErrAssetMissing) && strings.HasSuffix(err.Error(), "`vieneu download`")
+	if toDownload && (opts.Home != "" || opts.ModelVariant != "") {
 		err = fmt.Errorf("%w with the same --model-dir and --variant", err)
 	}
 	return e, err

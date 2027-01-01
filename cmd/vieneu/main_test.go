@@ -494,6 +494,7 @@ func TestStream(t *testing.T) {
 
 func TestFailures(t *testing.T) {
 	missing := fmt.Errorf("%w; call vieneu.Download or run `vieneu download`", vieneu.ErrAssetMissing)
+	wrongPath := fmt.Errorf("%w; check the path", vieneu.ErrAssetMissing)
 	for name, c := range map[string]struct {
 		openErr, err error
 		args         string
@@ -501,6 +502,7 @@ func TestFailures(t *testing.T) {
 	}{
 		"no model":      {missing, nil, "voices", []string{"run `vieneu download`"}},
 		"other home":    {missing, nil, "speak a --model-dir D", []string{"run `vieneu download`", "the same --model-dir and --variant"}},
+		"wrong path":    {wrongPath, nil, "speak a --model-dir D --model x", []string{"; check the path\n"}},
 		"unknown voice": {nil, fmt.Errorf("%w %q", vieneu.ErrUnknownVoice, "x"), "stream a --voice x", []string{`vieneu: unknown voice "x"`, "`vieneu voices`"}},
 		"no clip":       {nil, nil, "clone --name me none.wav", []string{"none.wav"}},
 		"port in use":   {nil, nil, "serve --addr 127.0.0.1:99999", []string{"99999"}},

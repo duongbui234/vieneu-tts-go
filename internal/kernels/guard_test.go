@@ -74,15 +74,24 @@ func TestKernelsStayInBounds(t *testing.T) {
 		}
 	}
 
-	q8, x := randQ8(rng, 3, 64), randVec(rng, 64, 1)
+	const rows, cols, tokens = 5, 64, 3
+	q8, x := randQ8(rng, rows, cols), randVec(rng, tokens*cols, 1)
 	bytes := atGuard(t, make([]float32, len(q8.Qs)*8))
 	qs := unsafe.Slice((*[32]int8)(unsafe.Pointer(&bytes[0])), len(q8.Qs))
 	copy(qs, q8.Qs)
-	guarded := &gguf.Q8Matrix{Rows: 3, Cols: 64, Blocks: 2, Scales: atGuard(t, q8.Scales), Qs: qs}
-	want, got := make([]float32, 3), atGuard(t, make([]float32, 3))
-	MatVecQ8F32(nil, q8, x, want)
-	MatVecQ8F32(nil, guarded, atGuard(t, x), got)
+	guarded := &gguf.Q8Matrix{Rows: rows, Cols: cols, Blocks: cols / 32, Scales: atGuard(t, q8.Scales), Qs: qs}
+	want, got := make([]float32, rows), atGuard(t, make([]float32, rows))
+	MatVecQ8F32(nil, q8, x[:cols], want)
+	MatVecQ8F32(nil, guarded, atGuard(t, x[:cols]), got)
 	if !slices.Equal(got, want) {
 		t.Errorf("MatVecQ8F32: got %v, want %v", got, want)
+	}
+	for m := 1; m <= tokens; m++ {
+		want, got := make([]float32, m*rows), atGuard(t, make([]float32, m*rows))
+		MatMulQ8F32Transpose(nil, x[:m*cols], m, q8, want)
+		MatMulQ8F32Transpose(nil, atGuard(t, x[:m*cols]), m, guarded, got)
+		if !slices.Equal(got, want) {
+			t.Errorf("MatMulQ8F32Transpose M=%d: got %v, want %v", m, got, want)
+		}
 	}
 }

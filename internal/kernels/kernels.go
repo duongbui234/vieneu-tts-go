@@ -25,6 +25,7 @@ import (
 //	keepNaN                              replaces what fastExp returned by NaN
 //	                                     where its argument is NaN
 //	q8Dot2                               multiplies two Q8_0 rows by a vector
+//	dequantize                           converts Q8_0 blocks to float32
 //	endVec                               ends vector code before scalar float
 //	                                     code, on every path
 //
@@ -86,6 +87,66 @@ func q8Rows(w *gguf.Q8Matrix, x, y []float32, lo, hi int) {
 		s := min(r+1, hi-1) // the last row of an odd number is computed twice
 		y[r], y[s] = q8Dot2(w.Qs[r*n:][:n], w.Qs[s*n:][:n], w.Scales[r*n:][:n], w.Scales[s*n:][:n], x)
 	}
+}
+
+// MatMulQ8F32Transpose computes y[M,Rows] = x[M,Cols] * w^T. y must not overlap x.
+func MatMulQ8F32Transpose(p *Pool, x []float32, M int, w *gguf.Q8Matrix, y []float32) {
+	n := w.Rows * w.Blocks
+	if M < 0 || w.Cols != 32*w.Blocks || len(w.Scales) != n || len(w.Qs) != n || len(x) != M*w.Cols || len(y) != M*w.Rows {
+		badShape("MatMulQ8F32Transpose", M, w.Rows, w.Cols, len(w.Scales), len(w.Qs), len(x), len(y))
+	}
+	if M == 1 {
+		MatVecQ8F32(p, w, x, y)
+		return
+	}
+	if !p.worthwhile(M * w.Rows * w.Cols) {
+		q8MulRows(x, M, w, y, 0, w.Rows)
+		return
+	}
+	p.runRowJob(rowJob{
+		run: func(j *rowJob, lo, hi int) { q8MulRows(j.x, j.m, j.q8, j.y, lo, hi) },
+		n:   w.Rows, q8: w, x: x, y: y, m: M,
+	})
+}
+
+// q8MulRows computes the columns [lo, hi) of y = x * w^T for m rows of x, lo and
+// hi being as for mulRows. Converting the weights to float32 takes longer than
+// multiplying by them, so it converts a strip of rowGroup rows once, for all
+// rows of x.
+func q8MulRows(x []float32, m int, w *gguf.Q8Matrix, y []float32, lo, hi int) {
+	// Longer rows are done in parts. A strip then stays in the L1 cache, with 24
+	// KB for AVX2, and rounding errors stay small even without vectors.
+	const maxLen = 192 * width
+	var buf [rowGroup*maxLen + 16]float32
+	// Aligned to 64 bytes, as loads that straddle cache lines cost about 10%.
+	strip := buf[-uintptr(start(buf[:]))/4%16:]
+	var sums [2][rowGroup]float32
+	n, k := w.Rows, w.Cols
+	for c := lo; c < hi; c += rowGroup {
+		rows := min(rowGroup, n-c)
+		for from := 0; from < k; from += maxLen {
+			size := min(maxLen, k-from)
+			for i := range rows {
+				b := (c+i)*w.Blocks + from/32
+				dequantize(w.Qs[b:][:size/32], w.Scales[b:][:size/32], strip[i*size:][:size])
+			}
+			row := func(i int) []float32 { return strip[min(i, rows-1)*size:][:size] }
+			w0, w1, w2, w3 := row(0), row(1), row(2), row(3)
+			for i := 0; i < m; i += 2 {
+				pair := min(2, m-i) // the last row of an odd number is computed twice
+				dot2x4(x[i*k+from:][:size], x[(i+pair-1)*k+from:][:size], w0, w1, w2, w3, &sums[0], &sums[1])
+				for t := range pair {
+					dst := y[(i+t)*n+c:][:rows]
+					if from == 0 {
+						copy(dst, sums[t][:])
+					} else {
+						Axpy(dst, sums[t][:rows], 1)
+					}
+				}
+			}
+		}
+	}
+	endVec()
 }
 
 // MatVecF32 computes y = w * x. y must not overlap x.

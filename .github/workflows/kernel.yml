@@ -1,0 +1,29 @@
+name: kernel
+on: {push: {branches: [claude/project-thread-3m3sp6]}}
+permissions: {contents: read}
+concurrency: {group: kernel, cancel-in-progress: true}
+jobs:
+  kernel:
+    strategy: {fail-fast: false, matrix: {os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env: {CGO_ENABLED: 0, GOEXPERIMENT: simd}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with: {go-version-file: go.mod, cache: false}
+      - if: runner.arch == 'X64'
+        run: echo GOAMD64=v3 >> $GITHUB_ENV
+      - run: go vet ./internal/kernels && go test ./internal/kernels
+      - if: always()
+        run: GOEXPERIMENT= go test ./internal/kernels
+      - if: always()
+        run: CGO_ENABLED=1 go test -race ./internal/kernels
+      - if: always()
+        run: (lscpu || sysctl -n machdep.cpu.brand_string hw.ncpu) | head -20
+      - if: always()
+        run: go test ./internal/kernels -run '^$' -bench 'MatMulQ8F32Transpose' -benchtime 0.3s -count 3
+      - if: always()
+        run: go test ./internal/kernels -run '^$' -bench 'Prefill200/(batched|f32|matvec)' -benchtime 3x -count 2
+      - if: always()
+        run: go test ./internal/kernels -run '^$' -bench 'Prefill200/small' -benchtime 0.1s -count 3

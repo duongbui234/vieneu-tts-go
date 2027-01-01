@@ -60,3 +60,13 @@ func q8Dot2(q0, q1 [][32]int8, s0, s1, x []float32) (y0, y1 float32) {
 	}
 	return y0, y1
 }
+
+// dequantize computes the values of Q8_0 blocks.
+func dequantize(q [][32]int8, scales, dst []float32) {
+	for b := range q {
+		s, d := scales[b], (*[32]float32)(dst[32*b:])
+		for i, v := range q[b] {
+			d[i] = float32(v) * s
+		}
+	}
+}

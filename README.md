@@ -29,18 +29,20 @@ CGO_ENABLED=0 GOEXPERIMENT=simd go install github.com/duongbui234/vieneu-tts-go/
 
 Phải có các biến này, vì Go chỉ dùng lệnh vector của bộ xử lý (AVX2, NEON) khi build với chúng. Nếu chỉ gọi `go get` rồi `go build` như thường, chương trình vẫn chạy nhưng chậm hơn nhiều lần và ghi một cảnh báo khi mở model. Trong thư viện, đặt `Options{RequireSIMD: true}` nếu muốn nó báo lỗi thay vì chạy chậm. `CGO_ENABLED=0` cho một file chạy độc lập, không cần libc.
 
-Build từ mã nguồn thì `make` tự chọn đúng các biến:
+Build từ mã nguồn thì `make` tự chọn đúng các biến, và ghi ra file `vieneu-tts-go/vieneu`:
 
 ```sh
 git clone https://github.com/duongbui234/vieneu-tts-go
-make -C vieneu-tts-go build    # ra file vieneu-tts-go/vieneu
+make -C vieneu-tts-go build
 ```
 
 ## Lệnh
 
+`vieneu download` tải model, từ điển và các giọng, khoảng 280 MB, chỉ cần một lần. `vieneu voices` in danh sách giọng.
+
 ```sh
-vieneu download    # tải model, từ điển và các giọng, khoảng 280 MB, chỉ cần một lần
-vieneu voices      # danh sách giọng
+vieneu download
+vieneu voices
 
 vieneu speak "Xin chào các bạn." --out chao.wav
 
@@ -67,21 +69,30 @@ Chỉ nhân bản giọng của người đã đồng ý. `vieneu help` và `vie
 
 ## Server
 
+Lệnh sau chạy server ở nền. Cũng có thể bỏ dấu `&` và mở một terminal khác cho các lệnh còn lại.
+
 ```sh
-vieneu serve &    # hoặc bỏ dấu & và mở một terminal khác cho các lệnh dưới
+vieneu serve &
 curl -s --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:8080/health
 ```
 
+WAV, trả về khi đã đọc xong:
+
 ```sh
-# WAV, trả về khi đã đọc xong
 curl -s http://127.0.0.1:8080/v1/audio/speech -H "Content-Type: application/json" \
   -d '{"input": "Xin chào các bạn.", "voice": "xuan_vinh"}' -o server.wav
+```
 
-# PCM như của vieneu stream, trả về dần trong lúc đọc
+PCM như của `vieneu stream`, trả về dần trong lúc đọc:
+
+```sh
 curl -s http://127.0.0.1:8080/v1/audio/speech -H "Content-Type: application/json" \
   -d '{"input": "Xin chào các bạn.", "voice": "xuan_vinh", "response_format": "pcm"}' -o server.pcm
+```
 
-# Nhân bản giọng, rồi xem danh sách giọng
+Nhân bản giọng, rồi xem danh sách giọng:
+
+```sh
 curl -s http://127.0.0.1:8080/v1/voices/clone -F name=giong-web -F file=@mau.wav
 curl -s http://127.0.0.1:8080/v1/voices
 ```
@@ -97,15 +108,24 @@ Server đọc lần lượt từng yêu cầu, các yêu cầu khác chờ. Quá
 
 Server không có xác thực, không có CORS, và mặc định chỉ máy này gọi được. Để máy khác trong mạng gọi được, chạy `vieneu serve --addr 0.0.0.0:8080`, nhưng khi đó ai tới được địa chỉ này cũng dùng được.
 
-Yêu cầu phải gửi tới địa chỉ IP, `localhost` hoặc tên trong `--addr`. Tên khác bị từ chối với lỗi 403, vì một trang web có thể trỏ tên miền của nó về máy bạn rồi gọi server qua trình duyệt của bạn. Muốn gọi bằng tên máy, tên container hoặc qua proxy giữ nguyên tên miền thì cho phép tên đó, và có thể lặp lại cờ này: `vieneu serve --allow-host may-toi --allow-host tts.example.com`.
+Yêu cầu phải gửi tới địa chỉ IP, `localhost`, tên có đuôi `.localhost` hoặc tên trong `--addr`; không có header `Host` cũng được. Tên khác bị từ chối với lỗi 403, vì một trang web có thể trỏ tên miền của nó về máy bạn rồi gọi server qua trình duyệt của bạn. Muốn gọi bằng tên máy, tên container hoặc tên miền của một proxy thì cho phép tên đó, và có thể lặp lại cờ này: `vieneu serve --allow-host may-toi --allow-host tts.example.com`.
+
+Với nginx, nên gửi tiếp tên miền như dưới đây và chạy server với `--allow-host tts.example.com`:
 
 ```text
-# nginx: chạy được ngay, vì nó gửi địa chỉ của server
-proxy_pass http://127.0.0.1:8080;
-
-# nginx có thêm dòng này, hoặc Caddy: cần --allow-host tts.example.com
-proxy_set_header Host $host;
+server {
+    listen 80;
+    server_name tts.example.com;
+    client_max_body_size 25m;
+    proxy_read_timeout 30m;
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+        proxy_set_header Host $host;
+    }
+}
 ```
+
+Nếu thiếu dòng `Host`, nginx gửi địa chỉ của server thay cho tên miền. Khi đó chương trình vẫn gọi được, nhưng trang web mở bằng `http://` qua nginx bị lỗi 403 khi gửi POST, và việc kiểm tra tên ở trên không còn tác dụng. Hai giới hạn kia mặc định là 1 MB và 60 giây, quá nhỏ cho đoạn ghi âm và cho bài dài trả về WAV. Caddy tự gửi tiếp tên miền, nên chỉ cần `--allow-host`.
 
 `go doc ./cmd/vieneu` trong mã nguồn mô tả đầy đủ HTTP API.
 
@@ -181,15 +201,22 @@ Ví dụ đầy đủ nằm trong [example_test.go](example_test.go). Tài liệ
 
 ## Tốc độ
 
-Tất cả chạy bằng CPU. RTF là số giây tính toán cho mỗi giây tiếng nói, dưới 1 là nhanh hơn người nghe.
+Tất cả chạy bằng CPU. RTF là số giây tính toán cho mỗi giây tiếng nói, dưới 1 là tạo nhanh hơn phát.
 
 | Máy | Đo gì | RTF | Tiếng đầu tiên |
 | --- | --- | --- | --- |
 | Intel Core i7-12700H, commit ed140fb | một câu | 0,142 | |
 | như trên | một câu, stream | 0,153 | 136 ms |
-| GitHub runner 4 CPU, x64 và ARM64 | bài dài | 0,25 đến 0,29 | |
-| như trên | một câu, qua HTTP | | 0,20 đến 0,23 giây |
-| như trên | một đoạn 240 ký tự, qua HTTP | | 0,57 đến 0,64 giây |
+| GitHub runner 4 CPU, ARM64 đến x64, commit 02ca94f | bài 27 giây | 0,25 đến 0,31 | |
+| như trên | bài 27 giây, stream | 0,25 đến 0,32 | |
+| như trên | một câu, stream | | 161 đến 209 ms |
+| như trên | một đoạn 246 ký tự, stream | | 515 đến 753 ms |
+| Máy Mac ảo 3 CPU, commit 02ca94f | bài 27 giây | 0,38 | |
+| như trên | bài 27 giây, stream | 0,40 | |
+| như trên | một câu, stream | | 193 ms |
+| như trên | một đoạn 246 ký tự, stream | | 867 ms |
+
+Số của GitHub runner và máy Mac ảo lấy từ một lần chạy test ngày 2/1/2027. Trên i7-12700H chưa đo đoạn 246 ký tự.
 
 RAM khoảng 650 đến 720 MB.
 
@@ -205,7 +232,7 @@ RAM khoảng 650 đến 720 MB.
 
 ## Thử nghiệm và phát triển
 
-`make test` chạy test với lệnh vector, `make test-scalar` chạy không có chúng, `make test-race` tìm data race (cần trình biên dịch C), `make bench` đo tốc độ từng phần. Các test này không cần model.
+`make test` chạy test với lệnh vector, `make test-scalar` chạy không có chúng, `make test-race` tìm data race (cần trình biên dịch C), `make bench` đo tốc độ từng phần. Các test này không cần model. Nhưng khi máy đã có model thì các test với model thật cũng chạy theo, nên lâu hơn. `make test-scalar` bỏ qua những test đọc cả bài với model thật, vì ở đó chúng chậm hơn nhiều lần; đặt `VIENEU_TEST_OUT` là một thư mục nếu vẫn muốn chạy và nghe kết quả.
 
 Khi đã có model (`vieneu download`), lệnh sau chạy cả quá trình từ văn bản đến tiếng nói, stream và nhân bản giọng, rồi in số đo cạnh mục tiêu:
 

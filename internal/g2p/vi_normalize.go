@@ -295,6 +295,10 @@ var (
 
 // protect reads addresses, paths and some exceptions, and hides them from the
 // later stages.
+//
+// As upstream, a mail address inside another address is lost. It is hidden first, then
+// the name of its mask is read as a part of the address around it, so that
+// "https://vidu.vn/dat-lai?email=vidu@vidu.vn" ends in "email equals maskaaaamask".
 func (s sentence) protect(text string, hidden *masks) string {
 	text = reEnglishToken().replaceAllFunc(text, func(c *captures) string { return hidden.hide(toLower(c.text(0))) })
 	text = reMail().replaceAllFunc(text, func(c *captures) string { return hidden.hide(s.readMails(c.text(0))) })

@@ -10,7 +10,7 @@ import (
 // text that may have cues for laughing and sighing in it.
 
 // A Pipeline turns text into phonemes. It is safe for concurrent use, except Close.
-type Pipeline struct{ dict *Dict }
+type Pipeline struct{ dict *Dict } // nil after Close
 
 // NewPipeline opens the dictionary of sea-g2p v0.13.1, which is sea_g2p.bin, and makes
 // everything ready, so that the first text is not read slower than the next ones.
@@ -23,8 +23,25 @@ func NewPipeline(dictPath string) (*Pipeline, error) {
 	return &Pipeline{dict}, nil
 }
 
-// Close lets go of the dictionary. The Pipeline must not be used after that.
-func (p *Pipeline) Close() error { return p.dict.Close() }
+// Close lets go of the dictionary. Normalize and Phonemize panic after that, and Close
+// itself does nothing.
+func (p *Pipeline) Close() error {
+	if p.dict == nil {
+		return nil
+	}
+	err := p.dict.Close()
+	p.dict = nil
+	return err
+}
+
+// open returns the dictionary. Without it a text would still become phonemes, but
+// nonsense, as all words would be unknown.
+func (p *Pipeline) open() *Dict {
+	if p.dict == nil {
+		panic("g2p: the Pipeline is used after Close")
+	}
+	return p.dict
+}
 
 var (
 	// A cue, or anything else in brackets, or a cue as the model knows it.
@@ -75,9 +92,10 @@ func isPythonSpace(r rune) bool { return unicode.IsSpace(r) || 0x1c <= r && r <=
 // a text with anything in brackets is normalized in parts, and what is in brackets
 // stays as it is if it is no cue.
 func (p *Pipeline) Normalize(text string) string {
+	dict := p.open()
 	text = strings.ToValidUTF8(text, "\ufffd")
 	if !hasCues(text) {
-		return normalize(text, p.dict, false)
+		return normalize(text, dict, false)
 	}
 	var parts []string
 	for _, f := range fragments(text) {
@@ -85,7 +103,7 @@ func (p *Pipeline) Normalize(text string) string {
 		if f.other {
 			part = f.text
 		} else if part == "" {
-			part = normalize(f.text, p.dict, false)
+			part = normalize(f.text, dict, false)
 		}
 		if part != "" {
 			parts = append(parts, part)
@@ -97,15 +115,16 @@ func (p *Pipeline) Normalize(text string) string {
 // Phonemize returns the phonemes of text, as the model was trained on them: cues are
 // kept as tokens with a space before them, and the end is that of PuncNorm.
 func (p *Pipeline) Phonemize(text string) string {
+	dict := p.open()
 	text = strings.ToValidUTF8(text, "\ufffd")
 	if !hasCues(text) {
-		return p.dict.phonemes(normalize(text, p.dict, true))
+		return dict.phonemes(normalize(text, dict, true))
 	}
 	var b strings.Builder
 	for _, f := range fragments(text) {
 		part := f.token
 		if part == "" {
-			part = p.dict.phonemes(normalize(f.text, p.dict, false))
+			part = dict.phonemes(normalize(f.text, dict, false))
 		}
 		if part == "" {
 			continue

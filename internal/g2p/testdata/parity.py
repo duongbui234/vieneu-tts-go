@@ -5,11 +5,15 @@
 # VIENEU the folder with vieneu_utils of the package vieneu 3.9.2. The texts under
 # "own" and "raw" are read from the old JSON file, so add a text there, with empty
 # strings for the answers, to have it answered.
-import ast, glob, hashlib, json, os, re, struct, sys
+import ast, glob, hashlib, importlib.metadata, json, os, re, struct, sys
 
 import sea_g2p
 
 SEA_G2P, VIENEU, OUT = sys.argv[1:]
+DICTIONARY = os.path.join(os.path.dirname(sea_g2p.__file__), "sea_g2p.bin")
+assert importlib.metadata.version("sea-g2p") == "0.13.1"
+with open(DICTIONARY, "rb") as f:
+    assert hashlib.file_digest(f, "sha256").hexdigest() == "4346e690d0711ebc5231e7a42c5c88aaf6e40377e894b4617c018fd81c6f4096"
 sys.path.insert(0, VIENEU)
 from vieneu_utils import phonemize_text as vieneu
 
@@ -42,7 +46,7 @@ def answer(text):
 
 
 def read_dictionary():
-    data = open(os.path.join(os.path.dirname(sea_g2p.__file__), "sea_g2p.bin"), "rb").read()
+    data = open(DICTIONARY, "rb").read()
     counts, starts = struct.unpack_from("<3I", data, 8), struct.unpack_from("<3I", data, 20)
     numbers = lambda start, n: struct.unpack_from(f"<{n}I", data, start)
     offsets = numbers(starts[0], counts[0])

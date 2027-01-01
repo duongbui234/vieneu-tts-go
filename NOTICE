@@ -27,9 +27,15 @@ nguồn gốc lúc dùng, không nằm trong repo.
 3. sea-g2p (Apache License 2.0)
    https://github.com/pnnbao97/sea-g2p
    Chuẩn hoá văn bản, chuyển chữ thành âm và từ điển sea_g2p.bin. internal/g2p
-   là bản viết lại bằng Go theo mã gốc v0.13.1; các danh sách từ trong
-   internal/g2p/data là của dự án này. Trong internal/g2p/testdata có các câu lấy
-   từ test của dự án này và khoảng 3.300 từ trích từ từ điển, chỉ dùng để test.
+   là bản viết lại bằng Go theo mã gốc v0.13.1. Các danh sách từ trong
+   internal/g2p/data lấy từ mã gốc này. Theo ghi chú ở đầu file gốc:
+   - en_top_words.txt sinh từ google-10000-english; script của dự án gốc có
+     thêm một số từ và tên thương hiệu phổ biến ở Việt Nam.
+   - vi_top_syllables.txt sinh từ bảng tần suất vi_50k.
+   - vi_bigrams.txt sinh từ Viet74K.
+   - vi_brands.tsv là bảng của dự án này.
+   Trong internal/g2p/testdata có các câu lấy từ test của dự án này và 3.446 từ
+   trích từ từ điển, chỉ dùng để test.
 
 4. 3D-Speaker, CAM++ (Apache License 2.0)
    https://github.com/modelscope/3D-Speaker

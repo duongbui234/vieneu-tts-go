@@ -1,10 +1,13 @@
 package g2p
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"os"
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -341,6 +344,28 @@ func TestDetectLanguage(t *testing.T) {
 	}
 }
 
+// TestMailInAddress pins what sea-g2p does, which is hardly meant: it reads the name
+// of the mask for the mail out loud. See protect.
+func TestMailInAddress(t *testing.T) {
+	checkReadings(t, func(s string) string { return normalize(s, nil, false) }, [][2]string{
+		{"https://vidu.vn/dat-lai?email=vidu@vidu.vn", "https colon slash slash vidu dot <en>v n</en> slash dat dash lai question mark email equals maskaaaamask"},
+		{"Xem https://vidu.vn/dat-lai?email=vidu@vidu.vn nhé", "xem hát tê tê phê ét hai chấm gạch chéo gạch chéo vi du chấm vê nờ gạch chéo dat gạch nối lai hỏi chấm email bằng mask aaa am ask nhé"},
+	})
+}
+
+// TestLongWordsAround has words so long that one would not want to look at them for
+// each date. Still, the words behind them count, as in sea-g2p.
+func TestLongWordsAround(t *testing.T) {
+	long, marks := strings.Repeat("好", 400), strings.Repeat("(", 1200)
+	checkReadings(t, func(s string) string { return normalize(s, nil, false) }, [][2]string{
+		{"sinh nhật " + long + " 5/3", "sinh nhật ngày năm tháng ba"},
+		{"sinh nhật " + long + "5/3", "sinh nhật ngày năm tháng ba"},
+		{"5/3 " + long + " sinh nhật", "ngày năm tháng ba sinh nhật"},
+		{"2-9 năm " + long + " nay", "hai đến chín năm nay"},
+		{"tháng " + marks + " 1.1800", "tháng tháng một năm một nghìn tám trăm"},
+	})
+}
+
 func TestMasks(t *testing.T) {
 	// More spans than digits, and than restore takes one by one.
 	in := "ở " + strings.Repeat("a@b.vn, ", 1200) + "maskjjjjmask"
@@ -399,22 +424,98 @@ func TestSyllableScore(t *testing.T) {
 	}
 }
 
-func TestWordLists(t *testing.T) {
-	if n := len(englishWords()); n != 9996 {
-		t.Errorf("%d English words", n)
+// TestTables compares every table and word list with the one in the source of sea-g2p,
+// by the checksums that testdata/tables.py took there.
+func TestTables(t *testing.T) {
+	words := func(words wordSetOf) map[string]string {
+		entries := map[string]string{}
+		for w := range words {
+			entries[w] = ""
+		}
+		return entries
 	}
-	if n := len(topSyllables()); n != 906 {
-		t.Errorf("%d syllables", n)
+	signs := func(table map[rune]string) map[string]string {
+		entries := map[string]string{}
+		for sign, reading := range table {
+			entries[string(sign)] = reading
+		}
+		return entries
+	}
+	pairs := map[string]string{}
+	for first, seconds := range syllablePairs() {
+		for _, second := range strings.Fields(seconds) {
+			pairs[first+" "+second] = ""
+		}
+	}
+	tables := map[string]map[string]string{
+		"letterNames":        letterNames,
+		"viLetters":          words(setOf(strings.Join(strings.Split(viLetters, ""), " "))),
+		"measureUnits":       measureUnits,
+		"currencyUnits":      currencyUnits,
+		"currencySymbols":    currencySymbols,
+		"chemicalElements":   words(chemicalElements),
+		"expansions":         expansions,
+		"fixedReadings":      fixedReadings,
+		"wordAcronyms":       words(wordAcronyms),
+		"englishAcronyms":    words(englishAcronyms),
+		"vietnameseAcronyms": words(vietnameseAcronyms),
+		"englishPairs":       words(englishPairs),
+		"domainSuffixes":     domainSuffixes,
+		"emailDomains":       emailDomains,
+		"symbols":            signs(symbols),
+		"superscripts":       signs(superscripts),
+		"subscripts":         signs(subscripts),
+		"dateKeywords":       words(dateKeywords),
+		"dateLeadWords":      words(dateLeadWords),
+		"mathKeywords":       words(mathKeywords),
+		"romanKeywords":      words(romanKeywords),
+		"numberWords":        words(numberWords),
+		"containerWords":     words(containerWords),
+		"syllableStarts":     {},
+		"syllableEnds":       words(syllableEnds),
+		"fileSuffixes":       words(fileSuffixes),
+		"alternativeWords":   words(alternativeWords),
+		"mathFunctionWords":  words(mathFunctionWords),
+		"differentials":      words(differentials),
+		"notTeams":           words(notTeams),
+		"plainLetters":       signs(plainLetters),
+		"englishWords":       words(englishWords()),
+		"topSyllables":       words(topSyllables()),
+		"syllablePairs":      pairs,
+		"brands":             brands(),
+	}
+	for _, start := range syllableStarts {
+		tables["syllableStarts"][start] = ""
+	}
+
+	sums, err := os.ReadFile(filepath.Join("testdata", "tables.tsv"))
+	if err != nil {
+		t.Fatal(err)
 	}
 	n := 0
-	for _, seconds := range syllablePairs() {
-		n += len(strings.Fields(seconds))
+	for line := range strings.Lines(string(sums)) {
+		n++
+		f := strings.Fields(line) // name, number of entries, sum
+		table, ok := tables[f[0]]
+		if !ok {
+			t.Errorf("%s is not compared", f[0])
+			continue
+		}
+		var entries []string
+		for key, reading := range table {
+			if reading != "" {
+				key += "\t" + reading
+			}
+			entries = append(entries, key+"\n")
+		}
+		slices.Sort(entries)
+		sum := sha256.Sum256([]byte(strings.Join(entries, "")))
+		if strconv.Itoa(len(entries)) != f[1] || hex.EncodeToString(sum[:]) != f[2] {
+			t.Errorf("%s is not that of sea-g2p: %d entries, want %s", f[0], len(entries), f[1])
+		}
 	}
-	if n != 41562 {
-		t.Errorf("%d pairs", n)
-	}
-	if n := len(brands()); n != 21 {
-		t.Errorf("%d brands", n)
+	if n != len(tables) {
+		t.Errorf("%d checksums for %d tables", n, len(tables))
 	}
 }
 
@@ -425,7 +526,7 @@ var repeated = []string{
 	"<en>a</en>", "<math>", "<math>a", "__start_en__", "https://", "a@", "a@b.co ", `\`, `C:\`, "a:", "A&", "TP.HCM ",
 	"IV. A\n", "Chương I ", "+84 ", "0 123 ", "1,000,", "1x", "10^1", "1e1", "1°C-", "5-7 ", "?", "…", "ENTOKEN1 ",
 	"momo ", "e\u0301", "\u0301", "Σ", "İ", "你", "\x00", "\xff", "😀", "T2, ", "âm ", "năm năm ", "a b ", "x - y ",
-	"=-x", "1!", "mg/", "1kg2", "size M/", "anh/", "fpt.com.vn", "xyz", "$x$", `\(`, `$\sqrt{`, "1L,",
+	"1/2,", "2-9(", "I,", "5L《", "=-x", "1!", "mg/", "1kg2", "size M/", "anh/", "fpt.com.vn", "xyz", "$x$", `\(`, `$\sqrt{`, "1L,",
 }
 
 // TestPathologicalText is about time and panics. The result of some is checked

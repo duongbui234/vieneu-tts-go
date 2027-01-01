@@ -1,0 +1,42 @@
+name: sdk
+on: {push: {branches: [claude/project-thread-3m3sp6]}}
+permissions: {contents: read}
+concurrency: {group: sdk, cancel-in-progress: true}
+jobs:
+  sdk:
+    strategy: {fail-fast: false, matrix: {os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env: {CGO_ENABLED: 0, GOEXPERIMENT: simd}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with: {go-version-file: go.mod, cache: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - if: runner.arch == 'X64'
+        run: echo GOAMD64=v3 >> $GITHUB_ENV
+      - name: sample from another module, which downloads the model
+        run: |
+          python -m pip install -q vieneu==3.9.2 onnxruntime==1.32.0 numpy soundfile soxr huggingface_hub
+          P=$(python -c 'import vieneu,os;print(os.path.dirname(vieneu.__file__))')/assets/samples; mkdir -p /tmp/ref /tmp/out
+          cp "$P"/Ly*.wav /tmp/ref/1.wav; cp "$P"/V*nh*.wav /tmp/ref/2.wav; cp "$P"/Tuy*.wav /tmp/ref/3.wav; ls -l "$P" /tmp/ref
+          cp -r probe/mau /tmp/mau; cd /tmp/mau; go mod edit -replace github.com/duongbui234/vieneu-tts-go=$GITHUB_WORKSPACE -require github.com/duongbui234/vieneu-tts-go@v0.0.0
+          time go run . /tmp/ref/1.wav 2>&1 | sed 's/^/SAMPLE /'; ls -l /tmp/mau | sed 's/^/SAMPLE /'
+      - name: machine
+        run: (lscpu || sysctl -n machdep.cpu.brand_string hw.ncpu) | head -25
+      - if: always()
+        env: {VIENEU_TEST_OUT: /tmp/out}
+        run: |
+          go test -c -o /tmp/sdk.test . ; T=$([ "$(uname)" = Darwin ] && echo "-l" || echo "-v")
+          /usr/bin/time $T /tmp/sdk.test -test.run TestRealLongText -test.v -test.count=1 2>&1 | tee /tmp/t.log | grep -v '^\s*\(Page\|Swaps\|Aver\|File\|Sock\|Sign\)' ; ! grep -q -- '--- FAIL' /tmp/t.log
+      - if: always()
+        run: go test . -run TestRealEngine -v -count=1
+      - if: always()
+        env: {VIENEU_TEST_OUT: /tmp/out, VIENEU_TEST_REF_WAV: "/tmp/ref/1.wav:/tmp/ref/2.wav:/tmp/ref/3.wav"}
+        run: go test . -run TestRealClone -v -count=1
+      - if: always()
+        run: python probe/sdkspk.py $(go env GOOS | grep -q darwin && echo $HOME/.cache/vieneu-tts-go || echo $HOME/.cache/vieneu-tts-go) /tmp/out ${{ matrix.os == 'ubuntu-latest' && '1' || '0' }} 2>&1 | grep -v Warning
+      - if: matrix.os == 'ubuntu-latest'
+        run: |
+          cd /tmp/out; for f in *.wav; do python -c "import soundfile as s,sys;x,r=s.read('$f',dtype='int16');s.write('$f.flac',x,r,subtype='PCM_16')"; base64 -w 3000 $f.flac | sed "s/^/FLAC $f /"; done

@@ -1168,6 +1168,9 @@ func TestPromptErrors(t *testing.T) {
 	if got := generate(t, m, p, sampling(5)); len(got) != 1 {
 		t.Errorf("%d frames after the longest prompt", len(got))
 	}
+	if room := m.Room(len(p.TextTokens), len(p.RefCodes)); room != 1 {
+		t.Errorf("room for %d frames after the longest prompt", room)
+	}
 	p.RefCodes = nil
 	generate(t, m, p, sampling(5))
 	for i := range p.SpeakerEmb {

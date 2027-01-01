@@ -146,6 +146,16 @@ func loadModel(g *gguf.File, pool *kernels.Pool) (*Model, error) {
 	return m, nil
 }
 
+// Room returns how many frames the model can generate at most after a prompt with so
+// many tokens and frames of the voice. If it is 0 or less, the prompt is too long.
+func (m *Model) Room(textTokens, refFrames int) int {
+	return m.cfg.MaxPositionEmbeddings - fixedRows - textTokens - refFrames
+}
+
+// fixedRows is how many rows a prompt has besides the text and the voice: the style
+// and two markers.
+const fixedRows = 3
+
 // Tokenizer returns the tokenizer for Prompt.TextTokens.
 func (m *Model) Tokenizer() *Tokenizer { return m.tok }
 
@@ -389,7 +399,7 @@ func (m *Model) promptRows(p Prompt, opts GenerateOptions) ([]row, error) {
 	if len(p.TextTokens) == 0 {
 		return nil, errors.New("the prompt has no text")
 	}
-	size := 3 + len(p.TextTokens) + len(p.RefCodes)
+	size := fixedRows + len(p.TextTokens) + len(p.RefCodes)
 	if opts.EmotionID != 0 {
 		size++
 	}

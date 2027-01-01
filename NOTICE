@@ -36,6 +36,8 @@ nguồn gốc lúc dùng, không nằm trong repo.
    - vi_top_syllables.txt sinh từ bảng tần suất vi_50k.
    - vi_bigrams.txt sinh từ Viet74K.
    - vi_brands.tsv là bảng của dự án này.
+   Chưa xác nhận được điều khoản của vi_50k, Viet74K và google-10000-english có
+   cho phép dùng như vậy hay không.
    Trong internal/g2p/testdata có các câu lấy từ test của dự án này và 3.446 từ
    trích từ từ điển, chỉ dùng để test.
 
@@ -54,3 +56,9 @@ nguồn gốc lúc dùng, không nằm trong repo.
    internal/v3turbo/length.go cũng theo dự án này.
    Dữ liệu đối chiếu trong internal/audio/testdata cũng do mã của dự án này tạo,
    trừ resample_*.f32 là kết quả chạy soxr.
+
+6. Dữ liệu Unicode 17.0.0, qua crate unicode-normalization 0.1.25
+   https://www.unicode.org
+   https://github.com/unicode-rs/unicode-normalization
+   Các bảng ghép dấu trong internal/g2p/nfc_tables.go được sinh từ dữ liệu này,
+   theo bản có trong crate.

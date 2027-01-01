@@ -100,8 +100,14 @@ Plain code does what ELLIPSIS, DEGREE, TECH_SPLIT and EMAIL_SPLIT do. PHONE_WITH
 is left out because NUMERIC_DASH_GROUPS, which comes first, takes all it could match.
 `reCue` is from VieNeu-TTS.
 
-One answer is not upstream's: that for a text in which the author has written the name of
-a mask ("maskaaabmask", "entoken1") inside of a span that is hidden. See `masks.restore`.
+## Differences
+
+- A text in which the author has written the name of a mask ("maskaaabmask", "entoken1")
+  inside of a span that is hidden gets another answer. See `masks.restore`.
+- A line with only symbols, such as "=====", is a pause, although the normalizer has words
+  for some of them. See `normalizeLine` in `chunker.go` of the root package.
+- A sentence of more than 2,000 characters is cut before it is normalized, so that what
+  depends on words on both sides of a cut can differ. See `cutSentence` there.
 
 ## Tables and word lists
 

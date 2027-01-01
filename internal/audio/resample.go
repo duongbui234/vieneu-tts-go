@@ -124,7 +124,7 @@ const kaiserSteps = 8192
 // kaiserTable returns the Kaiser window, not normalised. Entry i is for the
 // distance r from the centre, as a fraction of the support, with r*r =
 // i/kaiserSteps. Over r*r the window is so smooth that straight lines between the
-// entries are wrong by 3e-8 of its peak at most. One more entry than needed for
+// entries are wrong by 7e-8 of its peak at most. One more entry than needed for
 // r = 1 saves a check.
 var kaiserTable = sync.OnceValue(func() []float64 {
 	table := make([]float64, kaiserSteps+2)

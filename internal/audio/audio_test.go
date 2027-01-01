@@ -754,7 +754,7 @@ func TestReferenceResample(t *testing.T) {
 		name := fmt.Sprintf("resample_%d_16k.f32", c.rate)
 		got, want := ResampleSinc(sweep, c.rate, 16000), readF32(t, name)
 		// The largest differences are between 7.2 and 8 kHz, where the filters
-		// fall at slightly different speeds. Those at the ends are smaller: soxr
+		// fall at slightly different speeds. The ends differ too, by less: soxr
 		// takes zeros for missing input, ResampleSinc raises the other weights.
 		wantClose(t, name, got, want, 2.5e-3)
 		// Past the reach of the start and up to 6.9 kHz.

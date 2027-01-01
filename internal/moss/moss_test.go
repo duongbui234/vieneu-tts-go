@@ -1,6 +1,7 @@
 package moss
 
 import (
+	"bytes"
 	"encoding/binary"
 	"encoding/json"
 	"fmt"
@@ -8,6 +9,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"reflect"
 	"runtime"
 	"runtime/debug"
 	"slices"
@@ -439,6 +441,101 @@ func TestConcurrentUse(t *testing.T) {
 	wg.Wait()
 }
 
+// transformerJSON returns a transformer of a config.
+func transformerJSON(in, out, dModel, heads, layers, ff int, seconds float64) string {
+	return fmt.Sprintf(`{"module_type": "Transformer", "input_dimension": %d, "output_dimension": %d, "d_model": %d,
+		"num_heads": %d, "num_layers": %d, "dim_feedforward": %d, "causal": true, "context_duration": %v, "norm": "layer_norm",
+		"positional_embedding": "rope", "max_period": 10000, "gating": "none", "layer_scale": 0.01}`, in, out, dModel, heads, layers, ff, seconds)
+}
+
+func patchJSON(size int) string {
+	return fmt.Sprintf(`{"module_type": "PatchedPretransform", "patch_size": %d}`, size)
+}
+
+// configJSON returns a config with the real codebooks. inOutDim is the dimension
+// of the quantizer's input and output.
+func configJSON(downsampleRate, inOutDim int, encoder, decoder []string) []byte {
+	return fmt.Appendf(nil, `{"sampling_rate": 48000, "downsample_rate": %d, "number_channels": 2, "enable_channel_interleave": true,
+		"encoder_kwargs": [%s], "decoder_kwargs": [%s], "quantizer_kwargs": {"input_dim": %d, "rvq_dim": 512, "output_dim": %d,
+		"num_quantizers": 16, "codebook_size": 1024, "codebook_dim": 8, "quantizer_type": "rlfq"}}`,
+		downsampleRate, strings.Join(encoder, ","), strings.Join(decoder, ","), inOutDim, inOutDim)
+}
+
+// realConfig returns a config with the dimensions of the real one and the given
+// context windows, in seconds, of the decoder's transformers.
+func realConfig(s1, s2, s3, s4 float64) []byte {
+	encoder := []string{
+		patchJSON(240), transformerJSON(240, 384, 256, 4, 4, 1024, 4),
+		patchJSON(2), transformerJSON(768, 384, 256, 4, 2, 1024, 6),
+		patchJSON(2), transformerJSON(768, 384, 256, 4, 2, 1024, 8),
+		patchJSON(2), transformerJSON(768, 192, 256, 4, 4, 1024, 10), patchJSON(4),
+	}
+	decoder := []string{
+		patchJSON(4), transformerJSON(192, 768, 256, 4, 4, 1024, s1),
+		patchJSON(2), transformerJSON(384, 768, 256, 4, 2, 1024, s2),
+		patchJSON(2), transformerJSON(384, 768, 256, 4, 2, 1024, s3),
+		patchJSON(2), transformerJSON(384, 240, 256, 4, 4, 1024, s4), patchJSON(240),
+	}
+	return configJSON(3840, 768, encoder, decoder)
+}
+
+// floats counts the float32 values in the slices that v leads to, except in
+// what states share.
+func floats(v reflect.Value) int {
+	n := 0
+	switch v.Kind() {
+	case reflect.Pointer:
+		switch v.Type() {
+		case reflect.TypeFor[*Codec](), reflect.TypeFor[*stack](), reflect.TypeFor[*transformer](), reflect.TypeFor[*kernels.Pool]():
+			return 0
+		}
+		if !v.IsNil() {
+			n = floats(v.Elem())
+		}
+	case reflect.Struct:
+		for i := range v.NumField() {
+			n += floats(v.Field(i))
+		}
+	case reflect.Slice:
+		if v.Type().Elem().Kind() == reflect.Float32 {
+			return v.Cap()
+		}
+		for i := range v.Len() {
+			n += floats(v.Index(i))
+		}
+	}
+	return n
+}
+
+// TestStateBytes checks that what Load allows is what the states allocate.
+func TestStateBytes(t *testing.T) {
+	const threads = 3
+	pool := newPool(t, threads)
+	c, f := tinyCodec(t, pool), tinyFile(t)
+	cfg, err := parseConfig(f, threads)
+	if err != nil {
+		t.Fatal(err)
+	}
+	scratch := c.quant.decodeScratch(maxFrames)
+	if got, want := floats(reflect.ValueOf(c.NewStreamDecoder())), stateBytes(cfg.DecoderKwargs, scratch, threads); int64(4*got) != want || got == 0 {
+		t.Errorf("a StreamDecoder has %d bytes, stateBytes is %d", 4*got, want)
+	}
+	if got, want := floats(reflect.ValueOf(c.encoder.newState(pool, unlimited))), stateBytes(cfg.EncoderKwargs, 0, threads); int64(4*got) != want || got == 0 {
+		t.Errorf("an encoder state has %d bytes, stateBytes is %d", 4*got, want)
+	}
+
+	// The real codec is far from the limit, even with many threads.
+	f.EmbeddedFiles[configFile] = realConfig(10, 8, 6, 4)
+	if cfg, err = parseConfig(f, 64); err != nil {
+		t.Fatal(err)
+	}
+	for _, modules := range [][]moduleConfig{cfg.EncoderKwargs, cfg.DecoderKwargs} {
+		if n := stateBytes(modules, 0, 4); n < 40<<20 || n > 50<<20 {
+			t.Errorf("the real state has %d bytes, want about 43 MiB", n)
+		}
+	}
+}
+
 func TestLoadErrors(t *testing.T) {
 	edit := func(old, new string) func(*gguf.File) {
 		return func(f *gguf.File) {
@@ -449,6 +546,29 @@ func TestLoadErrors(t *testing.T) {
 			f.EmbeddedFiles["speech_tokenizer/config.json"] = []byte(strings.Replace(raw, old, new, 1))
 		}
 	}
+	config := func(raw []byte) func(*gguf.File) {
+		return func(f *gguf.File) { f.EmbeddedFiles["speech_tokenizer/config.json"] = raw }
+	}
+	// set writes a little-endian number into the third value of a tensor.
+	set := func(tensor string, value uint32) func(*gguf.File) {
+		return func(f *gguf.File) {
+			data := f.Tensors[tensor].Data
+			if f.Tensors[tensor].GGMLType == gguf.TypeF16 {
+				binary.LittleEndian.PutUint16(data[4:], uint16(value))
+			} else {
+				binary.LittleEndian.PutUint32(data[8:], value)
+			}
+		}
+	}
+	const (
+		weights  = "speech_tokenizer_weights/"
+		codebook = weights + "quantizer.quantizers.15.codebook.weight"
+		bias     = weights + "quantizer.output_proj.bias"
+		gain     = weights + "quantizer.output_proj.parametrizations.weight.original0"
+		ffn      = weights + "decoder.3.transformer.layers.0.ffn."
+		scale    = weights + "decoder.3.transformer.layers.0.layer_scale_2.scale"
+	)
+	nan, inf, huge := math.Float32bits(float32(math.NaN())), math.Float32bits(float32(math.Inf(1))), math.Float32bits(1e38)
 	const inProj = "speech_tokenizer_weights/quantizer.quantizers.3.in_proj.parametrizations.weight.original1"
 	for name, c := range map[string]struct {
 		change func(*gguf.File)
@@ -480,13 +600,34 @@ func TestLoadErrors(t *testing.T) {
 		"dimension":       {edit(`"output_dimension": 4`, `"output_dimension": 5`), "dimension"},
 		"rate":            {edit(`"downsample_rate": 12`, `"downsample_rate": 24`), "encoder"},
 		"no layers":       {edit(`"num_layers": 1`, `"num_layers": 0`), "num_layers"},
-		"many layers":     {edit(`"num_layers": 1`, `"num_layers": 60000`), "layers.1."},
+		"many layers":     {edit(`"num_layers": 1`, `"num_layers": 60000`), "MiB"},
 		"huge context":    {edit(`"context_duration": 0.0003125`, `"context_duration": 1e300`), "context_duration"},
 		"no context":      {edit(`"context_duration": 0.0003125`, `"context_duration": 0`), "context_duration"},
 		"period":          {edit(`"max_period": 10000`, `"max_period": -1`), "max_period"},
 		"identity":        {edit(`"rvq_dim": 10`, `"rvq_dim": 12`), "rvq_dim"},
 		"huge dimension":  {edit(`"codebook_size": 16`, `"codebook_size": 9000000000000000000`), "codebook_size"},
 		"wrong codebooks": {edit(`"codebook_size": 16`, `"codebook_size": 32`), "codebook.weight"},
+
+		"missing layer": {edit(`"num_layers": 1`, `"num_layers": 2`), "layers.1."},
+		"sampling rate": {edit(`"sampling_rate": 48000`, `"sampling_rate": 24000`), "sampling_rate"},
+		"low rate":      {edit(`"sampling_rate": 48000`, `"sampling_rate": 47999`), "sampling_rate"},
+		"NaN in F16":    {set(ffn+"0.weight", 0x7e00), ffn + "0.weight"},
+		"Inf in F16":    {set(codebook, 0xfc00), codebook},
+		"NaN in F32":    {set(bias, nan), bias},
+		"Inf in F32":    {set(gain, inf), gain},
+		"NaN scale":     {set(scale, nan), scale},
+		"huge scale": {func(f *gguf.File) {
+			set(scale, huge)(f)
+			copy(f.Tensors[ffn+"2.weight"].Data, bytes.Repeat([]byte{0x44}, 2*12*12)) // 4.27 in F16
+		}, ffn + "2.weight"},
+		// These would take 1.6 GB and 1 TB.
+		"long contexts": {config(realConfig(65536./50, 65536./100, 65536./200, 65536./400)), "MiB"},
+		"wide and long": {func(f *gguf.File) {
+			*f = *madeUpFile(t, configJSON(32768, 12,
+				[]string{patchJSON(65536), transformerJSON(65536, 12, 2, 1, 1, 2, 10)},
+				[]string{transformerJSON(12, 65536, 2, 1, 1, 2, 10), patchJSON(65536),
+					transformerJSON(1, 65536, 2, 1, 1, 2, 0.01), transformerJSON(65536, 1, 2, 1, 1, 2, 0.01)}))
+		}, "MiB"},
 	} {
 		f := tinyFile(t)
 		c.change(f)
@@ -521,26 +662,26 @@ var raceEnabled = sync.OnceValue(func() bool {
 	return info != nil && slices.Contains(info.Settings, debug.BuildSetting{Key: "-race", Value: "true"})
 })
 
-var realFile = sync.OnceValues(func() (*gguf.File, error) {
-	path := os.Getenv("VIENEU_TEST_GGUF")
-	if path == "" {
-		path = firstExisting(filepath.Join("..", "..", ".scratch", "vieneu-app", "engine", "q8.gguf"),
-			filepath.Join(assets.DefaultHome(), "vieneu-v3-turbo-q8_0.gguf"))
+// realPath returns the path of the real model, or "".
+var realPath = sync.OnceValue(func() string {
+	if path := os.Getenv("VIENEU_TEST_GGUF"); path != "" {
+		return path
 	}
-	if path == "" {
-		return nil, nil
-	}
-	return gguf.Load(path)
+	return firstExisting(filepath.Join("..", "..", ".scratch", "vieneu-app", "engine", "q8.gguf"),
+		filepath.Join(assets.DefaultHome(), "vieneu-v3-turbo-q8_0.gguf"))
 })
+
+var realFile = sync.OnceValues(func() (*gguf.File, error) { return gguf.Load(realPath()) })
 
 func realCodec(t testing.TB, pool *kernels.Pool) *Codec {
 	t.Helper()
+	if realPath() == "" {
+		t.Skip(needModel)
+	}
+	t.Logf("model: %s", realPath())
 	f, err := realFile()
 	if err != nil {
 		t.Fatal(err)
-	}
-	if f == nil {
-		t.Skip(needModel)
 	}
 	c, err := Load(f, pool)
 	if err != nil {
@@ -614,14 +755,15 @@ func wantNoClicks(t *testing.T, x []float32, chunk int) {
 
 func TestMOSSDecodeFullAndStreamParity(t *testing.T) {
 	c := realCodec(t, newPool(t, 0))
-	voices := os.Getenv("VIENEU_TEST_VOICES")
-	if voices == "" {
-		voices = firstExisting(filepath.Join("..", "..", ".scratch", "vieneu-app", "engine", "voices"), filepath.Join(assets.DefaultHome(), "voices"))
+	voice := filepath.Join("voices", "xuan_vinh", "ref_codes.txt")
+	path := firstExisting(filepath.Join("..", "..", ".scratch", "vieneu-app", "engine", voice), filepath.Join(assets.DefaultHome(), voice))
+	if dir := os.Getenv("VIENEU_TEST_VOICES"); dir != "" {
+		path = filepath.Join(dir, "xuan_vinh", "ref_codes.txt")
 	}
-	if voices == "" {
+	if path == "" {
 		t.Skip("no voices: set VIENEU_TEST_VOICES, or put them in .scratch/vieneu-app/engine/voices or in the cache with `vieneu download`")
 	}
-	codes := readCodes(t, filepath.Join(voices, "xuan_vinh", "ref_codes.txt"))
+	codes := readCodes(t, path)
 	full, err := c.DecodeFull(codes)
 	if err != nil || len(full) != len(codes)*3840 {
 		t.Fatalf("%d samples for %d frames, error %v", len(full), len(codes), err)

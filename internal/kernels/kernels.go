@@ -348,8 +348,8 @@ func rotatePairs(x []float32, headDim, pos int, theta float64, step, partner int
 		angle *= ratio
 		for j := i * step; j < len(x); j += headDim {
 			a, b := x[j], x[j+partner]
-			x[j] = a*cos - b*sin
-			x[j+partner] = b*cos + a*sin
+			x[j] = float32(a*cos) - float32(b*sin)
+			x[j+partner] = float32(b*cos) + float32(a*sin)
 		}
 	}
 }

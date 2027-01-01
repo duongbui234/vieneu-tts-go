@@ -106,15 +106,16 @@ type Options struct {
 	Threads int
 
 	// AutoDownload lets Open get missing model files from the internet, and CloneVoice
-	// the file that only it needs. Otherwise the engine never uses the network.
+	// the file that only it needs. Logger gets a line for each file when its download
+	// starts. Otherwise the engine never uses the network.
 	AutoDownload bool
 
 	// AllowScalar silences the warning of a build without SIMD kernels, and RequireSIMD
 	// makes Open fail there with ErrSIMDRequired. See the build flags above.
 	AllowScalar, RequireSIMD bool
 
-	// Logger gets the warnings of the engine, without any of the texts. If it is nil,
-	// that is slog.Default().
+	// Logger gets the warnings of the engine, and what AutoDownload does, but none of the
+	// texts. If it is nil, that is slog.Default().
 	Logger *slog.Logger
 }
 
@@ -204,14 +205,15 @@ type DownloadOptions struct {
 	Home, ModelVariant string // as in Options
 	// IncludeSpeakerEncoder adds the file that CloneVoice needs, of 28 MB.
 	IncludeSpeakerEncoder bool
-	// Progress, if set, is called from time to time with the name of a file, how many
-	// of its bytes are there, and its size.
+	// Progress, if set, is called with the name of a file, how many of its bytes are
+	// there, and its size: with 0 bytes when its download starts, and then from time to
+	// time.
 	Progress func(name string, done, total int64)
 }
 
 // Download gets the model files from Hugging Face and GitHub. It checks what is there
 // already, and gets only what is missing or damaged. The files are fixed versions, whose
-// checksums are part of this package.
+// checksums are part of this package. It fails if the server sends nothing for a minute.
 func Download(ctx context.Context, opts DownloadOptions) error {
 	return assets.Download(ctx, assets.DownloadOptions(opts))
 }

@@ -803,6 +803,19 @@ func TestDownloadChecksItsOptions(t *testing.T) {
 	}
 }
 
+// TestAutoDownloadIsLogged uses a context that is done, so that nothing is downloaded.
+func TestAutoDownloadIsLogged(t *testing.T) {
+	log, out := logger()
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if _, err := Open(ctx, Options{Home: t.TempDir(), AutoDownload: true, AllowScalar: true, Logger: log}); !errors.Is(err, context.Canceled) {
+		t.Fatalf("error %v", err)
+	}
+	if s := out.String(); strings.Count(s, "\n") != 1 || !strings.Contains(s, "level=INFO") || !strings.Contains(s, "file=vieneu-v3-turbo-q8_0.gguf") {
+		t.Errorf("log %q, want a line about the model", s)
+	}
+}
+
 // TestHomeIsSettled changes the directory and the environment after Open.
 func TestHomeIsSettled(t *testing.T) {
 	opts := tinyOptions(t, tinyModel())

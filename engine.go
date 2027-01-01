@@ -71,6 +71,11 @@ func Open(ctx context.Context, opts Options) (*Engine, error) {
 		Home: opts.Home, ModelVariant: opts.ModelVariant,
 		ModelPath: opts.ModelPath, DictPath: opts.DictPath, VoicesDir: opts.VoicesDir, SpeakerEncoderPath: opts.SpeakerEncoderPath,
 		AutoDownload: opts.AutoDownload,
+		Progress: func(name string, done, total int64) {
+			if done == 0 {
+				logger.Info("vieneu: downloading", "file", name, "bytes", total)
+			}
+		},
 	}
 	paths, err := assets.Resolve(ctx, files)
 	if err != nil {

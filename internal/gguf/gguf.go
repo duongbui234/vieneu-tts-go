@@ -4,6 +4,7 @@
 package gguf
 
 import (
+	"cmp"
 	"encoding/binary"
 	"errors"
 	"fmt"
@@ -142,6 +143,11 @@ func parse(raw []byte) (*File, error) {
 
 	dataStart := (uint64(r.pos) + align - 1) &^ (align - 1)
 	data := raw[min(dataStart, uint64(len(raw))):]
+	type span struct {
+		start, end uint64
+		name       string
+	}
+	spans := make([]span, 0, len(tensors))
 	for i, t := range tensors {
 		size, err := byteSize(t.GGMLType, t.NumElems())
 		if err != nil {
@@ -160,6 +166,15 @@ func parse(raw []byte) (*File, error) {
 		}
 		f.Tensors[t.Name] = t
 		f.TensorOrder = append(f.TensorOrder, t.Name)
+		spans = append(spans, span{off, off + uint64(size), t.Name})
+	}
+	// Many tensors in the same bytes would make a small file take gigabytes when they
+	// are unpacked. None is empty, so that it is enough to look at neighbours.
+	slices.SortFunc(spans, func(a, b span) int { return cmp.Compare(a.start, b.start) })
+	for i := 1; i < len(spans); i++ {
+		if spans[i].start < spans[i-1].end {
+			return nil, fmt.Errorf("tensors %q and %q overlap", spans[i-1].name, spans[i].name)
+		}
 	}
 	return f, nil
 }

@@ -40,7 +40,7 @@ func TestVoiceNameValidationAndSaveLoad(t *testing.T) {
 	wantNames(t, s, presets...)
 
 	v := tinyVoice("x")
-	v.SpeakerEmb[0], v.SpeakerEmb[1], v.SpeakerEmb[2] = math.MaxFloat32, math.SmallestNonzeroFloat32, 1.0/3
+	v.SpeakerEmb[0], v.SpeakerEmb[1], v.SpeakerEmb[2] = maxEmbedding, math.SmallestNonzeroFloat32, 1.0/3
 	for _, name := range []string{"my_voice-1", "A", strings.Repeat("x", 64)} {
 		if err := s.save(name, v); err != nil {
 			t.Errorf("%q: %v", name, err)
@@ -114,6 +114,7 @@ func TestUnusableVoicesAreNotSaved(t *testing.T) {
 		"a short one":    func(v *Voice) { v.SpeakerEmb = v.SpeakerEmb[:191] },
 		"NaN":            func(v *Voice) { v.SpeakerEmb[7] = float32(math.NaN()) },
 		"infinity":       func(v *Voice) { v.SpeakerEmb[7] = float32(math.Inf(1)) },
+		"a huge value":   func(v *Voice) { v.SpeakerEmb[7] = -3e38 },
 		"zeros":          func(v *Voice) { clear(v.SpeakerEmb) },
 	} {
 		v := tinyVoice("x")

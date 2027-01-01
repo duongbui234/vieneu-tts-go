@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"math"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -22,12 +23,17 @@ const (
 	speakerEmbFile = "speaker.emb.txt" // the values of SpeakerEmb
 	maxVoiceFile   = 64 << 10          // bytes, several times what a voice needs
 
+	// What every model file has to agree with.
 	codebookSize  = 1024
 	embeddingSize = 192
-	maxRefFrames  = 125 // 10 s
+	frameSamples  = 3840 // 80 ms
+	maxRefFrames  = 125  // 10 s
 	// padCode starts the last frame of a clip that older versions of VieNeu-TTS cut off
 	// in the middle of a frame. It is an audible noise, which the model imitates.
 	padCode = 455
+	// maxEmbedding is far above the values of SpeakerEmb in real voices, which are less
+	// than 5. The model squares them, and huge ones would overflow and give noise.
+	maxEmbedding = 1e6
 )
 
 // reVoiceName keeps the name of a voice from leading out of the directory of voices.
@@ -57,8 +63,8 @@ func (v *Voice) check() error {
 	}
 	zero := true
 	for i, x := range v.SpeakerEmb {
-		if x-x != 0 {
-			return fmt.Errorf("the voice has the value %v in SpeakerEmb at index %d", x, i)
+		if !(math.Abs(float64(x)) <= maxEmbedding) { // also if it is NaN
+			return fmt.Errorf("the voice has the value %v in SpeakerEmb at index %d, want %v at most", x, i, maxEmbedding)
 		}
 		zero = zero && x == 0
 	}

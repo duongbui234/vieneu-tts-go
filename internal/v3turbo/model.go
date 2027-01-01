@@ -156,6 +156,12 @@ func (m *Model) Room(textTokens, refFrames int) int {
 // and two markers.
 const fixedRows = 3
 
+// AudioVocabSize returns how many codes each codebook of a frame has.
+func (m *Model) AudioVocabSize() int { return m.cfg.AudioVocabSize }
+
+// SpeakerEmbeddingDim returns how many values Prompt.SpeakerEmb has.
+func (m *Model) SpeakerEmbeddingDim() int { return m.cfg.SpeakerEmbeddingDim }
+
 // Tokenizer returns the tokenizer for Prompt.TextTokens.
 func (m *Model) Tokenizer() *Tokenizer { return m.tok }
 

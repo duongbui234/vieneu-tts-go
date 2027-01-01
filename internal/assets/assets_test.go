@@ -133,6 +133,38 @@ func TestResolveOfflineReturnsErrAssetMissing(t *testing.T) {
 	}
 }
 
+// TestAdviceForMissingFiles checks that the advice helps: only cached files come with a
+// download, and that of the speaker encoder is an option.
+func TestAdviceForMissingFiles(t *testing.T) {
+	home := t.TempDir()
+	gone := filepath.Join(home, "gone")
+	core := func(opts ResolveOptions) error { _, err := Resolve(context.Background(), opts); return err }
+	encoder := func(opts ResolveOptions) error {
+		_, err := ResolveSpeakerEncoder(context.Background(), opts)
+		return err
+	}
+	for name, c := range map[string]struct {
+		err    error
+		advice string
+	}{
+		"model":         {core(ResolveOptions{Home: home}), "; call vieneu.Download or run `vieneu download`"},
+		"encoder":       {encoder(ResolveOptions{Home: home}), "; call vieneu.Download with IncludeSpeakerEncoder or run `vieneu download`"},
+		"own model":     {core(ResolveOptions{Home: home, ModelPath: gone}), "; check the path"},
+		"own dict":      {core(ResolveOptions{Home: home, DictPath: gone}), "; check the path"},
+		"own voices":    {core(ResolveOptions{Home: home, VoicesDir: gone}), "; check the path"},
+		"own encoder":   {core(ResolveOptions{Home: home, SpeakerEncoderPath: gone}), "; check the path"},
+		"own encoder 2": {encoder(ResolveOptions{Home: home, SpeakerEncoderPath: gone}), "; check the path"},
+	} {
+		if !errors.Is(c.err, &ErrAssetMissing{}) || !strings.HasSuffix(c.err.Error(), c.advice) {
+			t.Errorf("%s: got %v, want ErrAssetMissing with %q", name, c.err, c.advice)
+		}
+	}
+	writeFile(t, speakerEncoderSpec.pathIn(home), []byte("short"))
+	if err := encoder(ResolveOptions{Home: home}); err == nil || !strings.Contains(err.Error(), "IncludeSpeakerEncoder") {
+		t.Errorf("a damaged encoder: %v", err)
+	}
+}
+
 func TestDownloadVerifiesSHA256AndRejectsCorruption(t *testing.T) {
 	good, bad := []byte("valid bytes"), []byte("wrong bytes")
 	mux := http.NewServeMux()
@@ -240,9 +272,9 @@ func TestFetchReportsProgress(t *testing.T) {
 	content := bytes.Repeat([]byte("x"), 200_000)
 	srv, _ := serve(t, content)
 	spec := specFor(srv.URL, content)
-	var last int64
+	last := int64(-1) // it starts with 0
 	err := fetchAsset(context.Background(), t.TempDir(), spec, func(name string, done, total int64) {
-		if name != spec.ID || total != spec.Size || done <= last {
+		if name != spec.ID || total != spec.Size || done <= last || last < 0 && done != 0 {
 			t.Errorf("progress(%q, %d, %d) after %d", name, done, total, last)
 		}
 		last = done
@@ -272,6 +304,44 @@ func TestFetchCancelledMidBody(t *testing.T) {
 		t.Fatalf("got %v, want context.Canceled", err)
 	}
 	wantDirEntries(t, filepath.Join(home, "sub"))
+}
+
+func TestFetchStalls(t *testing.T) {
+	old := stallLimit
+	defer func() { stallLimit = old }()
+	stallLimit = time.Second
+	content := []byte("valid bytes")
+	// A server that sends a byte from time to time may take longer than the limit.
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/silent" {
+			<-r.Context().Done()
+			return
+		}
+		w.Header().Set("Content-Length", fmt.Sprint(len(content)))
+		for i := range content {
+			if r.URL.Path == "/stalls" && i == 4 {
+				<-r.Context().Done()
+				return
+			}
+			w.Write(content[i:][:1])
+			w.(http.Flusher).Flush()
+			time.Sleep(100 * time.Millisecond)
+		}
+	}))
+	defer srv.Close()
+	for _, path := range []string{"/silent", "/stalls"} {
+		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+		home := t.TempDir()
+		err := fetchAsset(ctx, home, specFor(srv.URL+path, content), nil)
+		cancel()
+		if err == nil || !strings.Contains(err.Error(), "sent nothing for 1s") || !strings.Contains(err.Error(), "thing") {
+			t.Errorf("%s: error %v", path, err)
+		}
+		wantDirEntries(t, filepath.Join(home, "sub"))
+	}
+	if err := fetchAsset(context.Background(), t.TempDir(), specFor(srv.URL+"/slow", content), nil); err != nil {
+		t.Errorf("a slow server: %v", err)
+	}
 }
 
 func TestConcurrentFetchDownloadsOnce(t *testing.T) {
@@ -385,8 +455,17 @@ func TestResolveAutoDownloadFetchesOnlyMissing(t *testing.T) {
 	set, hits := fakeSet(t)
 	home := t.TempDir()
 	writeFile(t, set.model.pathIn(home), []byte("DATA")) // right size, not hashed
-	if _, err := resolve(context.Background(), ResolveOptions{Home: home, AutoDownload: true}, set); err != nil {
+	var started []string
+	progress := func(name string, done, total int64) {
+		if done == 0 {
+			started = append(started, name)
+		}
+	}
+	if _, err := resolve(context.Background(), ResolveOptions{Home: home, AutoDownload: true, Progress: progress}, set); err != nil {
 		t.Fatal(err)
+	}
+	if got := strings.Join(started, " "); got != "dict a/ref a/emb" {
+		t.Errorf("progress of %q", got)
 	}
 	if n := hits.Load(); n != 3 { // dict + two voice files, no speaker encoder
 		t.Fatalf("made %d requests, want 3", n)

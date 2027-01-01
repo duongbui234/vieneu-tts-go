@@ -36,3 +36,7 @@ jobs:
             echo "OUT Host $h: voices $(curl -s -o /dev/null -w '%{http_code}' -H "Host: $h" $U/v1/voices), speech $(curl -s -o /tmp/o -w '%{http_code}' -H "Host: $h" -H "$J" -d "$B" $U/v1/audio/speech), clone $(curl -s -o /dev/null -w '%{http_code}' -H "Host: $h" -F name=ke-gian -F file=@/tmp/o $U/v1/voices/clone)"; done
           curl -s -H 'Host: evil.example:8080' $U/v1/voices | sed 's/^/OUT /'
           echo "OUT as a browser after rebinding: $(curl -s --resolve evil.example:8080:127.0.0.1 -H 'Origin: http://evil.example:8080' -H 'Sec-Fetch-Site: same-origin' -H "$J" -d "$B" -w '%{http_code}' -o /dev/null http://evil.example:8080/v1/audio/speech)"
+          echo "OUT long English block: $(python3 -c 'import json;print(json.dumps({"input":"<en>"+"XQZ "*50+"</en>","response_format":"pcm"}))' | curl -s -m 120 -H "$J" -d @- -o /tmp/o -w '%{http_code} %{size_download} bytes in %{time_total} s' $U/v1/audio/speech), server RSS $(ps -o rss= -C vieneu 2>/dev/null || ps -ax -o rss=,comm= | grep vieneu | head -1) kB"
+          P=$(pgrep -x vieneu); kill $P; sleep 2; tail -3 /tmp/serve.log | sed 's/^/OUT log /'
+      - name: other real tests
+        run: go test . -run 'TestRealEngine|TestRealLongText' -v -count=1 2>&1 | grep -E 'RESULT|^---|FAIL|^ok' | sed 's/^/OUT /'

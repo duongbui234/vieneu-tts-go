@@ -204,6 +204,55 @@ func TestCutChunk(t *testing.T) {
 	}
 }
 
+// TestCutChunkMakesProgress has texts with one word, or what counts as one, that is most
+// of them. Without progress the cutting would not end.
+func TestCutChunkMakesProgress(t *testing.T) {
+	long := strings.Repeat("ơ", 200)
+	for name, text := range map[string]string{
+		"English":               "<en>" + strings.Repeat("xqz ", 50) + "</en>.",
+		"English without space": "<en>" + long + "</en>",
+		"long word in English":  "<EN>a " + long + " b</EN>.",
+		"nested tags":           "<en><en>" + strings.Repeat("xqz ", 50) + "</en></en>.",
+		"word":                  long + " a.",
+		"word at the end":       "a " + long + ".",
+		"shortest":              strings.Repeat("ơ", 2*minChunk-2) + ".",
+		"shortest English":      "<en>" + strings.Repeat("o", 2*minChunk-10) + "</en>",
+	} {
+		size := utf8.RuneCountInString(text)
+		parts := cutChunk(newTextChunk(text, betweenSentences))
+		if len(parts) < 2 {
+			t.Errorf("%s: %d parts", name, len(parts))
+		}
+		for _, p := range parts {
+			if n := utf8.RuneCountInString(p.text); n > size*3/4+1 {
+				t.Errorf("%s: a part of %d characters from %d: %q", name, n, size, p.text)
+			}
+		}
+	}
+
+	// Both halves of an English part are English, and no word is cut.
+	parts := cutChunk(newTextChunk("<en>"+strings.Repeat("machine learning ", 8)+"</en>.", betweenSentences))
+	words := 0
+	for _, p := range parts {
+		if p.text == "." {
+			continue
+		}
+		inner, ok := strings.CutPrefix(p.text, "<en>")
+		inner, ok2 := strings.CutSuffix(inner, "</en>.")
+		if !ok || !ok2 {
+			t.Errorf("%q is not English", p.text)
+		}
+		for _, w := range strings.Fields(inner) {
+			if words++; w != "machine" && w != "learning" {
+				t.Errorf("the word %q in %q", w, p.text)
+			}
+		}
+	}
+	if words != 16 {
+		t.Errorf("%d words, want 16", words)
+	}
+}
+
 func TestManyCues(t *testing.T) {
 	// As the official package does, they are put together, but not without end.
 	const n = 20_000

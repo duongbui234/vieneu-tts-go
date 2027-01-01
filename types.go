@@ -39,6 +39,11 @@
 // of dots, stars or the like makes a pause longer, unless such a short line is read
 // together with what is on the other side of it. The cues [cười], [thở dài] and
 // [hắng giọng] laugh, sigh and clear the throat.
+//
+// The words in <en>…</en> are read as English: "nút <en>go</en>". Each sentence needs tags
+// of its own, because a text is cut between sentences, and a tag that has lost the other
+// one is read aloud. Letters of other scripts, such as Cyrillic or Chinese, and full-width
+// or ornamental ones, such as ａ and 𝐀, are skipped. All this is as in the original.
 package vieneu
 
 import (
@@ -90,9 +95,12 @@ func KernelBackend() string { return kernels.KernelBackend() }
 
 // Options say where the model files are and how to run them. The zero value is fine.
 type Options struct {
-	// Home is the directory of the model files and of the voices that SaveVoice stores.
-	// If it is empty, that is $VIENEU_HOME, or else vieneu-tts-go in the user's cache
-	// directory.
+	// Home is the directory of the model files. If it is empty, that is $VIENEU_HOME, or
+	// else $XDG_CACHE_HOME/vieneu-tts-go, or else ~/.cache/vieneu-tts-go, on all systems.
+	//
+	// The voices that SaveVoice stores are there too, in custom-voices, so that they are
+	// lost if the cache is emptied. Only one program at a time should save or delete
+	// voices in a Home.
 	Home string
 	// ModelVariant is "q8_0", which is also meant by "", or "bf16", which is larger,
 	// slower and closer to the original weights.
@@ -106,15 +114,16 @@ type Options struct {
 	Threads int
 
 	// AutoDownload lets Open get missing model files from the internet, and CloneVoice
-	// the file that only it needs. Otherwise the engine never uses the network.
+	// the file that only it needs. Logger gets a line for each file when its download
+	// starts. Otherwise the engine never uses the network.
 	AutoDownload bool
 
 	// AllowScalar silences the warning of a build without SIMD kernels, and RequireSIMD
 	// makes Open fail there with ErrSIMDRequired. See the build flags above.
 	AllowScalar, RequireSIMD bool
 
-	// Logger gets the warnings of the engine, without any of the texts. If it is nil,
-	// that is slog.Default().
+	// Logger gets the warnings of the engine, and what AutoDownload does, but none of the
+	// texts. If it is nil, that is slog.Default().
 	Logger *slog.Logger
 }
 
@@ -204,14 +213,15 @@ type DownloadOptions struct {
 	Home, ModelVariant string // as in Options
 	// IncludeSpeakerEncoder adds the file that CloneVoice needs, of 28 MB.
 	IncludeSpeakerEncoder bool
-	// Progress, if set, is called from time to time with the name of a file, how many
-	// of its bytes are there, and its size.
+	// Progress, if set, is called with the name of a file, how many of its bytes are
+	// there, and its size: with 0 bytes when its download starts, and then from time to
+	// time.
 	Progress func(name string, done, total int64)
 }
 
 // Download gets the model files from Hugging Face and GitHub. It checks what is there
 // already, and gets only what is missing or damaged. The files are fixed versions, whose
-// checksums are part of this package.
+// checksums are part of this package. It fails if the server sends nothing for a minute.
 func Download(ctx context.Context, opts DownloadOptions) error {
 	return assets.Download(ctx, assets.DownloadOptions(opts))
 }

@@ -71,10 +71,21 @@ func Open(ctx context.Context, opts Options) (*Engine, error) {
 		Home: opts.Home, ModelVariant: opts.ModelVariant,
 		ModelPath: opts.ModelPath, DictPath: opts.DictPath, VoicesDir: opts.VoicesDir, SpeakerEncoderPath: opts.SpeakerEncoderPath,
 		AutoDownload: opts.AutoDownload,
+		Progress: func(name string, done, total int64) {
+			if done == 0 {
+				logger.Info("vieneu: downloading", "file", name, "bytes", total)
+			}
+		},
 	}
 	paths, err := assets.Resolve(ctx, files)
 	if err != nil {
 		return nil, err
+	}
+	// The speaker encoder is looked for later, when the environment and the working
+	// directory can be others.
+	files.Home = paths.Home
+	if files.SpeakerEncoderPath != "" {
+		files.SpeakerEncoderPath = paths.SpeakerEncoderPath
 	}
 	e := &Engine{
 		logger: logger, files: files,
@@ -144,11 +155,32 @@ func (e *Engine) loadModel(path string) error {
 	if e.codec, err = moss.Load(file, e.pool); err != nil {
 		return fmt.Errorf("%s: %w", path, err)
 	}
+	if err := checkModel(e.model, e.codec); err != nil {
+		return fmt.Errorf("%s: %w", path, err)
+	}
 	e.decoder = e.codec.NewStreamDecoder()
 	// The models have copies of the weights in their own formats, and the file is large
 	// enough to give its memory back at once.
 	file = nil
 	debug.FreeOSMemory()
+	return nil
+}
+
+// checkModel refuses a file whose parts do not fit each other and the voices, such as
+// that of another version of the model. Each package has only checked its own part.
+func checkModel(model *v3turbo.Model, codec *moss.Codec) error {
+	switch {
+	case model.AudioVocabSize() != codebookSize:
+		return fmt.Errorf("the model has %d audio codes, want %d", model.AudioVocabSize(), codebookSize)
+	case codec.CodebookSize() != codebookSize:
+		return fmt.Errorf("the codec has codebooks of %d, want %d", codec.CodebookSize(), codebookSize)
+	case codec.DownsampleRate() != frameSamples:
+		return fmt.Errorf("the codec has frames of %d samples, want %d", codec.DownsampleRate(), frameSamples)
+	case model.SpeakerEmbeddingDim() != embeddingSize:
+		return fmt.Errorf("the model takes voices of %d values, want %d", model.SpeakerEmbeddingDim(), embeddingSize)
+	case model.Room(1, maxRefFrames) < 1:
+		return fmt.Errorf("the model has too few positions for a voice of %d frames and a text", maxRefFrames)
+	}
 	return nil
 }
 
@@ -317,6 +349,10 @@ type passage struct {
 	before   gap
 }
 
+// maxCuts is how often a part of a text can be cut again to fit the model. 10 times are
+// enough for a word of 20,000 characters, as each cut leaves about half of it.
+const maxCuts = 20
+
 // prepare turns a text into passages that fit the model with any voice.
 func (e *Engine) prepare(ctx context.Context, text string) ([]passage, error) {
 	chunks, err := splitText(ctx, text, e.text.Normalize)
@@ -325,8 +361,8 @@ func (e *Engine) prepare(ctx context.Context, text string) ([]passage, error) {
 	}
 	var passages []passage
 	before := insideSentence
-	var add func(c textChunk) error
-	add = func(c textChunk) error {
+	var add func(c textChunk, cuts int) error
+	add = func(c textChunk, cuts int) error {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
@@ -336,10 +372,14 @@ func (e *Engine) prepare(ctx context.Context, text string) ([]passage, error) {
 			return nil // and the next one gets the longer pause
 		}
 		p := passage{e.model.Tokenizer().Encode(phonemes), utf8.RuneCountInString(phonemes), before}
-		if e.model.Room(len(p.tokens), maxRefFrames) < p.likelyFrames() {
-			if parts := cutChunk(c); parts != nil {
+		if room := e.model.Room(len(p.tokens), maxRefFrames); room < p.likelyFrames() {
+			parts := cutChunk(c)
+			if cuts == maxCuts || parts == nil && room < 1 {
+				return invalidInput{fmt.Errorf("vieneu: the model cannot read %d phonemes at once, and the text cannot be cut there", p.phonemes)}
+			}
+			if parts != nil {
 				for _, part := range parts {
-					if err := add(part); err != nil {
+					if err := add(part, cuts+1); err != nil {
 						return err
 					}
 				}
@@ -350,7 +390,7 @@ func (e *Engine) prepare(ctx context.Context, text string) ([]passage, error) {
 		return nil
 	}
 	for _, c := range chunks {
-		if err := add(c); err != nil {
+		if err := add(c, 0); err != nil {
 			return nil, err
 		}
 	}
@@ -600,6 +640,9 @@ func (e *Engine) loadSpeakerEncoder(ctx context.Context) (voiceEncoder, error) {
 // A name has 1 to 64 letters from a to z, in upper or lower case, digits, _ and -. It
 // cannot be that of a preset voice, nor differ from that of another voice in upper and
 // lower case only.
+//
+// The voices are in Options.Home, which by default is in a cache: emptying that deletes
+// them. Only one program at a time should save or delete voices in the same Home.
 func (e *Engine) SaveVoice(name string, v *Voice) error {
 	if err := e.enter(); err != nil {
 		return err

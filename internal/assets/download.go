@@ -9,14 +9,18 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 )
 
 // lockName is the one lock file of a cache home. It stays there after use:
 // removing it could give two processes a lock on two different files.
 const lockName = "download.lock"
 
-// DownloadOptions selects what Download fetches. Progress, if set, is called
-// for each part written of a file that is being downloaded.
+// stallLimit is how long a server may send nothing. A slow download may take longer.
+var stallLimit = 60 * time.Second // a variable for the tests
+
+// DownloadOptions selects what Download fetches. Progress, if set, is called for
+// each file when its download starts, with 0, and for each part of it that is written.
 type DownloadOptions struct {
 	Home, ModelVariant    string
 	IncludeSpeakerEncoder bool
@@ -86,6 +90,20 @@ func removeStaleTemps(target string) {
 }
 
 func transfer(ctx context.Context, spec AssetSpec, target string, progress func(string, int64, int64)) (err error) {
+	if progress != nil {
+		progress(spec.ID, 0, spec.Size)
+	}
+	stalled := fmt.Errorf("GET %s: the server has sent nothing for %v", spec.URL, stallLimit)
+	ctx, cancel := context.WithCancelCause(ctx)
+	defer cancel(nil)
+	timer := time.AfterFunc(stallLimit, func() { cancel(stalled) })
+	defer timer.Stop()
+	defer func() {
+		if err != nil && context.Cause(ctx) == stalled {
+			err = stalled
+		}
+	}()
+
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, spec.URL, nil)
 	if err != nil {
 		return err
@@ -117,7 +135,7 @@ func transfer(ctx context.Context, spec AssetSpec, target string, progress func(
 		w = &progressWriter{w: w, report: func(done int64) { progress(spec.ID, done, spec.Size) }}
 	}
 	// One byte over the limit is enough to see that the body is too long.
-	n, err := io.Copy(w, io.LimitReader(resp.Body, spec.Size+1))
+	n, err := io.Copy(w, io.LimitReader(&timedReader{resp.Body, timer}, spec.Size+1))
 	if err != nil {
 		return err
 	}
@@ -136,6 +154,19 @@ func transfer(ctx context.Context, spec AssetSpec, target string, progress func(
 		return err
 	}
 	return os.Rename(tmp, target)
+}
+
+// timedReader starts the timer again for each read, and stops it in between, as what
+// is done with the data is not the fault of the server.
+type timedReader struct {
+	r     io.Reader
+	timer *time.Timer
+}
+
+func (t *timedReader) Read(b []byte) (int, error) {
+	t.timer.Reset(stallLimit)
+	defer t.timer.Stop()
+	return t.r.Read(b)
 }
 
 type progressWriter struct {

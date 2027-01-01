@@ -181,11 +181,41 @@ func TestOpenErrors(t *testing.T) {
 	t.Errorf("%d goroutines, %d before", runtime.NumGoroutine(), goroutines)
 }
 
+// TestOpenRefusesOtherModels has files whose parts are fine by themselves, but would
+// fail or make noise with a voice or with each other.
+func TestOpenRefusesOtherModels(t *testing.T) {
+	for want, change := range map[string]func(*tinySizes){
+		"2048 audio codes":     func(s *tinySizes) { s.audioVocab = 2048 },
+		"512 audio codes":      func(s *tinySizes) { s.audioVocab = 512 },
+		"codebooks of 512":     func(s *tinySizes) { s.codebook = 512 },
+		"voices of 256 values": func(s *tinySizes) { s.embedding = 256 },
+		"1920 samples":         func(s *tinySizes) { s.frame = 1920 },
+		"voice of 125 frames":  func(s *tinySizes) { s.positions = 129 },
+	} {
+		sizes := realSizes
+		change(&sizes)
+		opts := tinyOptions(t, tinyGGUF(sizes))
+		e, err := Open(t.Context(), opts)
+		if err == nil {
+			e.Close()
+		}
+		if err == nil || !strings.Contains(err.Error(), want) || !strings.Contains(err.Error(), opts.ModelPath) {
+			t.Errorf("error %v, want one about %s", err, want)
+		}
+	}
+	// The fewest positions that are enough.
+	sizes := realSizes
+	sizes.positions = 130
+	open(t, tinyOptions(t, tinyGGUF(sizes)))
+}
+
 func TestRequestErrors(t *testing.T) {
 	e := openTiny(t)
 	nan, inf := math.NaN(), float32(math.Inf(1))
 	broken := tinyVoice("x")
 	broken.RefCodes[3][5] = codebookSize
+	huge := tinyVoice("x")
+	huge.SpeakerEmb[7] = 3e38
 	voice := tinyVoice("x")
 	for name, c := range map[string]struct {
 		req  Request
@@ -207,6 +237,7 @@ func TestRequestErrors(t *testing.T) {
 		"two clips":            {Request{Text: short, CustomVoice: voice, RefAudioWAV: []byte{}}, "only one"},
 		"empty clip":           {Request{Text: short, RefAudioWAV: []byte{}}, "WAV"},
 		"broken voice":         {Request{Text: short, CustomVoice: broken}, "1024"},
+		"huge voice":           {Request{Text: short, CustomVoice: huge}, "3e+38 in SpeakerEmb at index 7"},
 		"empty voice":          {Request{Text: short, CustomVoice: &Voice{}}, "0 frames"},
 		"unknown voice":        {Request{Text: short, Voice: "nobody"}, `unknown voice "nobody"`},
 		"path as voice":        {Request{Text: short, Voice: "../voices/xuan_vinh"}, "unknown voice"},
@@ -330,7 +361,9 @@ func TestStreamEqualsWhole(t *testing.T) {
 func TestPassages(t *testing.T) {
 	// With so few positions, a full chunk does not fit.
 	log, out := logger()
-	opts := tinyOptions(t, tinyGGUF(420))
+	sizes := realSizes
+	sizes.positions = 420
+	opts := tinyOptions(t, tinyGGUF(sizes))
 	opts.Logger = log
 	e := open(t, opts)
 	word := strings.Repeat("mười ", 60) + "."
@@ -379,6 +412,62 @@ func TestPassages(t *testing.T) {
 	if s := out.String(); !strings.Contains(s, "WARN") || !strings.Contains(s, "passage=") || strings.Contains(s, "mười") {
 		t.Errorf("log %q, want a warning without the text", s)
 	}
+}
+
+// TestPrepareLongEnglish has English parts that are too long for the model, which once
+// were cut without end.
+func TestPrepareLongEnglish(t *testing.T) {
+	e := openTiny(t)
+	ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
+	defer cancel()
+	for _, text := range []string{
+		"<en>" + strings.Repeat("XQZ ", 50) + "</en>",
+		"<en>" + strings.Repeat("we can do it ", 32) + "</en>",
+		"<en>" + strings.Repeat("XQZ", 300) + "</en>",
+		"Xin <en><en>" + strings.Repeat("XQZ ", 100) + "</en></en> chào.",
+	} {
+		ps, err := e.prepare(ctx, text)
+		if err != nil || len(ps) < 2 {
+			t.Errorf("%.20q: %d passages, error %v", text, len(ps), err)
+		}
+		for i, p := range ps {
+			if room := e.model.Room(len(p.tokens), maxRefFrames); room < p.likelyFrames() {
+				t.Errorf("%.20q: passage %d has %d phonemes and room for %d frames", text, i, p.phonemes, room)
+			}
+		}
+	}
+}
+
+// FuzzPrepare looks for texts that make the engine fail, or work without end, on the
+// way to passages. A passage that does not fit the model would fail in the middle of
+// the speech.
+func FuzzPrepare(f *testing.F) {
+	for _, text := range []string{
+		long, "<en>" + strings.Repeat("XQZ ", 50) + "</en>", "<en>" + strings.Repeat("XQZ", 100) + "</en>",
+		"<en>a <en>b</en> c</en> " + strings.Repeat("<en>", 60), "</en>" + strings.Repeat("XQZ ", 80) + "<en>",
+		strings.Repeat("[cười]<|emotion_2|>", 40), "[" + strings.Repeat("xin ", 80) + "]",
+		"<math>" + strings.Repeat("x^2+", 60) + "1</math>", strings.Repeat("ơ", 600), strings.Repeat("Xqz", 200),
+		strings.Repeat("9", 400), "“" + strings.Repeat("một câu. ", 60), "***\n\n=====\r\n…",
+	} {
+		f.Add(text)
+	}
+	e := openTiny(f)
+	f.Fuzz(func(t *testing.T, text string) {
+		if len(text) > 3*maxSentence {
+			return
+		}
+		ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
+		defer cancel()
+		ps, err := e.prepare(ctx, text)
+		if err != nil && !errors.Is(err, ErrInvalidInput) {
+			t.Fatal(err)
+		}
+		for i, p := range ps {
+			if room := e.model.Room(len(p.tokens), maxRefFrames); len(p.tokens) == 0 || room < 1 {
+				t.Errorf("passage %d has %d tokens and room for %d frames", i, len(p.tokens), room)
+			}
+		}
+	})
 }
 
 func TestWindowSize(t *testing.T) {
@@ -711,6 +800,58 @@ func TestDownloadChecksItsOptions(t *testing.T) {
 	err := Download(t.Context(), DownloadOptions{Home: filepath.Join(t.TempDir(), "x"), ModelVariant: "q4"})
 	if err == nil || !strings.Contains(err.Error(), `"q4"`) {
 		t.Errorf("error %v", err)
+	}
+}
+
+// TestAutoDownloadIsLogged uses a context that is done, so that nothing is downloaded.
+func TestAutoDownloadIsLogged(t *testing.T) {
+	log, out := logger()
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if _, err := Open(ctx, Options{Home: t.TempDir(), AutoDownload: true, AllowScalar: true, Logger: log}); !errors.Is(err, context.Canceled) {
+		t.Fatalf("error %v", err)
+	}
+	if s := out.String(); strings.Count(s, "\n") != 1 || !strings.Contains(s, "level=INFO") || !strings.Contains(s, "file=vieneu-v3-turbo-q8_0.gguf") {
+		t.Errorf("log %q, want a line about the model", s)
+	}
+}
+
+// TestHomeIsSettled changes the directory and the environment after Open.
+func TestHomeIsSettled(t *testing.T) {
+	opts := tinyOptions(t, tinyModel())
+	dir := opts.Home
+	dict, err := filepath.Abs(opts.DictPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(dir)
+	t.Setenv("VIENEU_HOME", "home")
+	if err := os.WriteFile("encoder.onnx", []byte("no ONNX"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	opts.Home, opts.DictPath, opts.ModelPath, opts.VoicesDir = "", dict, "model.gguf", "voices"
+	byDefault := open(t, opts)
+	opts.SpeakerEncoderPath = "encoder.onnx"
+	withEncoder := open(t, opts)
+	t.Chdir(t.TempDir())
+	t.Setenv("VIENEU_HOME", "other")
+
+	clip := wavFile(tone(sampleRate), sampleRate)
+	want := filepath.Join(dir, "home", "speaker_encoder.onnx")
+	if _, err := byDefault.CloneVoice(t.Context(), clip); !errors.Is(err, ErrAssetMissing) || !strings.Contains(err.Error(), want) {
+		t.Errorf("error %v, want one about %s", err, want)
+	}
+	if _, err := withEncoder.CloneVoice(t.Context(), clip); err == nil || errors.Is(err, ErrAssetMissing) {
+		t.Errorf("with an encoder that is no ONNX file: error %v", err)
+	}
+	if err := byDefault.SaveVoice("x", tinyVoice("x")); err != nil {
+		t.Error(err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "home", "custom-voices", "x")); err != nil {
+		t.Error(err)
+	}
+	if voices, err := withEncoder.ListVoices(); err != nil || len(voices) != 3 {
+		t.Errorf("voices %v, error %v", voices, err)
 	}
 }
 

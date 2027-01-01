@@ -25,10 +25,10 @@ URL http://127.0.0.1:8080/v1:
 It has no authentication, and by default only this computer can reach it. Ctrl-C
 ends it after the running requests, for which it waits up to 10 s.
 
-Requests must be for an IP address, localhost or the host in --addr. Those for other
-names get the status 403, as a web site could send them through your browser. If
-programs reach the server by the name of a computer, a container or a proxy that
-passes that name on, allow it:
+Requests must be for an IP address, localhost, a name that ends in .localhost or the
+host in --addr, or have no Host header at all. Those for other names get the status
+403, as a web site could send them through your browser. If programs reach the server
+by the name of a computer, a container or a proxy that passes that name on, allow it:
 
   vieneu serve --addr 0.0.0.0:8080 --allow-host my-pc --allow-host tts.example.com
 `

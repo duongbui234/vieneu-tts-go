@@ -30,23 +30,30 @@ func ggufArray(elem uint32, n int, body []byte) []byte {
 	return append(le.AppendUint64(b, uint64(n)), body...)
 }
 
-// tinyGGUF writes a model file with so many positions.
-func tinyGGUF(positions int) []byte {
+// tinySizes are those of a model file that an engine depends on.
+type tinySizes struct{ positions, audioVocab, codebook, embedding, frame int }
+
+// realSizes are those of the real model.
+var realSizes = tinySizes{positions: 1024, audioVocab: codebookSize, codebook: codebookSize, embedding: embeddingSize, frame: frameSamples}
+
+// tinyGGUF writes a model file.
+func tinyGGUF(sizes tinySizes) []byte {
 	tokenizer, err := os.ReadFile(filepath.Join("internal", "v3turbo", "testdata", "tokenizer.json"))
 	if err != nil {
 		panic(err)
 	}
 	const h, heads, kv, headDim, ff = 32, 2, 1, 16, 48
 	model := map[string]any{
-		"model_type": "vieneu_v3", "audio_sample_rate": 48000, "n_vq": 16, "text_vocab_size": 419, "audio_vocab_size": codebookSize,
+		"model_type": "vieneu_v3", "audio_sample_rate": 48000, "n_vq": 16, "text_vocab_size": 419, "audio_vocab_size": sizes.audioVocab,
 		"hidden_size": h, "num_hidden_layers": 1, "num_attention_heads": heads, "num_key_value_heads": kv, "head_dim": headDim,
-		"intermediate_size": ff, "max_position_embeddings": positions, "rope_theta": 10000, "rms_norm_eps": 1e-6,
+		"intermediate_size": ff, "max_position_embeddings": sizes.positions, "rope_theta": 10000, "rms_norm_eps": 1e-6,
 		"local_num_hidden_layers": 1, "local_num_attention_heads": heads, "local_intermediate_size": ff,
-		"use_speaker_embedding": true, "speaker_embedding_dim": embeddingSize,
+		"use_speaker_embedding": true, "speaker_embedding_dim": sizes.embedding,
 		"text_prompt_start_token_id": 3, "text_prompt_end_token_id": 4, "speech_generation_start_token_id": 5,
 		"speech_generation_end_token_id": 6, "audio_ref_slot_token_id": 7, "default_style_token_id": 16, "style_0_token_id": 16,
 	}
-	const dim, rvq, codeDim, patch = 16, 12, 8, 1920
+	const dim, rvq, codeDim = 16, 12, 8
+	patch := sizes.frame / 2 // two channels, by the 4 of the other patches
 	transformer := func(in, out int) map[string]any {
 		return map[string]any{
 			"module_type": "Transformer", "input_dimension": in, "output_dimension": out, "d_model": 16, "num_heads": 2, "num_layers": 1,
@@ -58,11 +65,11 @@ func tinyGGUF(positions int) []byte {
 		return map[string]any{"module_type": "PatchedPretransform", "patch_size": n}
 	}
 	codec := map[string]any{
-		"sampling_rate": 48000, "downsample_rate": 3840, "number_channels": 2, "enable_channel_interleave": true,
+		"sampling_rate": 48000, "downsample_rate": sizes.frame, "number_channels": 2, "enable_channel_interleave": true,
 		"encoder_kwargs": []any{patches(patch), transformer(patch, dim/4), patches(4)},
 		"decoder_kwargs": []any{patches(4), transformer(dim/4, patch), patches(patch)},
 		"quantizer_kwargs": map[string]any{
-			"input_dim": dim, "rvq_dim": rvq, "output_dim": dim, "num_quantizers": 16, "codebook_size": codebookSize,
+			"input_dim": dim, "rvq_dim": rvq, "output_dim": dim, "num_quantizers": 16, "codebook_size": sizes.codebook,
 			"codebook_dim": codeDim, "quantizer_type": "rlfq",
 		},
 	}
@@ -94,9 +101,9 @@ func tinyGGUF(positions int) []byte {
 	addModel := func(name string, shape ...int) { add("model_weights/"+name, shape...) }
 	addModel("text_embeddings.weight", 419, h)
 	for i := range 16 {
-		addModel(fmt.Sprintf("audio_embeddings.%d.weight", i), codebookSize, h)
+		addModel(fmt.Sprintf("audio_embeddings.%d.weight", i), sizes.audioVocab, h)
 	}
-	addModel("xvec_proj.0.weight", h, embeddingSize)
+	addModel("xvec_proj.0.weight", h, sizes.embedding)
 	addModel("xvec_proj.0.bias", h)
 	addModel("xvec_proj.1.weight", h)
 	addModel("xvec_proj.1.bias", h)
@@ -140,7 +147,7 @@ func tinyGGUF(positions int) []byte {
 	conv("quantizer.output_proj", dim, rvq)
 	for i := range 16 {
 		q := fmt.Sprintf("quantizer.quantizers.%d.", i)
-		add(codecPrefix+q+"codebook.weight", codebookSize, codeDim)
+		add(codecPrefix+q+"codebook.weight", sizes.codebook, codeDim)
 		conv(q+"in_proj", codeDim, rvq)
 		conv(q+"out_proj", rvq, codeDim)
 	}
@@ -180,11 +187,8 @@ func tinyGGUF(positions int) []byte {
 	return append(out, data...)
 }
 
-// modelPositions is that of the real model.
-const modelPositions = 1024
-
 // tinyModel is written once for all tests.
-var tinyModel = sync.OnceValue(func() []byte { return tinyGGUF(modelPositions) })
+var tinyModel = sync.OnceValue(func() []byte { return tinyGGUF(realSizes) })
 
 // tinyVoice returns the made-up voice with a name.
 func tinyVoice(name string) *Voice {

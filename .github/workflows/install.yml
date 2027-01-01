@@ -1,0 +1,25 @@
+name: install
+on: push
+permissions: {contents: read}
+jobs:
+  install:
+    strategy: {fail-fast: false, matrix: {os: [ubuntu-latest, ubuntu-24.04-arm]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    env: {GOPRIVATE: "github.com/duongbui234/*"}
+    steps:
+      - uses: actions/setup-go@v7
+        with: {go-version: 1.27.5, cache: false}
+      - run: |
+          [ "$(uname -m)" = x86_64 ] && export GOAMD64=v3
+          GOEXPERIMENT=simd go install github.com/duongbui234/vieneu-tts-go/cmd/vieneu@974d6a05b5ccb4263808eca0e6b8b28852a2569d 2>&1 | sed 's/^/OUT /'
+          export PATH=$PATH:$(go env GOPATH)/bin; go version -m $(which vieneu) | grep -E 'mod|GOAMD64|CGO|EXPERIMENT' | sed 's/^/OUT /'
+          vieneu download; vieneu speak "Xin chào các bạn." --out chao.wav 2>&1 | sed 's/^/OUT /'
+          vieneu serve 2>serve.log & sleep 4
+          curl -sS http://127.0.0.1:8080/health | sed 's/^/OUT /'
+          curl -sS http://127.0.0.1:8080/v1/voices | cut -c1-120 | sed 's/^/OUT /'
+          curl -sS http://127.0.0.1:8080/v1/audio/speech -H "Content-Type: application/json" -d '{"input": "Xin chào các bạn.", "voice": "xuan_vinh"}' -o a.wav -w 'OUT wav %{http_code} %{content_type} %{size_download}\n'
+          curl -sSN http://127.0.0.1:8080/v1/audio/speech -H "Content-Type: application/json" -d '{"input": "Xin chào các bạn.", "response_format": "pcm", "stream": true}' -o a.pcm -w 'OUT pcm %{http_code} %{content_type} %{size_download} ttfb %{time_starttransfer}\n'
+          curl -sS http://127.0.0.1:8080/v1/voices/clone -F name=giong-toi -F file=@a.wav -w '\n' | sed 's/^/OUT clone /'
+          curl -sS http://127.0.0.1:8080/v1/models | cut -c1-120 | sed 's/^/OUT /'
+          file a.wav chao.wav | sed 's/^/OUT /'

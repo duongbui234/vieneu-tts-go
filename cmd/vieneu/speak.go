@@ -200,7 +200,7 @@ func writeFile(path string, write func(w io.Writer) error) error {
 		if err == nil {
 			err = write(f)
 			if old != nil {
-				err = errors.Join(err, f.Chmod(mode.Perm())) // also what the umask has taken away
+				f.Chmod(mode.Perm()) // what the umask has taken away; not all file systems let us
 			}
 			if err = errors.Join(err, f.Close()); err == nil {
 				err = os.Rename(temp, target)

@@ -1,4 +1,6 @@
 /out/
+/vieneu
+/vieneu.exe
 /models/
 *.wav
 *.onnx

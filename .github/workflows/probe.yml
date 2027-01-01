@@ -33,3 +33,8 @@ jobs:
         run: GOEXPERIMENT= go test ./internal/moss
       - if: always()
         run: (lscpu || sysctl -n machdep.cpu.brand_string hw.ncpu) | head -20; go test ./internal/moss -run '^$' -bench . -benchmem -v
+      - if: always()
+        run: |
+          go test -c -o moss.test ./internal/moss
+          F=-v; [ "$RUNNER_OS" = macOS ] && F=-l
+          for b in Load DecodeFull15s/threads=4; do /usr/bin/time $F ./moss.test -test.run '^$' -test.bench "$b" 2>&1 | grep -i 'maximum resident' | sed "s,^,RSS $b ,"; done

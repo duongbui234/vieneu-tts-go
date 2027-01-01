@@ -728,6 +728,18 @@ func TestDefaultOptions(t *testing.T) {
 	}
 }
 
+// looks returns how often GenerateFrames looks at its context: once for the call,
+// for each batch of the prompt and for each frame of each take.
+func looks(t *testing.T, m *Model, p Prompt, opts GenerateOptions) int {
+	t.Helper()
+	const many = 1 << 20
+	ctx := &countdown{context.Background(), many}
+	if _, err := m.GenerateFrames(ctx, p, opts); err != nil {
+		t.Fatal(err)
+	}
+	return many - ctx.left
+}
+
 func TestRetries(t *testing.T) {
 	t.Parallel()
 	ctx, p := context.Background(), tinyPrompt()
@@ -760,12 +772,14 @@ func TestRetries(t *testing.T) {
 	if frames := generate(t, m, p, greedy(1)); len(frames) != 1 {
 		t.Errorf("greedy: %d frames, want 1", len(frames))
 	}
-	// One look for the call, one for the prompt and one for the only frame.
-	if _, err := m.GenerateFrames(&countdown{ctx, 3}, p, greedy(1)); err != nil {
-		t.Errorf("greedy: there is a second take")
+	if looks := looks(t, m, p, greedy(1)); looks != 2+1 {
+		t.Errorf("greedy: %d looks at the context, want 3 for the only frame", looks)
 	}
 	if frames, err := stream(ctx, m, p, greedy(1)); err != nil || len(frames) != 1 {
 		t.Errorf("greedy stream: %d frames, error %v, want 1", len(frames), err)
+	}
+	if looks := looks(t, m, p, sampling(2)); looks != 2+3 {
+		t.Errorf("three takes that end too early: %d looks at the context, want 5", looks)
 	}
 	if frames, err := stream(ctx, m, p, opts); err != nil || len(frames) < lo {
 		t.Errorf("stream: %d frames, error %v, want %d or more", len(frames), err, lo)
@@ -796,6 +810,19 @@ func TestRetries(t *testing.T) {
 			t.Errorf("%s: %d to %d frames, want %d to %d", name, s.minFrames, s.maxFrames, c.lo, c.hi)
 		}
 	}
+	// Only a take that the limit of the text cut is suspect.
+	for name, c := range map[string]struct {
+		p     Prompt
+		max   int
+		looks int
+	}{
+		"MaxFrames": {p, 7, 2 + 7}, "fewer than the minimum": {p, 2, 2 + 2}, "positions": {full, 31, 4 + 15},
+		"phonemes": {p, 31, 2 + 3*hi}, "MaxFrames like phonemes": {p, hi, 2 + 3*hi},
+	} {
+		if looks := looks(t, m, c.p, sampling(c.max)); looks != c.looks {
+			t.Errorf("cut by %s: %d looks at the context, want %d", name, looks, c.looks)
+		}
+	}
 	// A take does not depend on the ones before it.
 	s, err = m.start(ctx, p, sampling(5))
 	if err != nil {
@@ -820,6 +847,7 @@ func TestRetries(t *testing.T) {
 }
 
 func TestBetterTake(t *testing.T) {
+	s := &session{minFrames: 5, maxFrames: 20, textLimit: true}
 	for _, c := range []struct {
 		lens  []int
 		ended []bool
@@ -837,10 +865,12 @@ func TestBetterTake(t *testing.T) {
 			if best.done() {
 				t.Errorf("%+v: take %d is not needed", c, i)
 			}
-			best.offer(make([][16]int32, n), c.ended[i], 5, i)
+			frames := make([][16]int32, n)
+			frames[0][0] = int32(i)
+			best.offer(frames, s.plausible(n, c.ended[i]))
 		}
-		if best.try != c.want || len(best.frames) != c.lens[c.want] {
-			t.Errorf("%+v: take %d with %d frames", c, best.try, len(best.frames))
+		if best.frames[0][0] != int32(c.want) || len(best.frames) != c.lens[c.want] {
+			t.Errorf("%+v: take %d with %d frames", c, best.frames[0][0], len(best.frames))
 		}
 	}
 }
@@ -927,27 +957,30 @@ func (c *countdown) Err() error {
 // one for each frame and each batch of the prompt.
 func TestCancellationPoints(t *testing.T) {
 	t.Parallel()
-	p, opts := tinyPrompt(), sampling(2)
+	p, opts := tinyPrompt(), sampling(0)
+	p.TextTokens = tokenizer(t).Encode("vˈəŋ") // at most 13 frames
 	m := endingModel(t, p, false)
-	p.RefCodes = randomCodes(100) // 143 rows are three batches
+	p.RefCodes = randomCodes(130) // three batches with the text
 	want := generate(t, m, p, opts)
-	looks := 0
-	for ; ; looks++ {
-		got, err := m.GenerateFrames(&countdown{context.Background(), looks}, p, opts)
-		if err == nil {
-			wantFrames(t, "enough looks", got, want)
-			break
-		}
+	total := looks(t, m, p, opts)
+	if total != 1+3+3*13 {
+		t.Errorf("the context is checked %d times for 3 batches and 3 tries of 13 frames", total)
+	}
+	step := 1
+	if raceEnabled() {
+		step = 7
+	}
+	for n := 0; n < total; n += step {
+		got, err := m.GenerateFrames(&countdown{context.Background(), n}, p, opts)
 		if err != context.Canceled || got != nil {
-			t.Fatalf("%d looks: %d frames, error %v", looks, len(got), err)
-		}
-		if looks > 100 {
-			t.Fatal("too many looks")
+			t.Fatalf("%d looks: %d frames, error %v", n, len(got), err)
 		}
 	}
-	if looks < 3+3*2 {
-		t.Errorf("the context is checked %d times for 3 batches and 3 tries of 2 frames", looks)
+	got, err := m.GenerateFrames(&countdown{context.Background(), total}, p, opts)
+	if err != nil {
+		t.Fatal(err)
 	}
+	wantFrames(t, "enough looks", got, want)
 }
 
 func TestCallsTakeTurns(t *testing.T) {
@@ -986,6 +1019,51 @@ func TestCallsTakeTurns(t *testing.T) {
 	if err != nil {
 		t.Error(err)
 	}
+}
+
+// TestPanicInStart has a panic before the first frame.
+func TestPanicInStart(t *testing.T) {
+	t.Parallel()
+	pool := newPool(t, 2)
+	m := load(t, tinyFile(t, true), pool)
+	pool.Close()
+	for i := range 2 {
+		func() {
+			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+			defer cancel()
+			defer func() { recover() }()
+			_, err := m.GenerateFrames(ctx, tinyPrompt(), sampling(2))
+			t.Errorf("call %d with a closed pool: error %v, want a panic", i, err)
+		}()
+	}
+}
+
+// meddler is a context that calls meddle whenever a call looks at it.
+type meddler struct {
+	context.Context
+	meddle func()
+}
+
+func (c meddler) Err() error {
+	c.meddle()
+	return nil
+}
+
+// TestPromptIsCopied changes the slices of a prompt while a call runs.
+func TestPromptIsCopied(t *testing.T) {
+	t.Parallel()
+	m := load(t, tinyFile(t, true), nil)
+	want := generate(t, m, tinyPrompt(), sampling(3))
+	p := tinyPrompt()
+	got, err := m.GenerateFrames(meddler{context.Background(), func() {
+		clear(p.TextTokens)
+		clear(p.RefCodes)
+		clear(p.SpeakerEmb)
+	}}, p, sampling(3))
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantFrames(t, "a prompt that changes", got, want)
 }
 
 func TestStyleAndEmotion(t *testing.T) {
@@ -1295,13 +1373,18 @@ func openReal(t testing.TB) *gguf.File {
 	return f
 }
 
+// voicesDir returns the directory of the preset voices, or "".
+func voicesDir() string {
+	if dir := os.Getenv("VIENEU_TEST_VOICES"); dir != "" {
+		return dir
+	}
+	return firstExisting(filepath.Join("..", "..", ".scratch", "vieneu-app", "engine", "voices"), filepath.Join(assets.DefaultHome(), "voices"))
+}
+
 // realPrompt says phonemes with a preset voice, or skips the test.
 func realPrompt(t testing.TB, m *Model, voice, phonemes string) Prompt {
 	t.Helper()
-	dir := os.Getenv("VIENEU_TEST_VOICES")
-	if dir == "" {
-		dir = firstExisting(filepath.Join("..", "..", ".scratch", "vieneu-app", "engine", "voices"), filepath.Join(assets.DefaultHome(), "voices"))
-	}
+	dir := voicesDir()
 	if dir == "" {
 		t.Skip(needVoices)
 	}
@@ -1437,6 +1520,7 @@ func TestReference(t *testing.T) {
 	if raceEnabled() {
 		t.Skip("too slow with the race detector")
 	}
+	compared := false
 	for _, kind := range []string{"q8", "bf16"} {
 		path := realPath()
 		if kind == "bf16" {
@@ -1446,13 +1530,21 @@ func TestReference(t *testing.T) {
 			t.Logf("no %s model", kind)
 			continue
 		}
+		var cases []referenceCase
+		file := filepath.Join(dir, kind+".json")
+		readJSON(t, file, &cases)
+		if len(cases) == 0 {
+			t.Fatalf("%s has no cases", file)
+		}
 		f, err := gguf.Load(path)
 		if err != nil {
 			t.Fatal(err)
 		}
-		var cases []referenceCase
-		readJSON(t, filepath.Join(dir, kind+".json"), &cases)
 		wantReference(t, load(t, f, newPool(t, 0)), kind, cases)
+		compared = true
+	}
+	if !compared {
+		t.Skip(needModel)
 	}
 }
 
@@ -1569,6 +1661,16 @@ func TestLogitParityAndEarlySpeechSpeedGate(t *testing.T) {
 	if raceEnabled() {
 		t.Skip("too slow with the race detector")
 	}
+	// Who asks for the audio or the speed must not get an ok without them, as
+	// go test hides a skipped test.
+	if os.Getenv("VIENEU_TEST_WAV") != "" || os.Getenv("VIENEU_TEST_SPEED_GATE") != "" {
+		switch {
+		case realPath() == "":
+			t.Fatal(needModel)
+		case voicesDir() == "":
+			t.Fatal(needVoices)
+		}
+	}
 	pool := newPool(t, 0)
 	s := newSpeech(t, pool)
 	m, ctx := s.m, context.Background()
@@ -1619,6 +1721,10 @@ func TestLogitParityAndEarlySpeechSpeedGate(t *testing.T) {
 	path := os.Getenv("VIENEU_TEST_WAV")
 	if path == "" {
 		path = filepath.Join(t.TempDir(), "speech.wav")
+	}
+	path, err = filepath.Abs(path)
+	if err != nil {
+		t.Fatal(err)
 	}
 	file, err := os.Create(path)
 	if err != nil {

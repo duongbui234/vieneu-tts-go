@@ -161,11 +161,13 @@ func (m *Model) PrefillAndFirstLogits(p Prompt, opts GenerateOptions) (semanticL
 	return slices.Clone(m.textLogits), slices.Clone(m.logits), nil
 }
 
-// GenerateFrames returns the frames of a whole text. If a take is shorter than
-// the text can be, or reaches the maximum length without an end, it tries again
-// with other random numbers, up to two times, and returns the first take without
-// such a fault, or else the longest one: a short one lacks words for sure. With
-// a Temperature of 0 another take would be the same, so that there is only one.
+// GenerateFrames returns the frames of a whole text. If the model ends a take
+// sooner than the text can end, or has not ended it when the text must be over,
+// GenerateFrames tries again with other random numbers, up to two times, and
+// returns the first take without such a fault, or else the longest one: a short
+// one lacks words for sure. A take that MaxFrames or the positions of the model
+// cut before that has no such fault. With a Temperature of 0 another take would
+// be the same, so that there is only one.
 //
 // The frames depend only on the arguments. When ctx is done, GenerateFrames
 // returns its error before the next frame.
@@ -185,7 +187,7 @@ func (m *Model) GenerateFrames(ctx context.Context, p Prompt, opts GenerateOptio
 		if err != nil {
 			return nil, err
 		}
-		best.offer(frames, ended, s.minFrames, try)
+		best.offer(frames, s.plausible(len(frames), ended))
 	}
 	return best.frames, nil
 }
@@ -214,18 +216,15 @@ func (m *Model) GenerateFramesStream(ctx context.Context, p Prompt, opts Generat
 // choice is the best take so far.
 type choice struct {
 	frames [][numCodebooks]int32
-	try    int
 	good   bool
 }
 
 func (c *choice) done() bool { return c.good }
 
-// offer keeps a copy of a take if it is better. ended reports whether the model
-// ended it, rather than the maximum length.
-func (c *choice) offer(frames [][numCodebooks]int32, ended bool, minFrames, try int) {
-	good := ended && len(frames) >= minFrames
+// offer keeps a copy of a take if it is better. good tells that it is plausible.
+func (c *choice) offer(frames [][numCodebooks]int32, good bool) {
 	if good || len(frames) > len(c.frames) {
-		*c = choice{append(c.frames[:0], frames...), try, good}
+		*c = choice{append(c.frames[:0], frames...), good}
 	}
 }
 
@@ -234,11 +233,24 @@ type session struct {
 	opts                 GenerateOptions
 	rows                 int // of the prompt
 	minFrames, maxFrames int
+	textLimit            bool // whether maxFrames is the most that the text can take
+}
+
+// plausible reports whether a take can be the whole text, or as much of it as
+// the caller and the model allow. ended tells that the model ended it, rather
+// than maxFrames.
+func (s *session) plausible(frames int, ended bool) bool {
+	if ended {
+		return frames >= s.minFrames
+	}
+	return !s.textLimit
 }
 
 // start waits for the model and reads the prompt. Unless it fails, the caller
 // must release the model.
 func (m *Model) start(ctx context.Context, p Prompt, opts GenerateOptions) (*session, error) {
+	// The caller may change these while the call waits or runs.
+	p.RefCodes, p.SpeakerEmb = slices.Clone(p.RefCodes), slices.Clone(p.SpeakerEmb)
 	rows, err := m.promptRows(p, opts)
 	if err != nil {
 		return nil, fmt.Errorf("v3turbo: %w", err)
@@ -251,7 +263,9 @@ func (m *Model) start(ctx context.Context, p Prompt, opts GenerateOptions) (*ses
 	if opts.EmotionID != 0 {
 		phonemes = m.tok.decode([]int32{opts.EmotionID}) + phonemes
 	}
-	s.maxFrames = min(s.maxFrames, maxExpectedFrames(phonemes), m.backbone.maxPos-len(rows))
+	textMax := maxExpectedFrames(phonemes)
+	s.maxFrames = min(s.maxFrames, textMax, m.backbone.maxPos-len(rows))
+	s.textLimit = s.maxFrames == textMax
 	s.minFrames = min(minExpectedFrames(phonemes), s.maxFrames)
 
 	if err := ctx.Err(); err != nil {
@@ -262,12 +276,18 @@ func (m *Model) start(ctx context.Context, p Prompt, opts GenerateOptions) (*ses
 	case <-ctx.Done():
 		return nil, ctx.Err()
 	}
+	started := false
+	defer func() { // also after a panic
+		if !started {
+			m.release()
+		}
+	}()
 	m.setAnchor(p.SpeakerEmb)
 	if err := m.prefill(ctx, rows, maxBatch); err != nil {
-		m.release()
 		return nil, err
 	}
 	copy(m.promptEnd, m.hidden)
+	started = true
 	return s, nil
 }
 

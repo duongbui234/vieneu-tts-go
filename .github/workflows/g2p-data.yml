@@ -1,0 +1,19 @@
+name: g2p-data
+on:
+  push:
+    branches: [claude/project-thread-50vgpu]
+    paths: [probe/g2p/fetch.py, .github/workflows/g2p-data.yml]
+permissions: {contents: read}
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          python3 probe/g2p/fetch.py /tmp/data.jsonl
+          ls -l /tmp/data.jsonl
+          xz -9e -T0 /tmp/data.jsonl
+          openssl cms -encrypt -aes256 -binary -outform DER -in /tmp/data.jsonl.xz -out /tmp/data.cms probe/g2p/cert.pem
+          ls -l /tmp/data.cms; sha256sum /tmp/data.cms
+          echo BEGIN-DATA; base64 -w 4000 /tmp/data.cms; echo END-DATA

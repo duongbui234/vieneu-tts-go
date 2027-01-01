@@ -317,6 +317,10 @@ type passage struct {
 	before   gap
 }
 
+// maxCuts is how often a part of a text can be cut again to fit the model. 10 times are
+// enough for a word of 20,000 characters, as each cut leaves about half of it.
+const maxCuts = 20
+
 // prepare turns a text into passages that fit the model with any voice.
 func (e *Engine) prepare(ctx context.Context, text string) ([]passage, error) {
 	chunks, err := splitText(ctx, text, e.text.Normalize)
@@ -325,8 +329,8 @@ func (e *Engine) prepare(ctx context.Context, text string) ([]passage, error) {
 	}
 	var passages []passage
 	before := insideSentence
-	var add func(c textChunk) error
-	add = func(c textChunk) error {
+	var add func(c textChunk, cuts int) error
+	add = func(c textChunk, cuts int) error {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
@@ -336,10 +340,14 @@ func (e *Engine) prepare(ctx context.Context, text string) ([]passage, error) {
 			return nil // and the next one gets the longer pause
 		}
 		p := passage{e.model.Tokenizer().Encode(phonemes), utf8.RuneCountInString(phonemes), before}
-		if e.model.Room(len(p.tokens), maxRefFrames) < p.likelyFrames() {
-			if parts := cutChunk(c); parts != nil {
+		if room := e.model.Room(len(p.tokens), maxRefFrames); room < p.likelyFrames() {
+			parts := cutChunk(c)
+			if cuts == maxCuts || parts == nil && room < 1 {
+				return invalidInput{fmt.Errorf("vieneu: the model cannot read %d phonemes at once, and the text cannot be cut there", p.phonemes)}
+			}
+			if parts != nil {
 				for _, part := range parts {
-					if err := add(part); err != nil {
+					if err := add(part, cuts+1); err != nil {
 						return err
 					}
 				}
@@ -350,7 +358,7 @@ func (e *Engine) prepare(ctx context.Context, text string) ([]passage, error) {
 		return nil
 	}
 	for _, c := range chunks {
-		if err := add(c); err != nil {
+		if err := add(c, 0); err != nil {
 			return nil, err
 		}
 	}

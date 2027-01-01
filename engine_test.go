@@ -381,6 +381,62 @@ func TestPassages(t *testing.T) {
 	}
 }
 
+// TestPrepareLongEnglish has English parts that are too long for the model, which once
+// were cut without end.
+func TestPrepareLongEnglish(t *testing.T) {
+	e := openTiny(t)
+	ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
+	defer cancel()
+	for _, text := range []string{
+		"<en>" + strings.Repeat("XQZ ", 50) + "</en>",
+		"<en>" + strings.Repeat("we can do it ", 32) + "</en>",
+		"<en>" + strings.Repeat("XQZ", 300) + "</en>",
+		"Xin <en><en>" + strings.Repeat("XQZ ", 100) + "</en></en> chào.",
+	} {
+		ps, err := e.prepare(ctx, text)
+		if err != nil || len(ps) < 2 {
+			t.Errorf("%.20q: %d passages, error %v", text, len(ps), err)
+		}
+		for i, p := range ps {
+			if room := e.model.Room(len(p.tokens), maxRefFrames); room < p.likelyFrames() {
+				t.Errorf("%.20q: passage %d has %d phonemes and room for %d frames", text, i, p.phonemes, room)
+			}
+		}
+	}
+}
+
+// FuzzPrepare looks for texts that make the engine fail, or work without end, on the
+// way to passages. A passage that does not fit the model would fail in the middle of
+// the speech.
+func FuzzPrepare(f *testing.F) {
+	for _, text := range []string{
+		long, "<en>" + strings.Repeat("XQZ ", 50) + "</en>", "<en>" + strings.Repeat("XQZ", 100) + "</en>",
+		"<en>a <en>b</en> c</en> " + strings.Repeat("<en>", 60), "</en>" + strings.Repeat("XQZ ", 80) + "<en>",
+		strings.Repeat("[cười]<|emotion_2|>", 40), "[" + strings.Repeat("xin ", 80) + "]",
+		"<math>" + strings.Repeat("x^2+", 60) + "1</math>", strings.Repeat("ơ", 600), strings.Repeat("Xqz", 200),
+		strings.Repeat("9", 400), "“" + strings.Repeat("một câu. ", 60), "***\n\n=====\r\n…",
+	} {
+		f.Add(text)
+	}
+	e := openTiny(f)
+	f.Fuzz(func(t *testing.T, text string) {
+		if len(text) > 3*maxSentence {
+			return
+		}
+		ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
+		defer cancel()
+		ps, err := e.prepare(ctx, text)
+		if err != nil && !errors.Is(err, ErrInvalidInput) {
+			t.Fatal(err)
+		}
+		for i, p := range ps {
+			if room := e.model.Room(len(p.tokens), maxRefFrames); len(p.tokens) == 0 || room < 1 {
+				t.Errorf("passage %d has %d tokens and room for %d frames", i, len(p.tokens), room)
+			}
+		}
+	})
+}
+
 func TestWindowSize(t *testing.T) {
 	for _, c := range []struct {
 		lead float64

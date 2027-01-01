@@ -5,6 +5,7 @@ import (
 	"context"
 	"math"
 	"regexp"
+	"slices"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -25,8 +26,8 @@ const (
 	// A chunk with fewer characters is put together with a neighbour: the model tends to
 	// make up words after one or two words alone.
 	minChunk = 20
-	// A longer sentence is cut before it is normalized, as the normalizer can take
-	// seconds for some senseless texts of 20,000 characters.
+	// A longer sentence is cut before it is normalized. That bounds how long the
+	// normalizer works on one, and so the time until a cancelled call ends.
 	maxSentence = 2000
 )
 
@@ -445,17 +446,20 @@ func mergeShort(chunks []textChunk) []textChunk {
 	return chunks
 }
 
-// cutChunk cuts a chunk that is too long for the model into two or three, or returns
-// nil if it is so short that this would not help.
+// cutChunk cuts a chunk that is too long for the model into parts, or returns nil if it
+// is so short that this would not help. Each part has at most about three quarters of
+// its characters, so that cutting them again comes to an end.
 func cutChunk(c textChunk) []textChunk {
-	half := (utf8.RuneCountInString(c.text) + 1) / 2
+	size := utf8.RuneCountInString(c.text)
+	half := (size + 1) / 2
 	if half < minChunk {
 		return nil
 	}
 	pieces := splitLong(c.text, half)
-	if len(pieces) == 1 {
-		word := []rune(c.text)
-		pieces = []string{string(word[:half]), string(word[half:])}
+	// splitLong never cuts a word. At most one can be most of the text.
+	if i := slices.IndexFunc(pieces, func(p string) bool { return utf8.RuneCountInString(p) > size*3/4 }); i >= 0 {
+		left, right := halveWord(pieces[i])
+		pieces = slices.Replace(pieces, i, i+1, left, right)
 	}
 	chunks := make([]textChunk, len(pieces))
 	before := c.before
@@ -464,4 +468,27 @@ func cutChunk(c textChunk) []textChunk {
 		before = gapAfter(chunks[i].text)
 	}
 	return chunks
+}
+
+// halveWord cuts what words takes for one near its middle. An English part is cut at a
+// space if there is one near, and becomes two English parts.
+func halveWord(word string) (left, right string) {
+	start, end := "", ""
+	if reEnglish.FindString(word) == word {
+		start, end = "<en>", "</en>"
+		word = word[len(start) : len(word)-len(end)]
+	}
+	text := []rune(word)
+	cut := len(text) / 2
+	for d := range len(text) / 6 {
+		if isSpace(text[cut-d]) {
+			cut -= d
+			break
+		}
+		if isSpace(text[cut+d]) {
+			cut += d
+			break
+		}
+	}
+	return start + string(text[:cut]) + end, start + strings.TrimLeftFunc(string(text[cut:]), isSpace) + end
 }

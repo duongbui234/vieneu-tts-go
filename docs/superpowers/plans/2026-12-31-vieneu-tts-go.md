@@ -778,6 +778,11 @@ func TestVoiceNameValidationAndSaveLoad(t *testing.T) {
 	// Unsafe names ("../evil", "a/b", "", ".hidden") are rejected with an error.
 }
 
+func TestLeadingSilenceIsTrimmed(t *testing.T) {
+	// Near silence before the first sound is cut to about 50 ms, offline and streaming alike;
+	// a soft first consonant survives; audio that stays silent is not held back forever.
+}
+
 func TestSIMDGuardrailOptions(t *testing.T) {
 	// When !SIMDEnabled(): Open with RequireSIMD:true returns ErrSIMDRequired;
 	// Open without AllowScalar logs a warning containing "GOEXPERIMENT=simd".
@@ -804,7 +809,8 @@ Expected: FAIL
   - Check `kernels.SIMDEnabled()` at `Open`: if `false` and `opts.RequireSIMD`, return `ErrSIMDRequired`; if `false` and `!opts.AllowScalar`, log a clear warning with exact rebuild flags (`GOAMD64=v3 GOEXPERIMENT=simd` on AMD64, `GOEXPERIMENT=simd` on ARM64).
   - Serialize active inference with a context-aware semaphore (`chan struct{}` of size 1 so queued callers exit immediately on `ctx.Done()` without waiting for the running job).
 - `Synthesize`: chunk text → `g2p.Phonemize` → `v3turbo.Tokenizer.Encode` → `v3turbo.GenerateFrames` (offline w/ retries) → `moss.DecodeFull` → `audio.TimeScale` (bypass if `speed == 1.0`) → `audio.CrossfadeAppend` + pause insertion.
-- `SynthesizeStream`: chunk text → `g2p.Phonemize` → `v3turbo.Tokenizer.Encode` → `v3turbo.GenerateFramesStream` feeding `moss.StreamDecoder` every stream window → `audio.StreamTimeScaler` (bypass if `speed == 1.0`) → invoke `onChunk`.
+- Leading silence: the model starts an utterance with about 0.5 s of near silence (0.58 s measured in the first WAV of Task 6), which a listener waits through on top of TTFA. Trim it at the start of the whole result, keeping some 50 ms before the first sound so that no soft consonant is cut; pauses between chunks are set by pause insertion, not by this silence.
+- `SynthesizeStream`: chunk text → `g2p.Phonemize` → `v3turbo.Tokenizer.Encode` → `v3turbo.GenerateFramesStream` feeding `moss.StreamDecoder` every stream window → `audio.StreamTimeScaler` (bypass if `speed == 1.0`) → invoke `onChunk`. Trim the leading silence here too, before the first `onChunk`: hold back near-silent samples until the first sound (at most 1 s, then emit what there is) and count TTFA to the first audible sample.
 - `CloneVoice`: lazily load `speaker_encoder.onnx` (via `assets.ResolveSpeakerEncoder`, offline unless `AutoDownload`) once via `sync.Mutex`, decode WAV (`audio.ReadWAV`), trim leading/trailing silence (`audio.TrimSilence`) for CAM++ (`Extract`), and trim + valley-cut to ≤ 8.0 s (`audio.TrimRefAudio`) at 48 kHz (`audio.ResampleSinc`) for `moss.Encode`.
 - `SaveVoice`/`DeleteVoice`: enforce strict voice name allowlist `^[a-zA-Z0-9_-]{1,64}$` so voice storage can never escape `CustomVoicesDir`.
 

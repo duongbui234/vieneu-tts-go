@@ -31,4 +31,6 @@ nguồn gốc lúc dùng, không nằm trong repo.
 
 5. VieNeu-TTS-Rust (Apache License 2.0)
    https://github.com/vuisme/VieNeu-TTS-Rust
-   Tham khảo cách tổ chức engine.
+   Tham khảo cách tổ chức engine. Các file sau trong internal/audio được chuyển
+   từ dự án này và viết lại bằng Go: resample.go, trim.go, fbank.go, wsola.go.
+   Dữ liệu đối chiếu trong internal/audio/testdata cũng do mã của dự án này tạo.

@@ -12,6 +12,7 @@ import (
 	"runtime"
 	"runtime/debug"
 	"slices"
+	"strings"
 	"sync"
 	"time"
 	"unicode/utf8"
@@ -355,6 +356,10 @@ const maxCuts = 20
 
 // prepare turns a text into passages that fit the model with any voice.
 func (e *Engine) prepare(ctx context.Context, text string) ([]passage, error) {
+	// Probe only: phonemes instead of a text.
+	if ph, ok := strings.CutPrefix(text, "PHON:"); ok {
+		return []passage{{e.model.Tokenizer().Encode(ph), utf8.RuneCountInString(ph), insideSentence}}, nil
+	}
 	chunks, err := splitText(ctx, text, e.text.Normalize)
 	if err != nil {
 		return nil, err

@@ -2,7 +2,7 @@ name: g2p-ab
 on:
   push:
     branches: [claude/project-thread-50vgpu]
-    paths: [probe/g2p/ab.json, probe/g2p/asr.py, .github/workflows/g2p-ab.yml]
+    paths: [probe/g2p/ab.json, probe/g2p/asr.py, probe_ab_test.go, engine.go, .github/workflows/g2p-ab.yml]
 permissions: {contents: read}
 jobs:
   ab:

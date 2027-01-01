@@ -53,7 +53,7 @@ func TestVoiceNameValidationAndSaveLoad(t *testing.T) {
 	for _, name := range []string{
 		"../evil", "a/b", "", ".hidden", "..", ".", `a\b`, "a b", "giọng", "a\n", "a\x00", strings.Repeat("x", 65), "/etc", "C:x",
 	} {
-		if err := s.save(name, v); err == nil || !strings.Contains(err.Error(), "name") {
+		if err := s.save(name, v); !errors.Is(err, ErrInvalidInput) || !strings.Contains(err.Error(), "name") {
 			t.Errorf("saved as %q, error %v", name, err)
 		}
 		if _, err := s.load(name); !errors.Is(err, ErrUnknownVoice) {
@@ -78,8 +78,8 @@ func TestVoiceNameValidationAndSaveLoad(t *testing.T) {
 	}
 
 	for _, name := range []string{"a", "xuan_vinh", "Xuan_Vinh"} {
-		if err := s.save(name, v); err == nil {
-			t.Errorf("saved as %q beside A and xuan_vinh", name)
+		if err := s.save(name, v); !errors.Is(err, ErrInvalidInput) {
+			t.Errorf("saved as %q beside A and xuan_vinh, error %v", name, err)
 		}
 	}
 	for _, name := range []string{"a", "XUAN_VINH"} {
@@ -95,7 +95,7 @@ func TestVoiceNameValidationAndSaveLoad(t *testing.T) {
 	if err := s.delete("A"); !errors.Is(err, ErrUnknownVoice) {
 		t.Errorf("deleted twice: %v", err)
 	}
-	if err := s.delete("xuan_vinh"); err == nil || errors.Is(err, ErrUnknownVoice) {
+	if err := s.delete("xuan_vinh"); !errors.Is(err, ErrInvalidInput) || errors.Is(err, ErrUnknownVoice) {
 		t.Errorf("delete a preset voice: %v", err)
 	}
 	if _, err := s.load("xuan_vinh"); err != nil {
@@ -118,11 +118,11 @@ func TestUnusableVoicesAreNotSaved(t *testing.T) {
 	} {
 		v := tinyVoice("x")
 		change(v)
-		if err := s.save("x", v); err == nil {
-			t.Errorf("%s: saved", name)
+		if err := s.save("x", v); !errors.Is(err, ErrInvalidInput) {
+			t.Errorf("%s: saved, or error %v", name, err)
 		}
 	}
-	if err := s.save("x", nil); err == nil || !strings.HasPrefix(err.Error(), "vieneu: ") {
+	if err := s.save("x", nil); !errors.Is(err, ErrInvalidInput) || !strings.HasPrefix(err.Error(), "vieneu: ") {
 		t.Errorf("no voice: error %v", err)
 	}
 	wantNames(t, s, VoiceInfo{"doan_trang", false}, VoiceInfo{"xuan_vinh", false})

@@ -158,10 +158,10 @@ func (s *voiceStore) list() ([]VoiceInfo, error) {
 
 func (s *voiceStore) save(name string, v *Voice) error {
 	if !validName(name) {
-		return fmt.Errorf("vieneu: %q cannot be the name of a voice: it takes 1 to 64 letters from a to z, digits, _ and -", name)
+		return invalidInput{fmt.Errorf("vieneu: %q cannot be the name of a voice: it takes 1 to 64 letters from a to z, digits, _ and -", name)}
 	}
 	if err := v.check(); err != nil {
-		return fmt.Errorf("vieneu: %w", err)
+		return invalidInput{fmt.Errorf("vieneu: %w", err)}
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -172,9 +172,9 @@ func (s *voiceStore) save(name string, v *Voice) error {
 	}
 	switch {
 	case preset != "":
-		return fmt.Errorf("vieneu: %q is the name of a preset voice", preset)
+		return invalidInput{fmt.Errorf("vieneu: %q is the name of a preset voice", preset)}
 	case stored != "" && stored != name:
-		return fmt.Errorf("vieneu: there is a voice %q already, and names must differ in more than upper and lower case", stored)
+		return invalidInput{fmt.Errorf("vieneu: there is a voice %q already, and names must differ in more than upper and lower case", stored)}
 	}
 	if err := s.replace(name, v); err != nil {
 		return fmt.Errorf("vieneu: save the voice %q: %w", name, err)
@@ -229,7 +229,7 @@ func (s *voiceStore) delete(name string) error {
 		return nil
 	}
 	if preset, err := find(s.presets, name); err != nil || preset == name {
-		return cmp.Or(err, fmt.Errorf("vieneu: %q is a preset voice, which cannot be deleted", name))
+		return cmp.Or[error](err, invalidInput{fmt.Errorf("vieneu: %q is a preset voice, which cannot be deleted", name)})
 	}
 	return unknownVoice(name)
 }

@@ -4,6 +4,7 @@
 package speaker
 
 import (
+	"errors"
 	"fmt"
 	"math"
 	"os"
@@ -23,6 +24,9 @@ const (
 
 	normEps = 1e-5
 )
+
+// ErrTooLittleSound is in the errors about a clip that is silent or too short.
+var ErrTooLittleSound = errors.New("too little sound")
 
 // config has the sizes of a network. Only tests use another one than realConfig.
 type config struct {
@@ -248,13 +252,13 @@ func (e *Encoder) Extract(samples []float32, rate int) ([]float32, error) {
 	}
 	samples = audio.TrimSilence(samples, rate)
 	if len(samples) == 0 {
-		return nil, fmt.Errorf("speaker: the audio is empty or silent")
+		return nil, fmt.Errorf("speaker: %w: the audio is empty or silent", ErrTooLittleSound)
 	}
 	samples = samples[:min(len(samples), maxSeconds*rate)]
 	wav := audio.ResampleSinc(samples, rate, sampleRate)
 	if len(wav) < minSamples {
-		return nil, fmt.Errorf("speaker: the audio has %d ms of sound, need at least %d ms",
-			len(wav)*1000/sampleRate, minSamples*1000/sampleRate)
+		return nil, fmt.Errorf("speaker: %w: the audio has %d ms of sound, need at least %d ms",
+			ErrTooLittleSound, len(wav)*1000/sampleRate, minSamples*1000/sampleRate)
 	}
 	frames, feats, err := audio.KaldiFbank80(wav)
 	if err != nil {

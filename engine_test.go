@@ -17,6 +17,8 @@ import (
 	"testing"
 	"testing/synctest"
 	"time"
+
+	"github.com/duongbui234/vieneu-tts-go/internal/speaker"
 )
 
 const (
@@ -220,8 +222,9 @@ func TestRequestErrors(t *testing.T) {
 		if streamErr == nil || err == nil || streamErr.Error() != err.Error() {
 			t.Errorf("%s: a stream has the error %v", name, streamErr)
 		}
-		if unknown := strings.Contains(c.want, "unknown voice"); errors.Is(err, ErrUnknownVoice) != unknown {
-			t.Errorf("%s: %v is ErrUnknownVoice: %v", name, err, !unknown)
+		unknown := strings.Contains(c.want, "unknown voice")
+		if errors.Is(err, ErrUnknownVoice) != unknown || errors.Is(err, ErrInvalidInput) == unknown {
+			t.Errorf("%s: %v is ErrUnknownVoice: %v, ErrInvalidInput: %v", name, err, errors.Is(err, ErrUnknownVoice), errors.Is(err, ErrInvalidInput))
 		}
 	}
 }
@@ -557,10 +560,14 @@ type fakeEncoder struct {
 	calls   int
 	samples []float32
 	rate    int
+	err     error // to return
 }
 
 func (f *fakeEncoder) Extract(samples []float32, rate int) ([]float32, error) {
 	f.calls++
+	if f.err != nil {
+		return nil, f.err
+	}
 	f.samples, f.rate = samples, rate
 	emb := make([]float32, embeddingSize)
 	for i := range emb {
@@ -638,8 +645,12 @@ func TestCloneVoice(t *testing.T) {
 	if loads != 1 || encoder.calls != 3 {
 		t.Errorf("the encoder was loaded %d times and called %d times", loads, encoder.calls)
 	}
-	if v, err := e.CloneVoice(t.Context(), []byte("RIFF")); err == nil || v != nil || !strings.HasPrefix(err.Error(), "vieneu: ") {
+	if v, err := e.CloneVoice(t.Context(), []byte("RIFF")); !errors.Is(err, ErrInvalidInput) || v != nil || !strings.HasPrefix(err.Error(), "vieneu: ") {
 		t.Errorf("no WAV file: %v, error %v", v, err)
+	}
+	encoder.err = fmt.Errorf("speaker: %w: 10 ms", speaker.ErrTooLittleSound)
+	if v, err := e.CloneVoice(t.Context(), clip); !errors.Is(err, ErrInvalidInput) || v != nil || !strings.Contains(err.Error(), "10 ms") {
+		t.Errorf("a clip without speech: %v, error %v", v, err)
 	}
 }
 
@@ -700,5 +711,32 @@ func TestDownloadChecksItsOptions(t *testing.T) {
 	err := Download(t.Context(), DownloadOptions{Home: filepath.Join(t.TempDir(), "x"), ModelVariant: "q4"})
 	if err == nil || !strings.Contains(err.Error(), `"q4"`) {
 		t.Errorf("error %v", err)
+	}
+}
+
+// TestOwnErrorsAreNotInvalidInput has what goes wrong without a mistake of the caller.
+func TestOwnErrorsAreNotInvalidInput(t *testing.T) {
+	e := openTiny(t)
+	clip := wavFile(tone(sampleRate), sampleRate)
+	_, missing := e.CloneVoice(t.Context(), clip)
+	e.loadEncoder = func(context.Context) (voiceEncoder, error) {
+		return &fakeEncoder{err: errors.New("the embedding has the value NaN")}, nil
+	}
+	_, broken := e.CloneVoice(t.Context(), clip)
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	_, cancelled := e.CloneVoice(ctx, nil)
+	if err := os.Remove(filepath.Join(e.voices.presets, "doan_trang", refCodesFile)); err != nil {
+		t.Fatal(err)
+	}
+	_, damaged := e.Synthesize(t.Context(), Request{Text: short, Voice: "doan_trang"})
+	e.Close()
+	_, closed := e.CloneVoice(t.Context(), nil)
+	for name, err := range map[string]error{
+		"no encoder": missing, "a broken encoder": broken, "cancelled": cancelled, "a damaged stored voice": damaged, "closed": closed,
+	} {
+		if err == nil || errors.Is(err, ErrInvalidInput) {
+			t.Errorf("%s: %v is ErrInvalidInput", name, err)
+		}
 	}
 }

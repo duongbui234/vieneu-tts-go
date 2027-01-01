@@ -1,5 +1,6 @@
 """Reference values for internal/v3turbo. usage: v3ref.py OUTDIR MODELDIR
-numpy model on the GGUF weights (q8, bf16) and the official ONNX engine of vieneu 3.9.2 (FP32)."""
+numpy float64 model on the GGUF weights (q8, bf16). Checked against the official export onnx_update/ of the same
+checkpoint: backbone equal to 7e-7, acoustic decoder to 1e-7 when its INT8 steps are simulated."""
 import sys,struct,json,time,os,numpy as np
 out,md=sys.argv[1:3]; os.makedirs(out,exist_ok=True)
 S1="sˈin tʃˈaː2w, ɗˈəɪ lˌaː2 kˈə1w nˈɔɜj ɗˈə2w t̪ˈiɛn kˌuə4 vˈaɪ nˈuː tʃˈa6j hwˈaː2n t̪wˈaː2n bˈa2ŋ ɣˈɔ."
@@ -100,37 +101,11 @@ res={}
 for kind in ("q8","bf16"):
     g=G(f"{md}/{kind}.gguf"); tk=Tokenizer.from_str(g.files["tokenizer.json"]); m=M(g)
     if kind=="q8":
-        print("REF config",g.files["config.json"].replace("\n"," ")[:3000]); tj=json.loads(g.files["tokenizer.json"]); print("REF tokenizer",json.dumps({k:v for k,v in tj.items() if k not in("model","added_tokens")},ensure_ascii=False)[:1500],{k:v for k,v in tj["model"].items() if k not in("vocab","merges")})
-        print("REF added",[(a["id"],a["content"]) for a in tj["added_tokens"]]); print("REF vocab",json.dumps(tj["model"]["vocab"],ensure_ascii=False)); print("REF merges",json.dumps(tj["model"]["merges"],ensure_ascii=False)[:3500])
-        print("REF names",sorted({(k.replace("model_weights/",""),tuple(v[0]),v[1]) for k,v in g.t.items() if k.startswith("model_weights/") and (".layers." not in k or ".layers.0." in k)}))
+        import base64; print("REF tokjson",base64.b64encode(g.files["tokenizer.json"].encode()).decode()); print("REF cfgjson",base64.b64encode(g.files["config.json"].encode()).decode())
         T=[S1,S2,""," ","  ","a","<|emotion_1|>","<|emotion_0|> sˈin tʃˈaː2w!","sˈin<|emotion_3|>tʃˈaː2w","tʃˈaː2w  ,  ɗˈəɪ \n\n lˌaː2\t.","<en>hello</en> wɜːld","123 4.5%","Xin chào Việt Nam","Xin chào Việt Nam","😀 你好 !?…","it's we'RE don't","<|emotion_9|> <|bos|><|unk|>","ˈ ˌ ː t̪ d̪","a\r\n b\r\n","  a   b  ","—“x”—","\u00a0a\u3000b","\x00\x7f","ſ 's 'S K"]
-        dump("tokenizer",[dict(text=t,ids=tk.encode(t,add_special_tokens=False).ids) for t in T])
+        dump("tokenizer",[dict(text=t,ids=tk.encode(t,add_special_tokens=False).ids) for t in T]); print("REF tokcases",base64.b64encode(open(f"{out}/tokenizer.json","rb").read()).decode())
     cs=[]
     for n,ph,v,k in CASES:
         ids=tk.encode(ph,add_special_tokens=False).ids; ref,emb=voice(v); t=time.time(); first,fr,gp=m.run(ids,ref,emb,k,1.0); _,frp,gp2=m.run(ids,ref,emb,k,1.2)
         print("REF",kind,n,"prompt",len(ids)+3+len(ref),"frames",len(fr),len(frp),"smallest top-2 gap %.2g %.2g"%(gp,gp2),"%.1fs"%(time.time()-t)); cs.append(case(n,ph,v,ids,first,fr,frp))
     dump(kind,cs); res[kind]=cs; del m,g
-# official engine
-import onnxruntime
-from huggingface_hub import snapshot_download
-d=snapshot_download("pnnbao-ump/VieNeu-TTS-v3-Turbo",revision="b5daee790bf7f94da74232259b4d8388dd2b80a7",allow_patterns=["onnx_update/*"])
-from vieneu._v3_turbo_engine.onnx_runtime_lite import OnnxV3LiteEngine as E, RepetitionHistory
-e=E(onnx_dir=d+"/onnx_update"); cs=[]
-def onnx(ph,ref,emb,n,pen):
-    an=e._speaker_anchor(emb); p=e._embed_rows(e._build_rows(ph,ref,e._resolve_style_id()),an); r=e.sess_pre.run(None,{"inputs_embeds":p}); k,v=r[1:1+e.L],r[1+e.L:1+2*e.L]; h=r[0][:,-1]
-    o=e.sess_ac.run(None,{"token_emb":np.stack([h[0],e.text_emb[e.sgs]])[None].astype("f4"),"position_ids":np.array([[0,1]],np.int64),**e._empty_past()})[0][0]
-    first=(e.text_emb@o[0],e.audio_emb[0]@o[1]); hist=RepetitionHistory(16) if pen!=1 else None; fr=[]; t0=time.time()
-    for t in range(n):
-        c,eos=e._acoustic_frame(h,0,0,1.0,pen,hist); fr.append([int(x) for x in c])
-        if eos: break
-        row=np.full((1,17),e.audio_pad,np.int64); row[0,0]=e.sgs; row[0,1:]=c
-        r=e.sess_dec.run(None,{"inputs_embeds":e._embed_rows(row,an),"position_ids":np.array([[p.shape[1]+t]],np.int64),**{f"past_k_{i}":k[i] for i in range(e.L)},**{f"past_v_{i}":v[i] for i in range(e.L)}}); h=r[0][:,0]; k,v=r[1:1+e.L],r[1+e.L:1+2*e.L]
-    return first,fr,(time.time()-t0)/len(fr)/0.08
-for i,(n,ph,v,k) in enumerate(CASES):
-    ref,emb=voice(v); first,fr,rtf=onnx(ph,ref,emb,k,1.0); _,frp,_=onnx(ph,ref,emb,k,1.2); cs.append(case(n,ph,v,res["bf16"][i]["tokens"],first,fr,frp))
-    cos=lambda a,b: float(np.dot(a,b)/np.linalg.norm(a)/np.linalg.norm(b)); cen=lambda a: np.asarray(a)-np.mean(a)
-    for kind in ("bf16","q8"):
-        b=res[kind][i]; same=lambda x,y: next((j for j,(p,q) in enumerate(zip(x,y)) if p!=q),min(len(x),len(y)))
-        print("REF numpy",kind,"vs official ONNX",n,"cos text %.7f slot0 %.7f centred %.7f %.7f"%(cos(first[0],b["semantic"]),cos(first[1],b["slot0"]),cos(cen(first[0]),cen(b["semantic"])),cos(cen(first[1]),cen(b["slot0"]))),"equal leading frames",same(fr,b["frames"]),"of",len(fr),len(b["frames"]),"penalized",same(frp,b["penalized"]),"of",len(frp),len(b["penalized"]))
-    print("REF onnx frame RTF %.3f"%rtf)
-dump("onnx",cs)

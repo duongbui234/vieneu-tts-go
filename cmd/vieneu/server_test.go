@@ -137,9 +137,9 @@ type testServer struct {
 	log *logBuffer
 }
 
-func start(t *testing.T, m *mockService, stall time.Duration) *testServer {
+func start(t *testing.T, m *mockService, stall time.Duration, hosts ...string) *testServer {
 	t.Helper()
-	s := newServerHandler(m).(*server)
+	s := newServerHandler(m, hosts...).(*server)
 	s.stall = stall
 	logged := captureLog(t)
 	srv := httptest.NewServer(s)
@@ -520,6 +520,121 @@ func TestRoutesAndOtherWebSites(t *testing.T) {
 	}
 }
 
+// raw sends a request by hand, which ends its connection, and returns the answer.
+func (s *testServer) raw(t *testing.T, request string) (*http.Response, []byte) {
+	t.Helper()
+	conn := s.dial(t)
+	io.WriteString(conn, request)
+	resp, err := http.ReadResponse(bufio.NewReader(conn), nil)
+	if err != nil {
+		t.Fatalf("%q: %v", request, err)
+	}
+	defer resp.Body.Close()
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		t.Fatalf("%q: %v", request, err)
+	}
+	return resp, body
+}
+
+func TestHostNames(t *testing.T) {
+	s := start(t, &mockService{}, time.Minute, "my-pc", "TTS.example.", "")
+	for host, ok := range map[string]bool{
+		"127.0.0.1": true, "127.0.0.1:8080": true, "127.0.0.1.:8080": true, "192.168.1.2:80": true, "0.0.0.0:8080": true,
+		"[::1]": true, "[::1]:8080": true, "[fe80::1%25eth0]:8080": true, "[::ffff:127.0.0.1]:8080": true,
+		"localhost": true, "LocalHost:8080": true, "localhost.": true, "app.localhost:3000": true, "": true,
+		"my-pc": true, "MY-PC:8080": true, "my-pc.:8080": true, "tts.example": true, "tts.example:443": true,
+
+		"evil.example": false, "evil.example:8080": false, "127.0.0.1.evil.example": false, "localhost.evil.example:8080": false,
+		"[::1].evil.example": false, "notlocalhost": false, "localhost..": false, "my-pc.evil.example": false, "a.my-pc": false,
+		"tts": false, "evil.example:80:127.0.0.1": false, "127.0.0.1,evil.example": false,
+		".": false, ":8080": false,
+	} {
+		resp, body := s.raw(t, "GET /health HTTP/1.1\r\nHost: "+host+"\r\nX-Forwarded-Host: my-pc\r\nConnection: close\r\n\r\n")
+		if ok && resp.StatusCode != 200 {
+			t.Errorf("host %q: status %d, %s", host, resp.StatusCode, body)
+		}
+		if !ok {
+			wantError(t, fmt.Sprintf("host %q", host), resp, body, 403, "", "--allow-host NAME")
+		}
+	}
+	// The name is in the message, without the port.
+	resp, body := s.raw(t, "GET /health HTTP/1.1\r\nHost: Evil.example:8080\r\nConnection: close\r\n\r\n")
+	wantError(t, "the message", resp, body, 403, "", `"Evil.example"`)
+
+	// Old programs send no Host. An address in the first line counts instead of it.
+	for request, status := range map[string]int{
+		"GET /health HTTP/1.0\r\n\r\n": 200,
+		"GET http://evil.example/health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n":    403,
+		"GET http://localhost:80/health HTTP/1.1\r\nHost: localhost:80\r\nConnection: close\r\n\r\n": 200,
+		"GET http://my-pc/health HTTP/1.1\r\nHost: evil.example\r\nConnection: close\r\n\r\n":        200,
+	} {
+		if resp, body := s.raw(t, request); resp.StatusCode != status {
+			t.Errorf("%q: status %d, %s", request, resp.StatusCode, body)
+		}
+	}
+}
+
+// TestOtherNamesForTheServer has a page whose own name leads to the server, so that the
+// browser takes both for the same site.
+func TestOtherNamesForTheServer(t *testing.T) {
+	called := func(what string) { t.Errorf("the service was asked for %s", what) }
+	m := &mockService{
+		synthesize: func(context.Context, vieneu.Request) (*vieneu.Audio, error) { called("speech"); return nil, nil },
+		stream:     func(context.Context, vieneu.Request, func(vieneu.Chunk) error) error { called("a stream"); return nil },
+		clone:      func(context.Context, []byte) (*vieneu.Voice, error) { called("a voice"); return nil, nil },
+		save:       func(string, *vieneu.Voice) error { called("a place for a voice"); return nil },
+		voices:     []vieneu.VoiceInfo{{Name: "secret", Custom: true}},
+	}
+	s := start(t, m, time.Minute)
+	contentType, clip := form(map[string]string{"name": "me"}, []byte("RIFF"))
+	for _, c := range [][4]string{
+		{"POST", "/v1/audio/speech", "application/json", `{"input":"a"}`},
+		{"POST", "/v1/audio/speech", "application/json", pcmRequest},
+		{"POST", "/v1/voices/clone", contentType, clip.String()},
+		{"GET", "/v1/voices", "", ""}, {"GET", "/v1/models", "", ""}, {"GET", "/health", "", ""}, {"GET", "/nothing", "", ""}, {"PUT", "/health", "", ""},
+	} {
+		resp, body := s.raw(t, fmt.Sprintf("%s %s HTTP/1.1\r\nHost: evil.example:8080\r\nOrigin: http://evil.example:8080\r\nSec-Fetch-Site: same-origin\r\n"+
+			"Content-Type: %s\r\nContent-Length: %d\r\nConnection: close\r\n\r\n%s", c[0], c[1], c[2], len(c[3]), c[3]))
+		wantError(t, c[0]+" "+c[1], resp, body, 403, "", `"evil.example"`)
+		if bytes.Contains(body, []byte("secret")) {
+			t.Errorf("%s: %s", c[1], body)
+		}
+	}
+
+	// It does not wait for the body either.
+	conn := s.dial(t)
+	fmt.Fprint(conn, "POST /v1/audio/speech HTTP/1.1\r\nHost: evil.example\r\nContent-Length: 1000000\r\n\r\n")
+	status := make([]byte, 12)
+	if _, err := io.ReadFull(conn, status); err != nil || string(status) != "HTTP/1.1 403" {
+		t.Errorf("%q, error %v", status, err)
+	}
+}
+
+func TestUsualAddressesOfTheServer(t *testing.T) {
+	captureLog(t)
+	for _, host := range []string{"127.0.0.1", "::1", "localhost"} {
+		l, err := net.Listen("tcp", net.JoinHostPort(host, "0"))
+		if err != nil {
+			t.Logf("this computer has no %s: %v", host, err)
+			continue
+		}
+		srv := &httptest.Server{Listener: l, Config: &http.Server{Handler: newServerHandler(&mockService{})}}
+		srv.Start()
+		_, port, _ := net.SplitHostPort(l.Addr().String())
+		resp, err := srv.Client().Post("http://"+net.JoinHostPort(host, port)+"/v1/audio/speech", "application/json", strings.NewReader(`{"input":"a"}`))
+		if err != nil {
+			t.Errorf("%s: %v", host, err)
+		} else {
+			resp.Body.Close()
+			if resp.StatusCode != 200 {
+				t.Errorf("%s: status %d", host, resp.StatusCode)
+			}
+		}
+		srv.Close()
+	}
+}
+
 func TestServiceErrors(t *testing.T) {
 	secret := errors.New("vieneu: open /home/me/secret: permission denied")
 	for name, c := range map[string]struct {
@@ -620,7 +735,7 @@ func TestLimitOfRequests(t *testing.T) {
 
 	// The body never comes, and nobody waits for it.
 	conn := s.dial(t)
-	fmt.Fprint(conn, "POST /v1/audio/speech HTTP/1.1\r\nHost: x\r\nContent-Length: 1000000\r\n\r\n")
+	fmt.Fprint(conn, "POST /v1/audio/speech HTTP/1.1\r\nHost: localhost\r\nContent-Length: 1000000\r\n\r\n")
 	status := make([]byte, 12)
 	if _, err := io.ReadFull(conn, status); err != nil || string(status) != "HTTP/1.1 503" {
 		t.Errorf("%q, error %v", status, err)
@@ -657,7 +772,7 @@ func (s *testServer) dial(t *testing.T) *net.TCPConn {
 func (s *testServer) request(t *testing.T, path, contentType, body string) *net.TCPConn {
 	t.Helper()
 	conn := s.dial(t)
-	fmt.Fprintf(conn, "POST %s HTTP/1.1\r\nHost: x\r\nContent-Type: %s\r\nContent-Length: %d\r\n\r\n%s", path, contentType, len(body), body)
+	fmt.Fprintf(conn, "POST %s HTTP/1.1\r\nHost: localhost\r\nContent-Type: %s\r\nContent-Length: %d\r\n\r\n%s", path, contentType, len(body), body)
 	return conn
 }
 
@@ -744,7 +859,7 @@ func TestWriteErrorEndsTheSpeech(t *testing.T) {
 			t.Errorf("panic %v, context %v", p, ctx.Err())
 		}
 	}()
-	r := httptest.NewRequestWithContext(ctx, "POST", "/v1/audio/speech", strings.NewReader(pcmRequest))
+	r := httptest.NewRequestWithContext(ctx, "POST", "http://localhost/v1/audio/speech", strings.NewReader(pcmRequest))
 	newServerHandler(m).ServeHTTP(brokenWriter{httptest.NewRecorder()}, r)
 }
 
@@ -812,13 +927,13 @@ func TestTimeLimitsEndWithTheirStep(t *testing.T) {
 	}
 	io.Copy(io.Discard, resp.Body)
 	time.Sleep(stall * 3 / 2)
-	fmt.Fprint(conn, "POST /v1/audio/speech HTTP/1.1\r\nHost: x\r\nExpect: 100-continue\r\nContent-Length: 2\r\n\r\n")
+	fmt.Fprint(conn, "POST /v1/audio/speech HTTP/1.1\r\nHost: localhost\r\nExpect: 100-continue\r\nContent-Length: 2\r\n\r\n")
 	if line, err := answers.ReadString('\n'); err != nil || !strings.HasPrefix(line, "HTTP/1.1 100 ") {
 		t.Errorf("the next request on the connection: %q, error %v", line, err)
 	}
 
 	conn = s.dial(t)
-	fmt.Fprint(conn, "POST /v1/audio/speech HTTP/1.1\r\nHost: x\r\nContent-Length: 100\r\n\r\n{")
+	fmt.Fprint(conn, "POST /v1/audio/speech HTTP/1.1\r\nHost: localhost\r\nContent-Length: 100\r\n\r\n{")
 	answer, err := io.ReadAll(conn)
 	if err != nil || !strings.HasPrefix(string(answer), "HTTP/1.1 408 ") || !strings.Contains(string(answer), `"error"`) {
 		t.Errorf("a body that does not come: %q, error %v", answer, err)

@@ -14,8 +14,8 @@
 // It should be built with the vector instructions of the processor, without which it is
 // many times slower:
 //
-//	GOAMD64=v3 GOEXPERIMENT=simd go build ./cmd/vieneu    # x86-64
-//	GOEXPERIMENT=simd go build ./cmd/vieneu               # ARM64, such as Apple silicon
+//	CGO_ENABLED=0 GOAMD64=v3 GOEXPERIMENT=simd go build ./cmd/vieneu    # x86-64
+//	CGO_ENABLED=0 GOEXPERIMENT=simd go build ./cmd/vieneu               # ARM64, such as Apple silicon
 //
 // # HTTP API
 //
@@ -45,7 +45,10 @@
 //
 // GET /v1/voices, /v1/models and /health answer with JSON.
 //
-// There is no authentication, and no access for the pages of other web sites.
+// There is no authentication, and no access for the pages of other web sites. A site whose
+// name leads to this computer would pass for the server itself, so a request must also be
+// for an IP address, localhost, the host in --addr or a name from --allow-host. Any other
+// Host header gets the status 403.
 package main
 
 import (
@@ -54,6 +57,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"net"
 	"os"
 	"os/signal"
 	"runtime"
@@ -69,7 +73,7 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	context.AfterFunc(ctx, stop) // so that a second signal ends the program at once
 	a := &app{
-		stdin: os.Stdin, stdout: os.Stdout, stderr: os.Stderr, download: vieneu.Download,
+		stdin: os.Stdin, stdout: os.Stdout, stderr: os.Stderr, download: vieneu.Download, listen: net.Listen,
 		open: func(ctx context.Context, opts vieneu.Options) (engine, error) { return vieneu.Open(ctx, opts) },
 	}
 	os.Exit(a.run(ctx, os.Args[1:]))
@@ -81,6 +85,7 @@ type app struct {
 	stdout, stderr io.Writer
 	open           func(ctx context.Context, opts vieneu.Options) (engine, error)
 	download       func(ctx context.Context, opts vieneu.DownloadOptions) error
+	listen         func(network, address string) (net.Listener, error)
 }
 
 // engine is a *vieneu.Engine outside of tests.

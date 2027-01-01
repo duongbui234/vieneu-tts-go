@@ -1,0 +1,38 @@
+name: e2e
+on: push
+permissions: {contents: read}
+concurrency: {group: e2e, cancel-in-progress: true}
+jobs:
+  e2e:
+    strategy: {fail-fast: false, matrix: {os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env: {CGO_ENABLED: 0, GOEXPERIMENT: simd}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with: {go-version-file: go.mod, cache: false}
+      - if: runner.arch == 'X64'
+        run: echo GOAMD64=v3 >> $GITHUB_ENV
+      - name: binary
+        run: |
+          go build -o /tmp/vieneu ./cmd/vieneu; file /tmp/vieneu | sed 's/^/OUT /'; (ldd /tmp/vieneu || otool -L /tmp/vieneu) 2>&1 | sed 's/^/OUT /'
+          echo "OUT CgoFiles: [$(CGO_ENABLED=1 go list -f '{{range .CgoFiles}}{{.}}{{end}}' ./...)]"
+          /tmp/vieneu download
+      - name: e2e
+        run: |
+          uptime | sed 's/^/OUT /'
+          time go test -run TestEndToEnd -bench BenchmarkSynthesize -v -count=1 . 2>&1 | tee /tmp/e2e.log | grep -vE '^=== '; ! grep -qE '^(--- FAIL|FAIL|panic)' /tmp/e2e.log
+      - name: offline without any network
+        if: runner.os == 'Linux'
+        run: |
+          go test -c -o /tmp/root.test .
+          sudo unshare -n env HOME=$HOME /tmp/root.test -test.run TestEndToEnd -test.v 2>&1 | grep -E '^(---|PASS|FAIL)' | sed 's/^/OUT no network: /'
+      - name: host names
+        run: |
+          /tmp/vieneu serve --allow-host tts.example.com 2>/tmp/serve.log & sleep 5
+          J='Content-Type: application/json'; B='{"input":"Xin chào các bạn."}'; U=http://127.0.0.1:8080
+          for h in 127.0.0.1:8080 localhost:8080 '[::1]:8080' tts.example.com evil.example:8080 127.0.0.1.evil.example; do
+            echo "OUT Host $h: voices $(curl -s -o /dev/null -w '%{http_code}' -H "Host: $h" $U/v1/voices), speech $(curl -s -o /tmp/o -w '%{http_code}' -H "Host: $h" -H "$J" -d "$B" $U/v1/audio/speech), clone $(curl -s -o /dev/null -w '%{http_code}' -H "Host: $h" -F name=ke-gian -F file=@/tmp/o $U/v1/voices/clone)"; done
+          curl -s -H 'Host: evil.example:8080' $U/v1/voices | sed 's/^/OUT /'
+          echo "OUT as a browser after rebinding: $(curl -s --resolve evil.example:8080:127.0.0.1 -H 'Origin: http://evil.example:8080' -H 'Sec-Fetch-Site: same-origin' -H "$J" -d "$B" -w '%{http_code}' -o /dev/null http://evil.example:8080/v1/audio/speech)"

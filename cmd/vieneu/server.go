@@ -12,6 +12,8 @@ import (
 	"log/slog"
 	"mime"
 	"net/http"
+	"net/netip"
+	"net/url"
 	"os"
 	"reflect"
 	"regexp"
@@ -55,6 +57,7 @@ type ttsService interface {
 type server struct {
 	svc    ttsService
 	routes map[string]route
+	hosts  map[string]bool // see knows
 	guard  *http.CrossOriginProtection
 	slots  chan struct{} // has an element for each request that heavy lets in
 	stall  time.Duration // for a client to send its body, or to take a piece of the answer
@@ -69,9 +72,10 @@ type route struct {
 // that, an error cuts the connection.
 type handler func(w *response, r *http.Request) error
 
-// newServerHandler returns the HTTP API for a service.
-func newServerHandler(svc ttsService) http.Handler {
-	s := &server{svc: svc, guard: http.NewCrossOriginProtection(), slots: make(chan struct{}, maxRequests), stall: ioTimeout}
+// newServerHandler returns the HTTP API for a service. It answers requests for the given
+// host names, and for those that knows always lets in.
+func newServerHandler(svc ttsService, hosts ...string) http.Handler {
+	s := &server{svc: svc, hosts: map[string]bool{}, guard: http.NewCrossOriginProtection(), slots: make(chan struct{}, maxRequests), stall: ioTimeout}
 	s.routes = map[string]route{
 		"/v1/audio/speech": {http.MethodPost, s.heavy(s.speech)},
 		"/v1/voices/clone": {http.MethodPost, s.heavy(s.clone)},
@@ -79,8 +83,33 @@ func newServerHandler(svc ttsService) http.Handler {
 		"/v1/models":       {http.MethodGet, listModels},
 		"/health":          {http.MethodGet, health},
 	}
+	for _, name := range hosts {
+		if name != "" {
+			s.hosts[plainName(name)] = true
+		}
+	}
 	return s
 }
+
+// knows reports whether a request is for a name of this server. The owner of a web site
+// can make its name lead to 127.0.0.1, or to an address in the local network. Then a
+// browser lets the pages of the site use the server as if it were their own, and only the
+// Host header tells: it still has the name of the site. An address cannot be faked in this
+// way, and no site can be called localhost.
+func (s *server) knows(host string) bool {
+	if host == "" { // from a program that speaks HTTP/1.0, as browsers always send it
+		return true
+	}
+	name := plainName(hostName(host))
+	_, err := netip.ParseAddr(name)
+	return err == nil || name == "localhost" || strings.HasSuffix(name, ".localhost") || s.hosts[name]
+}
+
+// hostName returns a host without its port, and without the brackets of an IPv6 address.
+func hostName(host string) string { return (&url.URL{Host: host}).Hostname() }
+
+// plainName undoes what does not matter in a host name.
+func plainName(name string) string { return strings.ToLower(strings.TrimSuffix(name, ".")) }
 
 // response notes what the access log says of an answer, and keeps a client that does not
 // read it from holding the request forever.
@@ -160,6 +189,9 @@ func catch(f func() error) (err error) {
 }
 
 func (s *server) route(w *response, r *http.Request) error {
+	if !s.knows(r.Host) {
+		return &apiError{status: http.StatusForbidden, message: fmt.Sprintf("this server does not answer requests for the host name %q; start it with --allow-host NAME to let a name in", hostName(r.Host))}
+	}
 	route, ok := s.routes[r.URL.Path]
 	if !ok {
 		return &apiError{status: http.StatusNotFound, message: fmt.Sprintf("there is nothing at %s", r.URL.Path)}

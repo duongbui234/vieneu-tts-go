@@ -40,6 +40,7 @@ type program struct {
 	stdin     io.Reader
 	download  func(ctx context.Context, opts vieneu.DownloadOptions) error
 	stdoutPtr io.Writer // instead of the returned string
+	listen    func(network, address string) (net.Listener, error)
 }
 
 func (c *program) run(t *testing.T, args ...string) (code int, stdout, stderr string) {
@@ -67,7 +68,7 @@ func (c *program) runContext(t *testing.T, ctx context.Context, args ...string) 
 	}
 	var out, errOut bytes.Buffer
 	a := &app{
-		stdin: c.stdin, stdout: &out, stderr: &errOut, download: c.download,
+		stdin: c.stdin, stdout: &out, stderr: &errOut, download: c.download, listen: net.Listen,
 		open: func(_ context.Context, opts vieneu.Options) (engine, error) {
 			e.opts, e.opened = opts, true
 			return e, e.openErr
@@ -75,6 +76,9 @@ func (c *program) runContext(t *testing.T, ctx context.Context, args ...string) 
 	}
 	if a.stdin == nil {
 		a.stdin = strings.NewReader("")
+	}
+	if c.listen != nil {
+		a.listen = c.listen
 	}
 	if c.stdoutPtr != nil {
 		a.stdout = c.stdoutPtr
@@ -147,6 +151,15 @@ func TestWrongUsage(t *testing.T) {
 		{"download x", `"x"`},
 		{"serve x", `"x"`},
 		{"serve --addr 8080", "8080"},
+		{"serve --allow-host=", "without a port"},
+		{"serve --allow-host my-pc:8080", "without a port"},
+		{"serve --allow-host http://my-pc", "without a port"},
+		{"serve --allow-host my-pc/", "without a port"},
+		{"serve --allow-host *", "without a port"},
+		{"serve --allow-host *.example.com", "without a port"},
+		{"serve --allow-host .", "without a port"},
+		{"serve --allow-host a,b", "without a port"},
+		{"serve --allow-host máy-tôi", "without a port"},
 	} {
 		run := new(program)
 		code, out, errOut := run.run(t, strings.Fields(c.args)...)
@@ -742,7 +755,7 @@ func TestPausedListener(t *testing.T) {
 	}
 	conn.(*net.TCPConn).SetReadBuffer(64 << 10)
 	body := `{"input":"a","response_format":"pcm"}`
-	fmt.Fprintf(conn, "POST /v1/audio/speech HTTP/1.1\r\nHost: x\r\nContent-Length: %d\r\n\r\n%s", len(body), body)
+	fmt.Fprintf(conn, "POST /v1/audio/speech HTTP/1.1\r\nHost: localhost\r\nContent-Length: %d\r\n\r\n%s", len(body), body)
 	before := int64(-1)
 	wait(t, "pause", func() bool {
 		now := made.Load()
@@ -779,5 +792,66 @@ func TestServeCommand(t *testing.T) {
 		if got := reachable(&net.TCPAddr{IP: net.ParseIP(ip), Port: 8080}); got != want {
 			t.Errorf("%s is reachable from other computers: %v", ip, got)
 		}
+	}
+}
+
+// TestHostNamesOfServe checks the names in --addr and --allow-host.
+func TestHostNamesOfServe(t *testing.T) {
+	captureLog(t)
+	for _, c := range []struct {
+		args    string
+		allowed []string
+		refused []string
+	}{
+		{"", []string{"localhost:8080"}, []string{"my-pc"}},
+		{"--addr My-PC:8080", []string{"my-pc:8080", "MY-PC"}, []string{"evil.example", "tts"}},
+		{"--addr :8080", []string{"192.168.1.2:8080"}, []string{"my-pc", ":8080", "."}},
+		{"--addr my-pc:8080 --allow-host tts --allow-host Tts.Example.", []string{"my-pc", "tts:80", "tts.example"}, []string{"example", "evil.example"}},
+	} {
+		ctx, cancel := context.WithCancel(t.Context())
+		addresses := make(chan string, 1)
+		run := &program{listen: func(network, address string) (net.Listener, error) {
+			if want := "my-pc:8080"; strings.Contains(c.args, "my-pc") && address != want {
+				t.Errorf("%s: listens on %s", c.args, address)
+			}
+			l, err := net.Listen(network, "127.0.0.1:0") // as my-pc is no name of this computer
+			if err == nil {
+				addresses <- l.Addr().String()
+			}
+			return l, err
+		}}
+		ended := make(chan struct{})
+		go func() {
+			defer close(ended)
+			if code, _, errOut := run.runContext(t, ctx, append([]string{"serve"}, strings.Fields(c.args)...)...); code != 0 {
+				t.Errorf("%s: exit code %d, %q", c.args, code, errOut)
+			}
+		}()
+		var address string
+		select {
+		case address = <-addresses:
+		case <-ended:
+			cancel()
+			continue
+		}
+		for status, hosts := range map[int][]string{200: c.allowed, 403: c.refused} {
+			for _, host := range hosts {
+				req, err := http.NewRequestWithContext(t.Context(), "GET", "http://"+address+"/health", nil)
+				if err != nil {
+					t.Fatal(err)
+				}
+				req.Host = host
+				resp, err := http.DefaultClient.Do(req)
+				if err != nil {
+					t.Fatal(err)
+				}
+				resp.Body.Close()
+				if resp.StatusCode != status {
+					t.Errorf("%q, host %q: status %d, want %d", c.args, host, resp.StatusCode, status)
+				}
+			}
+		}
+		cancel()
+		<-ended
 	}
 }

@@ -44,10 +44,10 @@ func (e *ErrAssetMissing) Is(target error) bool {
 	return ok && (t.Name == "" || t.Name == e.Name) && (t.Path == "" || t.Path == e.Path)
 }
 
-// Paths is where the engine reads its files. Resolve has checked that overrides
-// exist and that cached files have their pinned size, except CustomVoicesDir,
-// which is created on the first saved voice, and a default SpeakerEncoderPath,
-// which ResolveSpeakerEncoder checks.
+// Paths is where the engine reads its files, all of them absolute. Resolve has
+// checked that overrides exist and that cached files have their pinned size, except
+// CustomVoicesDir, which is created on the first saved voice, and a default
+// SpeakerEncoderPath, which ResolveSpeakerEncoder checks.
 type Paths struct {
 	Home, ModelPath, DictPath, VoicesDir, CustomVoicesDir, SpeakerEncoderPath string
 }
@@ -81,7 +81,16 @@ func homeOrDefault(home string) (string, error) {
 	if home = cmp.Or(home, DefaultHome()); home == "" {
 		return "", errors.New("vieneu: no cache directory: set VIENEU_HOME")
 	}
-	return home, nil
+	return absolute(home)
+}
+
+// absolute makes a path mean the same after a change of the working directory.
+func absolute(path string) (string, error) {
+	path, err := filepath.Abs(path)
+	if err != nil {
+		return "", fmt.Errorf("vieneu: %w", err)
+	}
+	return path, nil
 }
 
 // Resolve finds the files that speech with a preset voice needs. It only looks
@@ -104,18 +113,22 @@ func resolve(ctx context.Context, opts ResolveOptions, set assetSet) (Paths, err
 
 	// All overrides first, so a typo shows before a long download.
 	for _, o := range []struct {
-		name, path string
-		dir        bool
+		name string
+		path *string
+		dir  bool
 	}{
-		{set.model.ID, opts.ModelPath, false},
-		{set.dict.ID, opts.DictPath, false},
-		{voicesDirName, opts.VoicesDir, true},
-		{set.speakerEncoder.ID, opts.SpeakerEncoderPath, false},
+		{set.model.ID, &opts.ModelPath, false},
+		{set.dict.ID, &opts.DictPath, false},
+		{voicesDirName, &opts.VoicesDir, true},
+		{set.speakerEncoder.ID, &opts.SpeakerEncoderPath, false},
 	} {
-		if o.path == "" {
+		if *o.path == "" {
 			continue
 		}
-		if _, err := checkOverride(o.name, o.path, o.dir); err != nil {
+		if *o.path, err = absolute(*o.path); err != nil {
+			return Paths{}, err
+		}
+		if _, err := checkOverride(o.name, *o.path, o.dir); err != nil {
 			return Paths{}, err
 		}
 	}

@@ -803,6 +803,45 @@ func TestDownloadChecksItsOptions(t *testing.T) {
 	}
 }
 
+// TestHomeIsSettled changes the directory and the environment after Open.
+func TestHomeIsSettled(t *testing.T) {
+	opts := tinyOptions(t, tinyModel())
+	dir := opts.Home
+	dict, err := filepath.Abs(opts.DictPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(dir)
+	t.Setenv("VIENEU_HOME", "home")
+	if err := os.WriteFile("encoder.onnx", []byte("no ONNX"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	opts.Home, opts.DictPath, opts.ModelPath, opts.VoicesDir = "", dict, "model.gguf", "voices"
+	byDefault := open(t, opts)
+	opts.SpeakerEncoderPath = "encoder.onnx"
+	withEncoder := open(t, opts)
+	t.Chdir(t.TempDir())
+	t.Setenv("VIENEU_HOME", "other")
+
+	clip := wavFile(tone(sampleRate), sampleRate)
+	want := filepath.Join(dir, "home", "speaker_encoder.onnx")
+	if _, err := byDefault.CloneVoice(t.Context(), clip); !errors.Is(err, ErrAssetMissing) || !strings.Contains(err.Error(), want) {
+		t.Errorf("error %v, want one about %s", err, want)
+	}
+	if _, err := withEncoder.CloneVoice(t.Context(), clip); err == nil || errors.Is(err, ErrAssetMissing) {
+		t.Errorf("with an encoder that is no ONNX file: error %v", err)
+	}
+	if err := byDefault.SaveVoice("x", tinyVoice("x")); err != nil {
+		t.Error(err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "home", "custom-voices", "x")); err != nil {
+		t.Error(err)
+	}
+	if voices, err := withEncoder.ListVoices(); err != nil || len(voices) != 3 {
+		t.Errorf("voices %v, error %v", voices, err)
+	}
+}
+
 // TestOwnErrorsAreNotInvalidInput has what goes wrong without a mistake of the caller.
 func TestOwnErrorsAreNotInvalidInput(t *testing.T) {
 	e := openTiny(t)

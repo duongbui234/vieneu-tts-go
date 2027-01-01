@@ -76,6 +76,12 @@ func Open(ctx context.Context, opts Options) (*Engine, error) {
 	if err != nil {
 		return nil, err
 	}
+	// The speaker encoder is looked for later, when the environment and the working
+	// directory can be others.
+	files.Home = paths.Home
+	if files.SpeakerEncoderPath != "" {
+		files.SpeakerEncoderPath = paths.SpeakerEncoderPath
+	}
 	e := &Engine{
 		logger: logger, files: files,
 		voices: voiceStore{presets: paths.VoicesDir, custom: paths.CustomVoicesDir},

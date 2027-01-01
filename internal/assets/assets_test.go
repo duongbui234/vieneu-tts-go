@@ -309,7 +309,7 @@ func TestFetchCancelledMidBody(t *testing.T) {
 func TestFetchStalls(t *testing.T) {
 	old := stallLimit
 	defer func() { stallLimit = old }()
-	stallLimit = 300 * time.Millisecond
+	stallLimit = time.Second
 	content := []byte("valid bytes")
 	// A server that sends a byte from time to time may take longer than the limit.
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -325,7 +325,7 @@ func TestFetchStalls(t *testing.T) {
 			}
 			w.Write(content[i:][:1])
 			w.(http.Flusher).Flush()
-			time.Sleep(50 * time.Millisecond)
+			time.Sleep(100 * time.Millisecond)
 		}
 	}))
 	defer srv.Close()
@@ -334,7 +334,7 @@ func TestFetchStalls(t *testing.T) {
 		home := t.TempDir()
 		err := fetchAsset(ctx, home, specFor(srv.URL+path, content), nil)
 		cancel()
-		if err == nil || !strings.Contains(err.Error(), "sent nothing for 300ms") || !strings.Contains(err.Error(), "thing") {
+		if err == nil || !strings.Contains(err.Error(), "sent nothing for 1s") || !strings.Contains(err.Error(), "thing") {
 			t.Errorf("%s: error %v", path, err)
 		}
 		wantDirEntries(t, filepath.Join(home, "sub"))

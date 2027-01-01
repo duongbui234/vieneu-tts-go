@@ -19,6 +19,7 @@
   - Pure-Go scalar tests: `CGO_ENABLED=0 go test ./...`
   - Race detector tests (Linux `-race` requires cgo for Go's race runtime only): `CGO_ENABLED=1 GOAMD64=v3 GOEXPERIMENT=simd go test -race ./...`
 - Never mix scalar Go `float32` math inside `simd/archsimd` AVX2 hot loops (avoids Intel AVX-SSE transition stalls); hot GEMV/attention loops must report `0 allocs/op`.
+- Scalar float loops anywhere else in the module: write `float64(a*b) + c` (or `float32(a*b) + c`) so that Go does not fuse the multiply-add. With `GOAMD64=v3 GOEXPERIMENT=simd` on Go 1.27.5, a loop that mixes fused and ordinary scalar instructions can run about 50x slower once its goroutine has been preempted (measured on the 30 s fbank on a cloud Xeon: 21 ms -> 1.1 s; back to 21 ms with `GODEBUG=asyncpreemptoff=1` or without fusing). Benchmark such loops in the SIMD build, not only in the scalar one.
 - Non-silent scalar guardrail: builds without `GOEXPERIMENT=simd` expose `SIMDEnabled() == false`, warn visibly on SDK `Open` and CLI startup with the exact rebuild command (unless `AllowScalar: true`), and fail fast when `Options.RequireSIMD == true` (`ErrSIMDRequired`).
 - Performance targets on normal-load i7-12700H (`GOAMD64=v3 GOEXPERIMENT=simd`): full-utterance `RTF ≤ 0.50`; intra-sentence streaming `TTFA ≤ 500 ms` and `RTF ≤ 0.70`.
 - Offline by default at runtime: `Open`, `Synthesize`, `SynthesizeStream`, `CloneVoice`, `vieneu speak`, `vieneu stream`, `vieneu serve` never make outbound network calls unless `Options.AutoDownload == true`; missing files return typed `ErrAssetMissing`.
@@ -60,7 +61,7 @@
   - `resample.go` — pure-Go Blackman-Harris windowed-sinc resampler (same kernel as `VieNeu-TTS-Rust`'s `resample_sinc_mono`).
   - `trim.go` — leading/trailing silence trimming (`TrimSilence`) and valley-cut reference trimmer ≤ 8 s (`TrimRefAudio`).
   - `fbank.go` — pure-Go radix-2 FFT + 80-bin Kaldi log-mel filterbank (16 kHz, Povey window, per-bin mean norm).
-  - `wsola.go` — pure-Go pitch-preserving speed scaling (`0.5×–2.0×`): full-buffer `TimeScale` + stateful `StreamTimeScaler`, plus chunk crossfade/pause helpers.
+  - `wsola.go` — pure-Go pitch-preserving speed scaling (`0.5×–2.0×`): full-buffer `TimeScale` + stateful `StreamTimeScaler`, plus the chunk crossfade helper (pauses are inserted by `engine.go` in Task 9).
 - `internal/moss/`
   - `config.go` — parser for embedded `speech_tokenizer/config.json`.
   - `rlfq.go` — weight-norm (`W = g * v / ||v||_2`) RLFQ quantizer & dequantizer (16 codebooks).

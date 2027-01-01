@@ -198,6 +198,7 @@ RAM khoảng 650 đến 720 MB.
 - Chỉ chạy bằng CPU, chưa dùng GPU.
 - Chỉ xuất WAV và PCM, chưa có MP3.
 - Câu chỉ có một hai âm tiết có thể bị thêm tiếng lạ.
+- Server: nếu người nghe một bài rất dài nhận PCM theo đúng tốc độ nói thì khi đã đệm khoảng 3 phút, server phải chờ người đó, và các yêu cầu khác cũng phải chờ theo.
 - Các dòng ngắn, như tiêu đề hay mục trong danh sách, được đọc liền với dòng bên cạnh.
 - Chưa có đánh giá bằng tai người.
 - Build được cho Windows nhưng chưa chạy thử ở đó.

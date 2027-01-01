@@ -640,6 +640,9 @@ func (e *Engine) loadSpeakerEncoder(ctx context.Context) (voiceEncoder, error) {
 // A name has 1 to 64 letters from a to z, in upper or lower case, digits, _ and -. It
 // cannot be that of a preset voice, nor differ from that of another voice in upper and
 // lower case only.
+//
+// The voices are in Options.Home, which by default is in a cache: emptying that deletes
+// them. Only one program at a time should save or delete voices in the same Home.
 func (e *Engine) SaveVoice(name string, v *Voice) error {
 	if err := e.enter(); err != nil {
 		return err

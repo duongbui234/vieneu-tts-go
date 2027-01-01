@@ -14,6 +14,7 @@ import (
 	"reflect"
 	"runtime"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -675,6 +676,87 @@ func TestShutdown(t *testing.T) {
 	if err := <-answered; err == nil {
 		t.Error("a cancelled request has an answer")
 	}
+	wait(t, "end of the call", func() bool { return e.running.Load() == 0 })
+}
+
+// failingListener has an error for the server when fail is closed.
+type failingListener struct {
+	net.Listener
+	conns, fail chan struct{}
+}
+
+func (l *failingListener) Accept() (net.Conn, error) {
+	select {
+	case <-l.conns: // the only one
+		return l.Listener.Accept()
+	case <-l.fail:
+		return nil, errors.New("broken network")
+	}
+}
+
+func TestFailedListenerEndsTheRequests(t *testing.T) {
+	captureLog(t)
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	failing := &failingListener{l, make(chan struct{}, 1), make(chan struct{})}
+	failing.conns <- struct{}{}
+	e := &mockService{synthesize: func(ctx context.Context, _ vieneu.Request) (*vieneu.Audio, error) {
+		close(failing.fail)
+		<-ctx.Done()
+		return nil, ctx.Err()
+	}}
+	answered := make(chan error, 1)
+	go func() {
+		client := http.Client{Timeout: 5 * time.Second}
+		_, err := client.Post("http://"+l.Addr().String()+"/v1/audio/speech", "application/json", strings.NewReader(`{"input":"a"}`))
+		answered <- err
+	}()
+	if err := serve(t.Context(), failing, e, time.Minute); err == nil || err.Error() != "broken network" {
+		t.Errorf("error %v", err)
+	}
+	if err := <-answered; err == nil || os.IsTimeout(err) {
+		t.Errorf("the request goes on: %v", err)
+	}
+}
+
+// TestPausedListener checks that little speech waits in the network, as a pause is over
+// for the server only when much of that has been read.
+func TestPausedListener(t *testing.T) {
+	captureLog(t)
+	var made atomic.Int64
+	e := &mockService{stream: func(_ context.Context, _ vieneu.Request, onChunk func(vieneu.Chunk) error) error {
+		c := vieneu.Chunk{Samples: ramp(maxPiece / 2), SampleRate: 48_000}
+		for {
+			if err := onChunk(c); err != nil {
+				return err
+			}
+			made.Add(maxPiece)
+		}
+	}}
+	url, _, _ := running(t, e, time.Minute)
+	conn, err := net.Dial("tcp", strings.TrimPrefix(url, "http://"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	conn.(*net.TCPConn).SetReadBuffer(64 << 10)
+	body := `{"input":"a","response_format":"pcm"}`
+	fmt.Fprintf(conn, "POST /v1/audio/speech HTTP/1.1\r\nHost: x\r\nContent-Length: %d\r\n\r\n%s", len(body), body)
+	before := int64(-1)
+	wait(t, "pause", func() bool {
+		now := made.Load()
+		if now > 0 && now == before {
+			return true
+		}
+		before = now
+		time.Sleep(200 * time.Millisecond)
+		return false
+	})
+	if waiting := before - streamPieces*maxPiece; waiting > 1<<20 {
+		t.Errorf("%d bytes wait in the network", waiting)
+	}
+	conn.Close()
 	wait(t, "end of the call", func() bool { return e.running.Load() == 0 })
 }
 

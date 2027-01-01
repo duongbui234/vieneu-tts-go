@@ -149,6 +149,7 @@ func TestNormalize(t *testing.T) {
 		{"P. Việt Nam 0–7", "phường việt nam không đến bảy"},
 		{"87617)IT:", "tám mươi bảy nghìn sáu trăm mười bảy it"},
 		{"1.1899", "một chấm một tám chín chín"},
+		{"đo 2² ma", "đo hai bình phương ma"},
 		{"²-", "bình phương trừ"},
 		{"the free page <b>5</b>", "the free page nhỏ hơn b lớn hơn five nhỏ hơn trên b lớn hơn"},
 		{"gửi a.edu@x.edu.vn", "gửi a chấm e du a còng ích chấm ê đu chấm vê nờ"},

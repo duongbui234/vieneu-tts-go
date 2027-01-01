@@ -6,7 +6,9 @@ nguồn gốc lúc dùng, không nằm trong repo.
 
 1. VieNeu-TTS (Apache License 2.0)
    https://github.com/pnnbao97/VieNeu-TTS
-   Model, các giọng có sẵn và cách suy luận. NOTICE của dự án gốc:
+   Model, các giọng có sẵn và cách suy luận. internal/v3turbo là bản viết lại
+   bằng Go theo mã gốc của gói Python vieneu 3.9.2. File tokenizer.json trong
+   internal/v3turbo/testdata là của model này. NOTICE của dự án gốc:
 
     VieNeu-TTS
     Copyright 2025-2026 Pham Nguyen Ngoc Bao
@@ -34,4 +36,6 @@ nguồn gốc lúc dùng, không nằm trong repo.
    https://github.com/vuisme/VieNeu-TTS-Rust
    Tham khảo cách tổ chức engine. Các file sau trong internal/audio được chuyển
    từ dự án này và viết lại bằng Go: resample.go, trim.go, fbank.go, wsola.go.
+   Số frame tối thiểu của một câu (min_expected_frames) trong
+   internal/v3turbo/length.go cũng theo dự án này.
    Dữ liệu đối chiếu trong internal/audio/testdata cũng do mã của dự án này tạo.

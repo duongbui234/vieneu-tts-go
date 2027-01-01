@@ -343,6 +343,8 @@ func TestParseRejectsTruncatedAndBadMagic(t *testing.T) {
 		"offset past the end":    func(s *spec) { s.infos[1].offset = 192 + 32 },
 		"offset overflow":        func(s *spec) { s.infos[1].offset = math.MaxUint64 - 31 },
 		"tensor crosses the end": func(s *spec) { s.infos[0].offset = 160 },
+		"same offset":            func(s *spec) { s.infos[3].offset = 128 },
+		"overlap":                func(s *spec) { s.infos[1].offset = 64 }, // the first one has 68 bytes
 
 		"names missing":      func(s *spec) { s.drop("audiocpp.tensor_names") },
 		"ranks missing":      func(s *spec) { s.drop("audiocpp.tensor_ranks") },
@@ -388,6 +390,18 @@ func TestParseRejectsTruncatedAndBadMagic(t *testing.T) {
 				t.Log(err)
 			}
 		})
+	}
+}
+
+// The tensors can be in any order in the data, and end where the next one begins.
+func TestParseTensorOrder(t *testing.T) {
+	s := synthetic()
+	s.infos[3].typ, s.infos[3].dims = TypeF16, []uint64{16} // 32 bytes at 96
+	s.infos[3].offset, s.infos[1].offset = 96, 160
+	s.drop("audiocpp.tensor_")
+	f := mustParse(t, s.bytes())
+	if want := []string{"m/q8.weight", "_audiocpp.1", "m/bf16", "m/f32"}; !slices.Equal(f.TensorOrder, want) {
+		t.Errorf("tensors %q, want %q", f.TensorOrder, want)
 	}
 }
 

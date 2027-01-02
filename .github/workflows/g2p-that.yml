@@ -1,0 +1,30 @@
+name: g2p-that
+on:
+  push:
+    branches: [claude/project-thread-50vgpu]
+    paths: [.github/workflows/g2p-that.yml]
+permissions: {contents: read}
+jobs:
+  that:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env: {CGO_ENABLED: 0, GOEXPERIMENT: simd, GOAMD64: v3, VIENEU_HOME: /tmp/home}
+    steps:
+      - uses: actions/checkout@v7
+        with: {ref: main, path: new}
+      - uses: actions/checkout@v7
+        with: {ref: 0c06a15, path: old}
+      - uses: actions/setup-go@v7
+        with: {go-version-file: new/go.mod, cache: false}
+      - run: |
+          for v in old new; do (cd $v; go build -o /tmp/$v ./cmd/vieneu); ls -l /tmp/$v; done
+          T="Họa sĩ Hòa mang hai viên pin tới bệnh viện Vinmec, rồi gọi video cho anh Nam ở Campuchia."
+          t() { /usr/bin/time -f "%e s, %M kB" "$@"; }
+          echo "== new, empty cache"; t /tmp/new download 2>&1 | tail -2; du -sm /tmp/home; ls /tmp/home
+          t /tmp/new speak "$T" --seed 5 --out /tmp/new.wav
+          echo "== old, same cache: wants the dictionary"; /tmp/old speak "$T" --seed 5 --out /tmp/old.wav || true
+          /tmp/old download 2>&1 | tail -1; du -sm /tmp/home; ls -l /tmp/home/sea_g2p.bin
+          t /tmp/old speak "$T" --seed 5 --out /tmp/old.wav
+          echo "== new, with the file of the old one"; t /tmp/new download 2>&1 | tail -2; t /tmp/new speak "$T" --seed 5 --out /tmp/new2.wav; cmp /tmp/new.wav /tmp/new2.wav && echo same sound
+          echo "== new, --dict"; t /tmp/new speak "$T" --seed 5 --dict /tmp/home/sea_g2p.bin --out /tmp/new3.wav
+          /tmp/new speak "$T" --dict /tmp/none --out /tmp/x.wav || true; ls -l /tmp/*.wav

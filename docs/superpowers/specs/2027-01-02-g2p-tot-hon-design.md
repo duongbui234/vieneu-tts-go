@@ -191,6 +191,8 @@ Hai chữ dùng nhiều ở dưới:
 | 16 | **Tính năng** | có bảng tự đặt cách đọc, đọc công thức LaTeX, soát chỗ đáng ngờ | như vậy | **thiếu cả ba trong SDK: kém hơn** | có bảng tự đặt cách đọc và công thức LaTeX |
 | 17 | Tiếng Thái, tiếng Indonesia | có | có | không có | ngoài phạm vi, như thiết kế cũ |
 
+Dòng 2 là lúc đo lần đầu. Khi viết test, sáu cách đọc mong đợi được chữa lại, nên nay là 77,0%, 77,2% và 77,0% (354, 355 và 354 câu). Nhánh chưa gộp chưa chấm lại.
+
 Dòng 9 đến 12 đo trên máy ảo 4 nhân Xeon với 6.000 câu. Dòng 12 của sea-g2p đã trừ phần của Python.
 
 Dòng 4: 50 câu tiếng Anh, 2 giọng, model thật đọc, whisper-small.en nghe lại. 39 và 43 từ sai trên 920 từ là bằng nhau, chưa đủ để nói từ điển tự làm hay hơn. Nó chỉ cho thấy đổi từ điển không làm giọng tệ đi.

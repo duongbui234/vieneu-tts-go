@@ -3,10 +3,13 @@ package g2p
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -26,7 +29,7 @@ func openPipeline(t testing.TB, path string) *Pipeline {
 	return p
 }
 
-// miniPipeline knows only the words of the parity corpus.
+// miniPipeline knows only the words of the texts in testdata.
 func miniPipeline(t testing.TB) *Pipeline {
 	t.Helper()
 	return openPipeline(t, filepath.Join("testdata", "mini_sea_g2p.bin"))
@@ -69,14 +72,61 @@ func checkPhonemes(t *testing.T, p *Pipeline, cases []parityCase) {
 	}
 }
 
-func TestV0131DifferentialParityCorpus(t *testing.T) {
-	corpus := readCorpus(t)
-	check := func(t *testing.T, p *Pipeline) {
-		checkPhonemes(t, p, slices.Concat(corpus["upstream"], corpus["own"]))
-		for _, c := range corpus["raw"] {
-			if got := p.dict.phonemes(c[0]); got != c[2] {
-				t.Errorf("%q, not normalized: %q, want %q", c[0], got, c[2])
+func TestCompareWithV0131(t *testing.T) {
+	corpus := map[string][]parityCase{
+		"own": {{"1/2", "một trên hai", "a"}, {"KH", "ca hát", "b"}},
+		"raw": {{"go", "", "c"}},
+	}
+	half := improvement{"own", "1/2", "một phần hai", "A", "slashes", "a fraction"}
+	for name, c := range map[string]struct {
+		read   map[string][2]string // what differs
+		listed []improvement
+		want   []string // parts of the complaints
+	}{
+		"same":             {},
+		"listed":           {read: map[string][2]string{"1/2": {"một phần hai", "A"}}, listed: []improvement{half}},
+		"not listed":       {read: map[string][2]string{"KH": {"khách hàng", "B"}}, want: []string{`"KH"`}},
+		"only phonemes":    {read: map[string][2]string{"KH": {"ca hát", "B"}}, want: []string{`"KH"`}},
+		"raw":              {read: map[string][2]string{"go": {"", "C"}}, want: []string{`"go"`}},
+		"listed otherwise": {read: map[string][2]string{"1/2": {"nửa", "A"}}, listed: []improvement{half}, want: []string{`"1/2"`}},
+		"same again":       {listed: []improvement{half}, want: []string{`"1/2" is the same as v0.13.1 again`}},
+		"no such text":     {listed: []improvement{{"own", "1/3", "một phần ba", "A", "slashes", "a fraction"}}, want: []string{`no text "1/3"`}},
+		"wrong corpus":     {listed: []improvement{{"raw", "1/2", "một phần hai", "A", "slashes", "a fraction"}}, want: []string{`no text "1/2"`}},
+		"listed twice":     {read: map[string][2]string{"1/2": {"một phần hai", "A"}}, listed: []improvement{half, half}, want: []string{`"1/2" twice`}},
+		"no reason":        {read: map[string][2]string{"1/2": {"một phần hai", "A"}}, listed: []improvement{{"own", "1/2", "một phần hai", "A", "slashes", ""}}, want: []string{"why"}},
+	} {
+		got := compareWithV0131(corpus, c.listed, func(name string, old parityCase) (string, string) {
+			if new, ok := c.read[old[0]]; ok {
+				return new[0], new[1]
 			}
+			return old[1], old[2]
+		})
+		if len(got) != len(c.want) {
+			t.Errorf("%s: %d complaints, want %d: %q", name, len(got), len(c.want), got)
+			continue
+		}
+		for i, want := range c.want {
+			if !strings.Contains(got[i], want) {
+				t.Errorf("%s: %q, want one with %s", name, got[i], want)
+			}
+		}
+	}
+}
+
+func TestV0131DifferentialParityCorpus(t *testing.T) {
+	corpus, listed := readCorpus(t), readImprovements(t)
+	check := func(t *testing.T, p *Pipeline) {
+		complaints := compareWithV0131(corpus, listed, func(name string, c parityCase) (normalized, phonemes string) {
+			if name == "raw" {
+				return c[1], p.dict.phonemes(c[0])
+			}
+			return p.Normalize(c[0]), p.Phonemize(c[0])
+		})
+		for _, complaint := range complaints[:min(len(complaints), 10)] {
+			t.Error(complaint)
+		}
+		if len(complaints) > 10 {
+			t.Errorf("and %d more", len(complaints)-10)
 		}
 	}
 	t.Run("mini", func(t *testing.T) { check(t, miniPipeline(t)) })
@@ -87,6 +137,97 @@ func TestV0131DifferentialParityCorpus(t *testing.T) {
 		}
 		check(t, openPipeline(t, path))
 	})
+}
+
+// An improvement is a text that this package reads unlike sea-g2p v0.13.1 on purpose: what
+// it makes of the text, which part of it does so, and why that is better.
+type improvement struct{ corpus, text, normalized, phonemes, reader, why string }
+
+// scoreCorpus is the corpus of the improvements to texts of testdata/score.
+const scoreCorpus = "score"
+
+// readImprovements reads testdata/improvements.tsv. Its first four columns are quoted as
+// in Go, except the name of the corpus, because texts have tabs and invisible characters.
+func readImprovements(t testing.TB) []improvement {
+	t.Helper()
+	var listed []improvement
+	for i, row := range readTable(t, "improvements.tsv", "corpus", "text", "normalized", "phonemes", "reader", "why") {
+		for c := 1; c <= 3; c++ {
+			cell, err := strconv.Unquote(row[c])
+			if err != nil {
+				t.Fatalf("improvements.tsv: line %d: %s is not quoted", i+2, row[c])
+			}
+			row[c] = cell
+		}
+		listed = append(listed, improvement{row[0], row[1], row[2], row[3], row[4], row[5]})
+	}
+	return listed
+}
+
+// readTable reads a file of testdata with tabs between its columns, whose names are in
+// the first line.
+func readTable(t testing.TB, name string, columns ...string) [][]string {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join("testdata", name))
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.Split(strings.TrimSuffix(string(data), "\n"), "\n")
+	if lines[0] != strings.Join(columns, "\t") {
+		t.Fatalf("%s: the columns are %q, want %q", name, lines[0], columns)
+	}
+	var rows [][]string
+	for i, line := range lines[1:] {
+		row := strings.Split(line, "\t")
+		if len(row) != len(columns) {
+			t.Fatalf("%s: line %d has %d columns, want %d", name, i+2, len(row), len(columns))
+		}
+		rows = append(rows, row)
+	}
+	return rows
+}
+
+// compareWithV0131 reads the texts of the corpus. It returns a complaint for each that is
+// not read as by sea-g2p v0.13.1, unless it is listed with that reading, and for each that
+// is listed in vain. Improvements to the texts of testdata/score are not its business.
+func compareWithV0131(corpus map[string][]parityCase, listed []improvement, read func(corpus string, c parityCase) (normalized, phonemes string)) []string {
+	var complaints []string
+	complain := func(format string, args ...any) { complaints = append(complaints, fmt.Sprintf(format, args...)) }
+	type key struct{ corpus, text string }
+	known := map[key]bool{}
+	for name, cases := range corpus {
+		for _, c := range cases {
+			known[key{name, c[0]}] = true
+		}
+	}
+	better := map[key]improvement{}
+	for _, b := range listed {
+		k := key{b.corpus, b.text}
+		if b.reader == "" || b.why == "" {
+			complain("improvements.tsv: %q does not say which reader and why", b.text)
+		}
+		if _, twice := better[k]; twice {
+			complain("improvements.tsv: %q twice", b.text)
+		} else if b.corpus != scoreCorpus && !known[k] {
+			complain("improvements.tsv: no text %q in the corpus %q", b.text, b.corpus)
+		}
+		better[k] = b
+	}
+	for _, name := range slices.Sorted(maps.Keys(corpus)) {
+		for _, c := range corpus[name] {
+			normalized, phonemes := read(name, c)
+			b, ok := better[key{name, c[0]}]
+			switch same := normalized == c[1] && phonemes == c[2]; {
+			case ok && same:
+				complain("improvements.tsv: %q is the same as v0.13.1 again", c[0])
+			case ok && (normalized != b.normalized || phonemes != b.phonemes):
+				complain("%q:\n got %q\nwant %q, as in improvements.tsv\n got %q\nwant %q", c[0], normalized, b.normalized, phonemes, b.phonemes)
+			case !ok && !same:
+				complain("%q:\n got %q\nwant %q, as v0.13.1, or a line in improvements.tsv\n got %q\nwant %q", c[0], normalized, c[1], phonemes, c[2])
+			}
+		}
+	}
+	return complaints
 }
 
 // TestCorpusUsesTheTables shows that the corpus has every entry of vi_tables.go and of

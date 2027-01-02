@@ -1,15 +1,17 @@
-# Writes vi_parity_v0131.json and mini_sea_g2p.bin from what the originals answer, run
-# with Python 3 and the package sea-g2p 0.13.1 as
-#     python parity.py SEA_G2P VIENEU .
+# Writes vi_parity_v0131.json, score/sea.tsv and mini_sea_g2p.bin from what the originals
+# answer, run with Python 3 and the package sea-g2p 0.13.1 as
+#     python parity.py SEA_G2P VIENEU . [COMMIT LIBRARY]
 # SEA_G2P is its source at tag v0.13.1, for the strings of its Vietnamese tests, and
 # VIENEU the folder with vieneu_utils of the package vieneu 3.9.2. The texts under
 # "own" and "raw" are read from the old JSON file, so add a text there, with empty
-# strings for the answers, to have it answered.
-import ast, glob, hashlib, importlib.metadata, json, os, re, struct, sys
+# strings for the answers, to have it answered. LIBRARY is libsea_g2p_rs.so, built from
+# the newest COMMIT of sea-g2p with `cargo build --release`. Its answers go to the last
+# two columns of score/sea.tsv, which stay as they are without it.
+import ast, ctypes, glob, hashlib, importlib.metadata, json, os, re, struct, sys
 
 import sea_g2p
 
-SEA_G2P, VIENEU, OUT = sys.argv[1:]
+SEA_G2P, VIENEU, OUT, *NEWEST = sys.argv[1:]
 DICTIONARY = os.path.join(os.path.dirname(sea_g2p.__file__), "sea_g2p.bin")
 assert importlib.metadata.version("sea-g2p") == "0.13.1"
 with open(DICTIONARY, "rb") as f:
@@ -74,6 +76,26 @@ def write_dictionary(path, needed):
         f.write(b"SEAP" + struct.pack("<11I", 2, *counts, *starts, 0, 0, 0, 0) + pool + struct.pack(f"<{len(rest)}I", *rest))
 
 
+def read_tsv(name):
+    with open(os.path.join(OUT, "score", name), encoding="utf-8") as f:
+        return [line.rstrip("\n").split("\t") for line in f]
+
+
+def newest_answers(texts):
+    if not NEWEST:
+        header, *rows = read_tsv("sea.tsv")
+        old = {row[0]: row[3] for row in rows}
+        if new := [t for t in texts if t not in old]:
+            sys.exit(f"COMMIT and LIBRARY are needed for the new texts of score/own.tsv: {new}")
+        return header[3], [old[t] for t in texts]
+    commit, path = NEWEST
+    library = ctypes.CDLL(os.path.abspath(path))
+    library.sea_g2p_open.restype = library.sea_g2p_normalize.restype = ctypes.c_void_p
+    library.sea_g2p_normalize.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int]
+    handle = library.sea_g2p_open(DICTIONARY.encode())
+    return commit, [ctypes.string_at(library.sea_g2p_normalize(handle, t.encode(), 0)).decode() for t in texts]
+
+
 def main():
     json_path = os.path.join(OUT, "vi_parity_v0131.json")
     texts = {}
@@ -97,16 +119,26 @@ def main():
         section = lambda name: f'"{name}": [\n' + ",\n".join(json.dumps(c, ensure_ascii=False) for c in cases[name]) + "\n]"
         f.write("{" + ",\n".join(map(section, cases)) + "}\n")
 
+    wanted = read_tsv("own.tsv")[1:]
+    texts = [row[1] for row in wanted]
+    commit, newest = newest_answers(texts)
+    sounds = vieneu._get_g2p().convert  # which is the same in both versions
+    score = [[text, old, sounds(old), new, sounds(new)] for text, new in zip(texts, newest) for old in [answer(text)[1]]]
+    with open(os.path.join(OUT, "score", "sea.tsv"), "w", encoding="utf-8") as f:
+        f.writelines("\t".join(row) + "\n" for row in [["text", "v0.13.1", "its phonemes", commit, "its phonemes"]] + score)
+
     # The words of the texts, before and after normalizing, and the parts of those that
     # the dictionary does not have.
+    others = [cell for row in read_tsv("traps.tsv")[1:] for cell in row]
+    others += [cell for row in read_tsv("../improvements.tsv")[1:] for cell in row]
     known = set().union(*(table for table, _ in read_dictionary()))
     needed = set()
-    for case in sum(cases.values(), []):
-        for word in re.findall(r"\w+(?:'\w+)*", re.sub("[‘’]", "'", (case[0] + " " + case[1]).lower())):
+    for text in [case[i] for case in sum(cases.values(), []) for i in (0, 1)] + [cell for row in score for cell in (row[0], row[1], row[3])] + [row[2] for row in wanted] + others:
+        for word in re.findall(r"\w+(?:'\w+)*", re.sub("[‘’]", "'", text.lower())):
             parts = {word} if word in known else {word[i:j] for i in range(len(word)) for j in range(i + 1, min(len(word), i + 30) + 1)}
             needed |= parts & known
     write_dictionary(os.path.join(OUT, "mini_sea_g2p.bin"), needed)
-    print({name: len(cases[name]) for name in cases}, len(needed), "words")
+    print({name: len(cases[name]) for name in cases}, len(score), "to score", len(needed), "words")
 
 
 main()

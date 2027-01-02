@@ -85,10 +85,11 @@ func Guess(word string) (phonemes string, ok bool) {
 }
 
 var (
-	// The consonants that words of CMUdict start and end with, if at least three do.
+	// The consonants that words of CMUdict start and end with, if at least three do, and
+	// "phth".
 	onsets = setOfSounds(`st pɹ bɹ kɹ ɡɹ tɹ kl fɹ sp sk bl fl pl dɹ stɹ kw sl ɡl sw sn sm kj ʃɹ hj skɹ bj mj spɹ tw θɹ fj ʃw
 		skw ʃl pj ɡw ʃm ʃn dw spl ɡj ts sv dj zw bw vl vɹ sf hw hɹ mɹ kn sɹ tj zl skj kv nj hl θw pw spj skl
-		lj ml ʃt fw vj`)
+		lj ml ʃt fw vj fθ`)
 	codas = setOfSounds(`nz ts lz ks st nt nd ld dz nts mz ɹz sts ns ŋz ɹd ps kt ɹt zd ŋk ndz vz lt ɡz bz pt ft fs ɹn ɹk mp
 		lts ɹts md kts ŋks ldz sk ɹdz ʃt lf dʒd vd ndʒ θs ɹks ɹf ntʃ ɹm ɹs tʃt lk nst ɹp fts kst ɹnz ɡd bd
 		mps ɹmz ɹst lm ɹθ ɹɡ nθ ɹdʒ mpt ŋkt ɹmd ndʒd sks ɹb lp ntʃt pf lvz ɹps lmz pts lfs ɹʃ lks ltʃ ɹtʃ ŋd

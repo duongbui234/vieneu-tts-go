@@ -1,0 +1,20 @@
+name: g2p-nghe
+on:
+  push:
+    branches: [claude/project-thread-50vgpu]
+    paths: [probe/g2p/nghe.json, .github/workflows/g2p-nghe.yml]
+permissions: {contents: read}
+jobs:
+  nghe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env: {CGO_ENABLED: 0, GOEXPERIMENT: simd, GOAMD64: v3}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with: {go-version-file: go.mod, cache: false}
+      - run: go run ./cmd/vieneu download 2>&1 | tail -3
+      - run: |
+          mkdir -p /tmp/nghe; PROBE_NGHE=/tmp/nghe go test . -run TestProbeNghe -v -count=1 -timeout 15m | tail -5
+          cd /tmp/nghe; sha256sum *.wav; ls -l
+          echo BEGIN-NGHE; tar cJf - *.wav | base64 -w 2000; echo END-NGHE

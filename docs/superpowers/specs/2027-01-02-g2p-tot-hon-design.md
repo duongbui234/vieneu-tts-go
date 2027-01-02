@@ -73,7 +73,7 @@ Mỗi bộ đọc trả về các đoạn nó chắc chắn. Chạy theo thứ t
 | Ngày, phân số, tỷ số | "3/4", "5-0" | Từ đứng trước hoặc sau ("tỉ lệ", "chiều", "thắng") |
 | Tiền | "45k", "1tr250", "15-20k" | "4K", "5K" cạnh video hay khẩu hiệu thì không phải tiền |
 | Khoảng | "8:00 - 17:00", "90.000đ - 100.000đ" | Hai bên cùng kiểu |
-| Số điện thoại, mã | "0901.636.696", "mã OTP 482913" | Đầu số, hoặc từ báo trước |
+| Số điện thoại, mã | "0912.345.678", "mã OTP 482913" | Đầu số, hoặc từ báo trước |
 | Số La Mã | "giai đoạn IV", "Gioan Phaolô II" | Từ báo trước, hoặc đứng sau tên riêng |
 | Đơn vị | "220V", "60m²", "6 tấn/ha" | Chữ "V", "A" phải đi với số |
 | Dấu "/" giữa hai từ | "mua/tìm" | Không phải đơn vị, đường dẫn, địa chỉ |
@@ -218,6 +218,6 @@ Dòng 5: 1.500 từ có trong CMUdict (phần lớn là tên người, tên đ�
 | Tỷ số | 11 | "nâng tỷ số lên 5-0" | "năm đến không" |
 | Đơn vị | khoảng 10 | "điện áp 220V", "60m²" | "vê", "mét bình phương" |
 | Số La Mã | 9 | "giai đoạn IV", "khu vực I" | "i vê" |
-| Số điện thoại, khoảng giá, giờ | 9 | "Điện thoại: 0901.636.696", "8:00 - 17:00" | thêm "chấm", mất "đến" |
+| Số điện thoại, khoảng giá, giờ | 9 | "Điện thoại: 0912.345.678", "8:00 - 17:00" | thêm "chấm", mất "đến" |
 
 Câu thường, không có số hay chữ lạ, sea-g2p đọc đúng 234 trên 234 câu. Chỗ này chỉ có thể bằng, không thể hơn.

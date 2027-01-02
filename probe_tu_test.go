@@ -31,15 +31,15 @@ func TestProbeTu(t *testing.T) {
 	}
 	defer e.Close()
 	for i, j := range jobs {
-		if i/2%shards != shard { // old and new on the same machine
+		if i%shards != shard {
 			continue
 		}
-		for s, v := range []string{"xuan_vinh", "doan_trang"} {
+		for s, v := range []string{"xuan_vinh", "doan_trang", "xuan_vinh", "doan_trang"} {
 			a, err := e.Synthesize(context.Background(), Request{Text: "PHON:" + j.Ph, Voice: v, Seed: uint64(300 + s)})
 			if err != nil {
 				t.Fatal(j.ID, err)
 			}
-			f, err := os.Create(filepath.Join(out, fmt.Sprintf("%d__%s.wav", i, v)))
+			f, err := os.Create(filepath.Join(out, fmt.Sprintf("%d__%s%d.wav", i, v, s)))
 			if err != nil {
 				t.Fatal(err)
 			}

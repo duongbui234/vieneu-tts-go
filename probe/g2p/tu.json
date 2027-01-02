@@ -1,0 +1,5114 @@
+[
+{
+"id": "qui-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về qui rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kwj ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "qui-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về qui rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kwˈi ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "qui-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới qui hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kwj hˈaːj lˈə2n."
+},
+{
+"id": "qui-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới qui hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kwˈi hˈaːj lˈə2n."
+},
+{
+"id": "họa-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về họa rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 hˈoaː6 ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "họa-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về họa rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 hwˈaː6 ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "họa-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới họa hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj hˈoaː6 hˈaːj lˈə2n."
+},
+{
+"id": "họa-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới họa hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj hwˈaː6 hˈaːj lˈə2n."
+},
+{
+"id": "camera-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về camera rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kˈæmɹə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "camera-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về camera rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kˈæmɚɹə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "camera-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới camera hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kˈæmɹə hˈaːj lˈə2n."
+},
+{
+"id": "camera-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới camera hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kˈæmɚɹə hˈaːj lˈə2n."
+},
+{
+"id": "covid-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về covid rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kˈɑːvɪd ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "covid-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về covid rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kˈoʊvɪd ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "covid-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới covid hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kˈɑːvɪd hˈaːj lˈə2n."
+},
+{
+"id": "covid-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới covid hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kˈoʊvɪd hˈaːj lˈə2n."
+},
+{
+"id": "oxy-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về oxy rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈɑːksi ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "oxy-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về oxy rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈo sˈi ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "oxy-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới oxy hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈɑːksi hˈaːj lˈə2n."
+},
+{
+"id": "oxy-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới oxy hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈo sˈi hˈaːj lˈə2n."
+},
+{
+"id": "viet-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về viet rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˌiːət ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "viet-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về viet rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˈiɛ6t̪ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "viet-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới viet hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˌiːət hˈaːj lˈə2n."
+},
+{
+"id": "viet-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới viet hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˈiɛ6t̪ hˈaːj lˈə2n."
+},
+{
+"id": "mobile-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về mobile rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mˈoʊbəl ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "mobile-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về mobile rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mˈoʊbɪl ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "mobile-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới mobile hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mˈoʊbəl hˈaːj lˈə2n."
+},
+{
+"id": "mobile-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới mobile hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mˈoʊbɪl hˈaːj lˈə2n."
+},
+{
+"id": "dọa-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về dọa rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 zˈoaː6 ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "dọa-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về dọa rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 zwˈaː6 ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "dọa-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới dọa hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj zˈoaː6 hˈaːj lˈə2n."
+},
+{
+"id": "dọa-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới dọa hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj zwˈaː6 hˈaːj lˈə2n."
+},
+{
+"id": "vietnam-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về vietnam rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˌiːətnˈɑːm ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "vietnam-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về vietnam rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 viːɛtnˈɑːm ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "vietnam-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới vietnam hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˌiːətnˈɑːm hˈaːj lˈə2n."
+},
+{
+"id": "vietnam-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới vietnam hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj viːɛtnˈɑːm hˈaːj lˈə2n."
+},
+{
+"id": "marketing-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về marketing rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mˈɑːɹkɪɾɪŋ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "marketing-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về marketing rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mˈɑːɹkəɾɪŋ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "marketing-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới marketing hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mˈɑːɹkɪɾɪŋ hˈaːj lˈə2n."
+},
+{
+"id": "marketing-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới marketing hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mˈɑːɹkəɾɪŋ hˈaːj lˈə2n."
+},
+{
+"id": "tivi-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về tivi rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 tˈɪvi ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "tivi-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về tivi rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 tˈiːvi ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "tivi-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới tivi hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj tˈɪvi hˈaːj lˈə2n."
+},
+{
+"id": "tivi-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới tivi hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj tˈiːvi hˈaːj lˈə2n."
+},
+{
+"id": "tọa-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về tọa rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 t̪ˈoaː6 ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "tọa-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về tọa rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 t̪wˈaː6 ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "tọa-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới tọa hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj t̪ˈoaː6 hˈaːj lˈə2n."
+},
+{
+"id": "tọa-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới tọa hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj t̪wˈaː6 hˈaːj lˈə2n."
+},
+{
+"id": "microsoft-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về microsoft rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mˈaɪkɹəsˌɑːft ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "microsoft-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về microsoft rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mˈaɪkɹoʊsˌɔft ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "microsoft-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới microsoft hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mˈaɪkɹəsˌɑːft hˈaːj lˈə2n."
+},
+{
+"id": "microsoft-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới microsoft hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mˈaɪkɹoʊsˌɔft hˈaːj lˈə2n."
+},
+{
+"id": "review-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về review rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɹᵻvjˈuː ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "review-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về review rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɹiːvjˈuː ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "review-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới review hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɹᵻvjˈuː hˈaːj lˈə2n."
+},
+{
+"id": "review-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới review hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɹiːvjˈuː hˈaːj lˈə2n."
+},
+{
+"id": "premier-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về premier rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 pɹəmˈɪɹ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "premier-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về premier rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 pɹɛmˈɪɹ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "premier-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới premier hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj pɹəmˈɪɹ hˈaːj lˈə2n."
+},
+{
+"id": "premier-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới premier hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj pɹɛmˈɪɹ hˈaːj lˈə2n."
+},
+{
+"id": "serie-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về serie rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sɚɹˈaɪ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "serie-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về serie rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sˈɛɹiə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "serie-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới serie hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sɚɹˈaɪ hˈaːj lˈə2n."
+},
+{
+"id": "serie-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới serie hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sˈɛɹiə hˈaːj lˈə2n."
+},
+{
+"id": "campuchia-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về campuchia rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kæmpˈʌkiə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "campuchia-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về campuchia rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kˈaːm pˈu tʃˈiə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "campuchia-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới campuchia hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kæmpˈʌkiə hˈaːj lˈə2n."
+},
+{
+"id": "campuchia-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới campuchia hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kˈaːm pˈu tʃˈiə hˈaːj lˈə2n."
+},
+{
+"id": "glutathione-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về glutathione rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɡlˌuːɾɐθˈaɪəni ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "glutathione-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về glutathione rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɡlˌuːɾəθˈaɪoʊn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "glutathione-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới glutathione hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɡlˌuːɾɐθˈaɪəni hˈaːj lˈə2n."
+},
+{
+"id": "glutathione-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới glutathione hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɡlˌuːɾəθˈaɪoʊn hˈaːj lˈə2n."
+},
+{
+"id": "mercedes-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về mercedes rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mɜːsˈeɪdiːz ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "mercedes-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về mercedes rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mɚsˈeɪdiːz ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "mercedes-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới mercedes hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mɜːsˈeɪdiːz hˈaːj lˈə2n."
+},
+{
+"id": "mercedes-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới mercedes hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mɚsˈeɪdiːz hˈaːj lˈə2n."
+},
+{
+"id": "baccarat-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về baccarat rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 bˈækɐɹˌæt ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "baccarat-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về baccarat rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 bˌɑːkɚɹˈɑː ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "baccarat-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới baccarat hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj bˈækɐɹˌæt hˈaːj lˈə2n."
+},
+{
+"id": "baccarat-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới baccarat hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj bˌɑːkɚɹˈɑː hˈaːj lˈə2n."
+},
+{
+"id": "vinhomes-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về vinhomes rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˈɪn hˈoʊmz ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "vinhomes-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về vinhomes rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˈinhˌoʊmz ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "vinhomes-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới vinhomes hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˈɪn hˈoʊmz hˈaːj lˈə2n."
+},
+{
+"id": "vinhomes-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới vinhomes hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˈinhˌoʊmz hˈaːj lˈə2n."
+},
+{
+"id": "shophouse-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về shophouse rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ʃˈɑːfaʊs ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "shophouse-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về shophouse rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ʃˈɑːphaʊs ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "shophouse-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới shophouse hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ʃˈɑːfaʊs hˈaːj lˈə2n."
+},
+{
+"id": "shophouse-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới shophouse hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ʃˈɑːphaʊs hˈaːj lˈə2n."
+},
+{
+"id": "real-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về real rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɹˈiːəl ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "real-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về real rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɹˈiːl ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "real-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới real hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɹˈiːəl hˈaːj lˈə2n."
+},
+{
+"id": "real-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới real hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɹˈiːl hˈaːj lˈə2n."
+},
+{
+"id": "morinaga-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về morinaga rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mˌɔːɹɪnˈɑːɡə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "morinaga-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về morinaga rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mˌɔːɹinˈɑːɡə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "morinaga-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới morinaga hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mˌɔːɹɪnˈɑːɡə hˈaːj lˈə2n."
+},
+{
+"id": "morinaga-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới morinaga hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mˌɔːɹinˈɑːɡə hˈaːj lˈə2n."
+},
+{
+"id": "domain-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về domain rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 dəmˈeɪn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "domain-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về domain rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 doʊmˈeɪn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "domain-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới domain hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj dəmˈeɪn hˈaːj lˈə2n."
+},
+{
+"id": "domain-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới domain hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj doʊmˈeɪn hˈaːj lˈə2n."
+},
+{
+"id": "ram-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về ram rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɹˈaːm ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "ram-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về ram rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɹˈæm ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "ram-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới ram hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɹˈaːm hˈaːj lˈə2n."
+},
+{
+"id": "ram-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới ram hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɹˈæm hˈaːj lˈə2n."
+},
+{
+"id": "huawei-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về huawei rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 hjˈuːɐwˌeɪ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "huawei-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về huawei rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 hwˈɑːweɪ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "huawei-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới huawei hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj hjˈuːɐwˌeɪ hˈaːj lˈə2n."
+},
+{
+"id": "huawei-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới huawei hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj hwˈɑːweɪ hˈaːj lˈə2n."
+},
+{
+"id": "dortmund-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về dortmund rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 dˈɔːɹtmʌnd ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "dortmund-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về dortmund rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 dˈɔːɹtmʊnd ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "dortmund-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới dortmund hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj dˈɔːɹtmʌnd hˈaːj lˈə2n."
+},
+{
+"id": "dortmund-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới dortmund hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj dˈɔːɹtmʊnd hˈaːj lˈə2n."
+},
+{
+"id": "olympic-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về olympic rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 əlˈɪmpɪk ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "olympic-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về olympic rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 oʊlˈɪmpɪk ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "olympic-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới olympic hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj əlˈɪmpɪk hˈaːj lˈə2n."
+},
+{
+"id": "olympic-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới olympic hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj oʊlˈɪmpɪk hˈaːj lˈə2n."
+},
+{
+"id": "juventus-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về juventus rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 dʒuːvˈɛntəs ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "juventus-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về juventus rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 juːvˈɛntəs ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "juventus-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới juventus hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj dʒuːvˈɛntəs hˈaːj lˈə2n."
+},
+{
+"id": "juventus-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới juventus hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj juːvˈɛntəs hˈaːj lˈə2n."
+},
+{
+"id": "utd-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về utd rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈʌtd ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "utd-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về utd rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 juːnˈaɪɾᵻd ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "utd-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới utd hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈʌtd hˈaːj lˈə2n."
+},
+{
+"id": "utd-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới utd hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj juːnˈaɪɾᵻd hˈaːj lˈə2n."
+},
+{
+"id": "kangaroo-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về kangaroo rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kˈæŋɡɐɹˌuː ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "kangaroo-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về kangaroo rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kˌæŋɡɚɹˈuː ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "kangaroo-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới kangaroo hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kˈæŋɡɐɹˌuː hˈaːj lˈə2n."
+},
+{
+"id": "kangaroo-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới kangaroo hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kˌæŋɡɚɹˈuː hˈaːj lˈə2n."
+},
+{
+"id": "varus-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về varus rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˈɑːɹɹəs ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "varus-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về varus rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˈɛɹəs ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "varus-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới varus hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˈɑːɹɹəs hˈaːj lˈə2n."
+},
+{
+"id": "varus-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới varus hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˈɛɹəs hˈaːj lˈə2n."
+},
+{
+"id": "iran-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về iran rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɪɹˈæn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "iran-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về iran rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɪɹˈɑːn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "iran-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới iran hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɪɹˈæn hˈaːj lˈə2n."
+},
+{
+"id": "iran-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới iran hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɪɹˈɑːn hˈaːj lˈə2n."
+},
+{
+"id": "seo-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về seo rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sˈɛw ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "seo-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về seo rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˌɛsˌiːˈoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "seo-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới seo hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sˈɛw hˈaːj lˈə2n."
+},
+{
+"id": "seo-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới seo hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˌɛsˌiːˈoʊ hˈaːj lˈə2n."
+},
+{
+"id": "vios-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về vios rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˈaɪɑːz ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "vios-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về vios rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˈiːoʊz ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "vios-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới vios hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˈaɪɑːz hˈaːj lˈə2n."
+},
+{
+"id": "vios-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới vios hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˈiːoʊz hˈaːj lˈə2n."
+},
+{
+"id": "tottenham-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về tottenham rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 tˈɑːtənˌæm ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "tottenham-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về tottenham rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 tˈɑːtənəm ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "tottenham-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới tottenham hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj tˈɑːtənˌæm hˈaːj lˈə2n."
+},
+{
+"id": "tottenham-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới tottenham hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj tˈɑːtənəm hˈaːj lˈə2n."
+},
+{
+"id": "decor-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về decor rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 deɪkˈɔːɹ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "decor-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về decor rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 dᵻkˈɔːɹ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "decor-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới decor hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj deɪkˈɔːɹ hˈaːj lˈə2n."
+},
+{
+"id": "decor-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới decor hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj dᵻkˈɔːɹ hˈaːj lˈə2n."
+},
+{
+"id": "xiaomi-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về xiaomi rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 zˌaɪəˈoʊmi ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "xiaomi-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về xiaomi rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ʃˈaʊmi ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "xiaomi-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới xiaomi hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj zˌaɪəˈoʊmi hˈaːj lˈə2n."
+},
+{
+"id": "xiaomi-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới xiaomi hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ʃˈaʊmi hˈaːj lˈə2n."
+},
+{
+"id": "flexo-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về flexo rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 flˈiːksoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "flexo-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về flexo rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 flˈɛksoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "flexo-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới flexo hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj flˈiːksoʊ hˈaːj lˈə2n."
+},
+{
+"id": "flexo-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới flexo hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj flˈɛksoʊ hˈaːj lˈə2n."
+},
+{
+"id": "fujifilm-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về fujifilm rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 fˈuːdʒɪfˌɪlm ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "fujifilm-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về fujifilm rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 fˈuːdʒi fˈɪlm ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "fujifilm-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới fujifilm hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj fˈuːdʒɪfˌɪlm hˈaːj lˈə2n."
+},
+{
+"id": "fujifilm-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới fujifilm hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj fˈuːdʒi fˈɪlm hˈaːj lˈə2n."
+},
+{
+"id": "lyon-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về lyon rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 lˈaɪɑːn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "lyon-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về lyon rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 lˈaɪən ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "lyon-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới lyon hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj lˈaɪɑːn hˈaːj lˈə2n."
+},
+{
+"id": "lyon-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới lyon hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj lˈaɪən hˈaːj lˈə2n."
+},
+{
+"id": "mbappe-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về mbappe rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈɛmbˈæp ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "mbappe-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về mbappe rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 əmbˈæpeɪ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "mbappe-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới mbappe hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈɛmbˈæp hˈaːj lˈə2n."
+},
+{
+"id": "mbappe-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới mbappe hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj əmbˈæpeɪ hˈaːj lˈə2n."
+},
+{
+"id": "series-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về series rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sˈɪɹiz ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "series-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về series rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sˈiəɹiz ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "series-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới series hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sˈɪɹiz hˈaːj lˈə2n."
+},
+{
+"id": "series-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới series hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sˈiəɹiz hˈaːj lˈə2n."
+},
+{
+"id": "hyundai-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về hyundai rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 hˈʌndeɪ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "hyundai-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về hyundai rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 hjˈʌndeɪ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "hyundai-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới hyundai hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj hˈʌndeɪ hˈaːj lˈə2n."
+},
+{
+"id": "hyundai-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới hyundai hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj hjˈʌndeɪ hˈaːj lˈə2n."
+},
+{
+"id": "kittinger-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về kittinger rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kˈɪɾɪŋɡɚ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "kittinger-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về kittinger rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kˈɪɾɪŋɚ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "kittinger-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới kittinger hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kˈɪɾɪŋɡɚ hˈaːj lˈə2n."
+},
+{
+"id": "kittinger-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới kittinger hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kˈɪɾɪŋɚ hˈaːj lˈə2n."
+},
+{
+"id": "forex-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về forex rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 fˈɔːɹks ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "forex-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về forex rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 fˈɔːɹɛks ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "forex-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới forex hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj fˈɔːɹks hˈaːj lˈə2n."
+},
+{
+"id": "forex-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới forex hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj fˈɔːɹɛks hˈaːj lˈə2n."
+},
+{
+"id": "cov-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về cov rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kˈɑːv ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "cov-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về cov rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kˈoʊv ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "cov-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới cov hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kˈɑːv hˈaːj lˈə2n."
+},
+{
+"id": "cov-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới cov hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kˈoʊv hˈaːj lˈə2n."
+},
+{
+"id": "kolasinac-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về kolasinac rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kˈɑːlɐsˌɪnæk ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "kolasinac-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về kolasinac rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kəlɐsˈɪnək ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "kolasinac-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới kolasinac hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kˈɑːlɐsˌɪnæk hˈaːj lˈə2n."
+},
+{
+"id": "kolasinac-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới kolasinac hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kəlɐsˈɪnək hˈaːj lˈə2n."
+},
+{
+"id": "shiseido-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về shiseido rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ʃaɪsˈiːdoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "shiseido-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về shiseido rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ʃɪsˈeɪdoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "shiseido-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới shiseido hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ʃaɪsˈiːdoʊ hˈaːj lˈə2n."
+},
+{
+"id": "shiseido-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới shiseido hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ʃɪsˈeɪdoʊ hˈaːj lˈə2n."
+},
+{
+"id": "chanyeol-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về chanyeol rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 tʃˈænjoʊl ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "chanyeol-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về chanyeol rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ʃˈɑːnjeɪˌoʊl ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "chanyeol-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới chanyeol hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj tʃˈænjoʊl hˈaːj lˈə2n."
+},
+{
+"id": "chanyeol-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới chanyeol hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ʃˈɑːnjeɪˌoʊl hˈaːj lˈə2n."
+},
+{
+"id": "bolero-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về bolero rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 bɑːlˈɛɹoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "bolero-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về bolero rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 boʊlˈɛɹoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "bolero-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới bolero hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj bɑːlˈɛɹoʊ hˈaːj lˈə2n."
+},
+{
+"id": "bolero-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới bolero hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj boʊlˈɛɹoʊ hˈaːj lˈə2n."
+},
+{
+"id": "cerave-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về cerave rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sˈɛɹeɪv ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "cerave-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về cerave rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sɚɹˈɑːv ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "cerave-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới cerave hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sˈɛɹeɪv hˈaːj lˈə2n."
+},
+{
+"id": "cerave-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới cerave hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sɚɹˈɑːv hˈaːj lˈə2n."
+},
+{
+"id": "lido-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về lido rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 lˈaɪdoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "lido-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về lido rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 lˈiːdoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "lido-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới lido hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj lˈaɪdoʊ hˈaːj lˈə2n."
+},
+{
+"id": "lido-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới lido hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj lˈiːdoʊ hˈaːj lˈə2n."
+},
+{
+"id": "cuiaba-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về cuiaba rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kjˌuːɪˈɑːbə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "cuiaba-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về cuiaba rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kjˈuːˌɑːbə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "cuiaba-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới cuiaba hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kjˌuːɪˈɑːbə hˈaːj lˈə2n."
+},
+{
+"id": "cuiaba-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới cuiaba hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kjˈuːˌɑːbə hˈaːj lˈə2n."
+},
+{
+"id": "shopee-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về shopee rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ʃˈoʊpiː ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "shopee-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về shopee rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ʃˈɑːpi ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "shopee-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới shopee hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ʃˈoʊpiː hˈaːj lˈə2n."
+},
+{
+"id": "shopee-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới shopee hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ʃˈɑːpi hˈaːj lˈə2n."
+},
+{
+"id": "fujimori-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về fujimori rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 fˌuːdʒɪmˈɔːɹi ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "fujimori-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về fujimori rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 fˌuːdʒimˈɔːɹi ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "fujimori-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới fujimori hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj fˌuːdʒɪmˈɔːɹi hˈaːj lˈə2n."
+},
+{
+"id": "fujimori-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới fujimori hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj fˌuːdʒimˈɔːɹi hˈaːj lˈə2n."
+},
+{
+"id": "ben-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về ben rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 bˈɛnz ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "ben-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về ben rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 bˈɛn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "ben-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới ben hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj bˈɛnz hˈaːj lˈə2n."
+},
+{
+"id": "ben-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới ben hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj bˈɛn hˈaːj lˈə2n."
+},
+{
+"id": "nike-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về nike rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 nˈaɪk ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "nike-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về nike rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 nˈaɪki ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "nike-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới nike hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj nˈaɪk hˈaːj lˈə2n."
+},
+{
+"id": "nike-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới nike hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj nˈaɪki hˈaːj lˈə2n."
+},
+{
+"id": "serum-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về serum rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sˈɛɹəm ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "serum-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về serum rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sˈɪɹəm ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "serum-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới serum hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sˈɛɹəm hˈaːj lˈə2n."
+},
+{
+"id": "serum-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới serum hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sˈɪɹəm hˈaːj lˈə2n."
+},
+{
+"id": "ronaldo-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về ronaldo rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɹɑːnˈældoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "ronaldo-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về ronaldo rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɹoʊnˈɑːldoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "ronaldo-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới ronaldo hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɹɑːnˈældoʊ hˈaːj lˈə2n."
+},
+{
+"id": "ronaldo-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới ronaldo hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɹoʊnˈɑːldoʊ hˈaːj lˈə2n."
+},
+{
+"id": "veneer-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về veneer rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vɛnˈɪɹ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "veneer-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về veneer rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vᵻnˈɪɹ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "veneer-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới veneer hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vɛnˈɪɹ hˈaːj lˈə2n."
+},
+{
+"id": "veneer-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới veneer hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vᵻnˈɪɹ hˈaːj lˈə2n."
+},
+{
+"id": "mordred-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về mordred rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mˈɔːɹdɹɪd ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "mordred-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về mordred rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mˈɔːɹ dɹˈɛd ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "mordred-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới mordred hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mˈɔːɹdɹɪd hˈaːj lˈə2n."
+},
+{
+"id": "mordred-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới mordred hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mˈɔːɹ dɹˈɛd hˈaːj lˈə2n."
+},
+{
+"id": "costa-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về costa rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kˈɔstə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "costa-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về costa rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kˈɔstɑː ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "costa-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới costa hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kˈɔstə hˈaːj lˈə2n."
+},
+{
+"id": "costa-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới costa hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kˈɔstɑː hˈaːj lˈə2n."
+},
+{
+"id": "procainamide-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về procainamide rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 pɹˈɑːkeɪnˌæmaɪd ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "procainamide-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về procainamide rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 pɹəkˌeɪnɐmˈiːdeɪ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "procainamide-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới procainamide hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj pɹˈɑːkeɪnˌæmaɪd hˈaːj lˈə2n."
+},
+{
+"id": "procainamide-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới procainamide hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj pɹəkˌeɪnɐmˈiːdeɪ hˈaːj lˈə2n."
+},
+{
+"id": "conte-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về conte rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kˈɑːnt ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "conte-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về conte rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kˈɔnteɪ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "conte-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới conte hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kˈɑːnt hˈaːj lˈə2n."
+},
+{
+"id": "conte-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới conte hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kˈɔnteɪ hˈaːj lˈə2n."
+},
+{
+"id": "ea-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về ea rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈiː ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "ea-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về ea rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈe ˈaː ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "ea-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới ea hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈiː hˈaːj lˈə2n."
+},
+{
+"id": "ea-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới ea hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈe ˈaː hˈaːj lˈə2n."
+},
+{
+"id": "honduras-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về honduras rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 hɑːndjˈʊɹɹəs ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "honduras-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về honduras rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 hɑːndˈʊɹɹəs ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "honduras-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới honduras hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj hɑːndjˈʊɹɹəs hˈaːj lˈə2n."
+},
+{
+"id": "honduras-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới honduras hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj hɑːndˈʊɹɹəs hˈaːj lˈə2n."
+},
+{
+"id": "ethereum-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về ethereum rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˌiːθɚɹˈiːəm ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "ethereum-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về ethereum rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɪθˈiəɹiəm ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "ethereum-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới ethereum hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˌiːθɚɹˈiːəm hˈaːj lˈə2n."
+},
+{
+"id": "ethereum-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới ethereum hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɪθˈiəɹiəm hˈaːj lˈə2n."
+},
+{
+"id": "vingroup-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về vingroup rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˈɪŋɡɹuːp ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "vingroup-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về vingroup rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˈinɡɹˌuːp ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "vingroup-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới vingroup hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˈɪŋɡɹuːp hˈaːj lˈə2n."
+},
+{
+"id": "vingroup-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới vingroup hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˈinɡɹˌuːp hˈaːj lˈə2n."
+},
+{
+"id": "nissan-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về nissan rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 nˈɪsɑːn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "nissan-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về nissan rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 nˈiːsɑːn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "nissan-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới nissan hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj nˈɪsɑːn hˈaːj lˈə2n."
+},
+{
+"id": "nissan-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới nissan hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj nˈiːsɑːn hˈaːj lˈə2n."
+},
+{
+"id": "toyota-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về toyota rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 tɔɪˈoʊɾə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "toyota-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về toyota rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 toʊjˈoʊɾə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "toyota-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới toyota hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj tɔɪˈoʊɾə hˈaːj lˈə2n."
+},
+{
+"id": "toyota-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới toyota hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj toʊjˈoʊɾə hˈaːj lˈə2n."
+},
+{
+"id": "daniel-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về daniel rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 dˈænjəl ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "daniel-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về daniel rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 dˈæniəl ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "daniel-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới daniel hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj dˈænjəl hˈaːj lˈə2n."
+},
+{
+"id": "daniel-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới daniel hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj dˈæniəl hˈaːj lˈə2n."
+},
+{
+"id": "asean-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về asean rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈæsiən ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "asean-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về asean rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɐzˈiːən ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "asean-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới asean hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈæsiən hˈaːj lˈə2n."
+},
+{
+"id": "asean-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới asean hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɐzˈiːən hˈaːj lˈə2n."
+},
+{
+"id": "noel-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về noel rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 nˈoʊl ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "noel-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về noel rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 noʊˈɛl ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "noel-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới noel hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj nˈoʊl hˈaːj lˈə2n."
+},
+{
+"id": "noel-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới noel hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj noʊˈɛl hˈaːj lˈə2n."
+},
+{
+"id": "detoxic-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về detoxic rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 diːtˈɑːksɪk ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "detoxic-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về detoxic rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 dᵻtˈɑːksɪk ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "detoxic-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới detoxic hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj diːtˈɑːksɪk hˈaːj lˈə2n."
+},
+{
+"id": "detoxic-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới detoxic hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj dᵻtˈɑːksɪk hˈaːj lˈə2n."
+},
+{
+"id": "seer-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về seer rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sˈiːɚ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "seer-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về seer rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sˈiːɹ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "seer-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới seer hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sˈiːɚ hˈaːj lˈə2n."
+},
+{
+"id": "seer-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới seer hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sˈiːɹ hˈaːj lˈə2n."
+},
+{
+"id": "joway-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về joway rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 dʒəwˈeɪ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "joway-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về joway rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 dʒˈaʊeɪ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "joway-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới joway hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj dʒəwˈeɪ hˈaːj lˈə2n."
+},
+{
+"id": "joway-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới joway hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj dʒˈaʊeɪ hˈaːj lˈə2n."
+},
+{
+"id": "martin-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về martin rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mˈɑːɹtɪn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "martin-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về martin rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mˈɑːɹʔn̩ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "martin-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới martin hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mˈɑːɹtɪn hˈaːj lˈə2n."
+},
+{
+"id": "martin-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới martin hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mˈɑːɹʔn̩ hˈaːj lˈə2n."
+},
+{
+"id": "malmo-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về malmo rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mˈælmoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "malmo-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về malmo rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mˈɑːlmoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "malmo-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới malmo hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mˈælmoʊ hˈaːj lˈə2n."
+},
+{
+"id": "malmo-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới malmo hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mˈɑːlmoʊ hˈaːj lˈə2n."
+},
+{
+"id": "olymp-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về olymp rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 əlˈɪmp ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "olymp-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về olymp rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 oʊlˈɪmp ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "olymp-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới olymp hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj əlˈɪmp hˈaːj lˈə2n."
+},
+{
+"id": "olymp-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới olymp hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj oʊlˈɪmp hˈaːj lˈə2n."
+},
+{
+"id": "mourinho-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về mourinho rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mɜːɹˈɪnhoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "mourinho-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về mourinho rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mʊɹˈiːnjoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "mourinho-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới mourinho hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mɜːɹˈɪnhoʊ hˈaːj lˈə2n."
+},
+{
+"id": "mourinho-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới mourinho hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mʊɹˈiːnjoʊ hˈaːj lˈə2n."
+},
+{
+"id": "vio-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về vio rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˈaɪɑː ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "vio-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về vio rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 viˈoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "vio-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới vio hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˈaɪɑː hˈaːj lˈə2n."
+},
+{
+"id": "vio-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới vio hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj viˈoʊ hˈaːj lˈə2n."
+},
+{
+"id": "dusseldorf-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về dusseldorf rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 dˈʌsɪldˌɔːɹf ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "dusseldorf-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về dusseldorf rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 dˈuːsəldˌɔːɹf ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "dusseldorf-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới dusseldorf hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj dˈʌsɪldˌɔːɹf hˈaːj lˈə2n."
+},
+{
+"id": "dusseldorf-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới dusseldorf hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj dˈuːsəldˌɔːɹf hˈaːj lˈə2n."
+},
+{
+"id": "phenylalanine-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về phenylalanine rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 fˌiːnaɪlˈælɐnˌaɪn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "phenylalanine-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về phenylalanine rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 fˌiːnɪlˈælənˌɪn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "phenylalanine-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới phenylalanine hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj fˌiːnaɪlˈælɐnˌaɪn hˈaːj lˈə2n."
+},
+{
+"id": "phenylalanine-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới phenylalanine hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj fˌiːnɪlˈælənˌɪn hˈaːj lˈə2n."
+},
+{
+"id": "ecommerce-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về ecommerce rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈiːkˌɑːmɜːs ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "ecommerce-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về ecommerce rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈiː kˈɑːmɚs ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "ecommerce-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới ecommerce hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈiːkˌɑːmɜːs hˈaːj lˈə2n."
+},
+{
+"id": "ecommerce-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới ecommerce hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈiː kˈɑːmɚs hˈaːj lˈə2n."
+},
+{
+"id": "alexander-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về alexander rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˌælɪɡzˈændɚ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "alexander-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về alexander rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˌæləɡzˈændɚ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "alexander-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới alexander hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˌælɪɡzˈændɚ hˈaːj lˈə2n."
+},
+{
+"id": "alexander-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới alexander hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˌæləɡzˈændɚ hˈaːj lˈə2n."
+},
+{
+"id": "roma-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về roma rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɹˈoʊmə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "roma-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về roma rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɹˈoʊmɑː ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "roma-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới roma hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɹˈoʊmə hˈaːj lˈə2n."
+},
+{
+"id": "roma-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới roma hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɹˈoʊmɑː hˈaːj lˈə2n."
+},
+{
+"id": "apxe-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về apxe rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈæp sˈɛ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "apxe-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về apxe rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˌeɪpˌiːˌɛksˈiː ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "apxe-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới apxe hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈæp sˈɛ hˈaːj lˈə2n."
+},
+{
+"id": "apxe-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới apxe hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˌeɪpˌiːˌɛksˈiː hˈaːj lˈə2n."
+},
+{
+"id": "ielts-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về ielts rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈiːlts ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "ielts-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về ielts rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈaɪɛlts ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "ielts-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới ielts hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈiːlts hˈaːj lˈə2n."
+},
+{
+"id": "ielts-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới ielts hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈaɪɛlts hˈaːj lˈə2n."
+},
+{
+"id": "arabia-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về arabia rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɚɹˈeɪbiə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "arabia-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về arabia rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɐɹˈeɪbiə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "arabia-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới arabia hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɚɹˈeɪbiə hˈaːj lˈə2n."
+},
+{
+"id": "arabia-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới arabia hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɐɹˈeɪbiə hˈaːj lˈə2n."
+},
+{
+"id": "dahua-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về dahua rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 dˈæhjuːə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "dahua-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về dahua rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 dˈɑːhwɑː ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "dahua-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới dahua hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj dˈæhjuːə hˈaːj lˈə2n."
+},
+{
+"id": "dahua-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới dahua hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj dˈɑːhwɑː hˈaːj lˈə2n."
+},
+{
+"id": "unesco-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về unesco rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ʌnˈɛskoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "unesco-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về unesco rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 juːnˈɛskoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "unesco-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới unesco hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ʌnˈɛskoʊ hˈaːj lˈə2n."
+},
+{
+"id": "unesco-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới unesco hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj juːnˈɛskoʊ hˈaːj lˈə2n."
+},
+{
+"id": "atletico-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về atletico rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈæɾəlɾɪkˌoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "atletico-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về atletico rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ətlˈɛɾɪkˌoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "atletico-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới atletico hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈæɾəlɾɪkˌoʊ hˈaːj lˈə2n."
+},
+{
+"id": "atletico-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới atletico hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ətlˈɛɾɪkˌoʊ hˈaːj lˈə2n."
+},
+{
+"id": "tiki-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về tiki rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 tˈɪki ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "tiki-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về tiki rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 tˈiːkiː ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "tiki-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới tiki hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj tˈɪki hˈaːj lˈə2n."
+},
+{
+"id": "tiki-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới tiki hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj tˈiːkiː hˈaːj lˈə2n."
+},
+{
+"id": "hilal-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về hilal rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 hˈɪləl ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "hilal-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về hilal rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 hɪlˈæl ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "hilal-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới hilal hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj hˈɪləl hˈaːj lˈə2n."
+},
+{
+"id": "hilal-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới hilal hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj hɪlˈæl hˈaːj lˈə2n."
+},
+{
+"id": "posay-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về posay rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 pˈɑːseɪ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "posay-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về posay rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 pəsˈeɪ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "posay-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới posay hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj pˈɑːseɪ hˈaːj lˈə2n."
+},
+{
+"id": "posay-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới posay hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj pəsˈeɪ hˈaːj lˈə2n."
+},
+{
+"id": "easily-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về easily rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈiːzili ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "easily-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về easily rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈiːzɪli ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "easily-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới easily hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈiːzili hˈaːj lˈə2n."
+},
+{
+"id": "easily-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới easily hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈiːzɪli hˈaːj lˈə2n."
+},
+{
+"id": "saroj-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về saroj rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sˈæɹɑːdʒ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "saroj-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về saroj rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sˈæɹoʊdʒ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "saroj-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới saroj hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sˈæɹɑːdʒ hˈaːj lˈə2n."
+},
+{
+"id": "saroj-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới saroj hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sˈæɹoʊdʒ hˈaːj lˈə2n."
+},
+{
+"id": "walorski-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về walorski rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 wælˈɔːɹski ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "walorski-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về walorski rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 wɑːlˈɔːɹski ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "walorski-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới walorski hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj wælˈɔːɹski hˈaːj lˈə2n."
+},
+{
+"id": "walorski-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới walorski hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj wɑːlˈɔːɹski hˈaːj lˈə2n."
+},
+{
+"id": "natri-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về natri rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 nˈætɹi ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "natri-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về natri rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 nˈaː tʃˈi ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "natri-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới natri hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj nˈætɹi hˈaːj lˈə2n."
+},
+{
+"id": "natri-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới natri hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj nˈaː tʃˈi hˈaːj lˈə2n."
+},
+{
+"id": "solskjaer-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về solskjaer rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sˈɑːlskjɛɹ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "solskjaer-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về solskjaer rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sˈoʊlʃɛɹ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "solskjaer-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới solskjaer hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sˈɑːlskjɛɹ hˈaːj lˈə2n."
+},
+{
+"id": "solskjaer-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới solskjaer hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sˈoʊlʃɛɹ hˈaːj lˈə2n."
+},
+{
+"id": "vietjet-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về vietjet rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˌiːətdʒˈɛt ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "vietjet-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về vietjet rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˈiɛ6t̪ dʒˈɛt ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "vietjet-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới vietjet hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˌiːətdʒˈɛt hˈaːj lˈə2n."
+},
+{
+"id": "vietjet-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới vietjet hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˈiɛ6t̪ dʒˈɛt hˈaːj lˈə2n."
+},
+{
+"id": "hyun-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về hyun rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 hˈaɪʌn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "hyun-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về hyun rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 hˈaɪən ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "hyun-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới hyun hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj hˈaɪʌn hˈaːj lˈə2n."
+},
+{
+"id": "hyun-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới hyun hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj hˈaɪən hˈaːj lˈə2n."
+},
+{
+"id": "uefa-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về uefa rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 jˈuːfə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "uefa-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về uefa rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 juːˈeɪfə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "uefa-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới uefa hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj jˈuːfə hˈaːj lˈə2n."
+},
+{
+"id": "uefa-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới uefa hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj juːˈeɪfə hˈaːj lˈə2n."
+},
+{
+"id": "ceramic-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về ceramic rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sᵻɹˈæmɪk ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "ceramic-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về ceramic rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sɚɹˈæmɪk ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "ceramic-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới ceramic hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sᵻɹˈæmɪk hˈaːj lˈə2n."
+},
+{
+"id": "ceramic-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới ceramic hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sɚɹˈæmɪk hˈaːj lˈə2n."
+},
+{
+"id": "evo-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về evo rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈiːvoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "evo-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về evo rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈɛvoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "evo-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới evo hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈiːvoʊ hˈaːj lˈə2n."
+},
+{
+"id": "evo-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới evo hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈɛvoʊ hˈaːj lˈə2n."
+},
+{
+"id": "chibi-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về chibi rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 tʃˈɪbaɪ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "chibi-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về chibi rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 tʃˈiːbi ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "chibi-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới chibi hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj tʃˈɪbaɪ hˈaːj lˈə2n."
+},
+{
+"id": "chibi-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới chibi hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj tʃˈiːbi hˈaːj lˈə2n."
+},
+{
+"id": "ombre-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về ombre rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈɑːmbɚ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "ombre-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về ombre rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈɑːmbɹə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "ombre-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới ombre hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈɑːmbɚ hˈaːj lˈə2n."
+},
+{
+"id": "ombre-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới ombre hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈɑːmbɹə hˈaːj lˈə2n."
+},
+{
+"id": "vietnamobile-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về vietnamobile rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˈiɛɜt̪ nˈaː mˈoʊbəl ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "vietnamobile-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về vietnamobile rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˈiɛ6t̪ nˈaː mˈoʊbɪl ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "vietnamobile-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới vietnamobile hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˈiɛɜt̪ nˈaː mˈoʊbəl hˈaːj lˈə2n."
+},
+{
+"id": "vietnamobile-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới vietnamobile hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˈiɛ6t̪ nˈaː mˈoʊbɪl hˈaːj lˈə2n."
+},
+{
+"id": "shibuya-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về shibuya rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ʃɪbˈuːjə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "shibuya-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về shibuya rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ʃibˈuːjə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "shibuya-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới shibuya hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ʃɪbˈuːjə hˈaːj lˈə2n."
+},
+{
+"id": "shibuya-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới shibuya hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ʃibˈuːjə hˈaːj lˈə2n."
+},
+{
+"id": "rada-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về rada rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɹˈeɪdə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "rada-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về rada rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɹˈɑːdə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "rada-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới rada hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɹˈeɪdə hˈaːj lˈə2n."
+},
+{
+"id": "rada-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới rada hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɹˈɑːdə hˈaːj lˈə2n."
+},
+{
+"id": "acnes-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về acnes rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈæknɪz ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "acnes-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về acnes rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈækniz ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "acnes-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới acnes hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈæknɪz hˈaːj lˈə2n."
+},
+{
+"id": "acnes-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới acnes hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈækniz hˈaːj lˈə2n."
+},
+{
+"id": "vinpearl-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về vinpearl rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˈɪn pˈɜːl ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "vinpearl-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về vinpearl rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˈinpˌɜːl ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "vinpearl-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới vinpearl hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˈɪn pˈɜːl hˈaːj lˈə2n."
+},
+{
+"id": "vinpearl-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới vinpearl hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˈinpˌɜːl hˈaːj lˈə2n."
+},
+{
+"id": "gynoflor-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về gynoflor rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 dʒˈɪnəflɚ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "gynoflor-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về gynoflor rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 dʒˈɪnoʊflɚ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "gynoflor-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới gynoflor hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj dʒˈɪnəflɚ hˈaːj lˈə2n."
+},
+{
+"id": "gynoflor-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới gynoflor hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj dʒˈɪnoʊflɚ hˈaːj lˈə2n."
+},
+{
+"id": "messenger-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về messenger rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mˈɛsɪndʒɚ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "messenger-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về messenger rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mˈɛsəndʒɚ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "messenger-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới messenger hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mˈɛsɪndʒɚ hˈaːj lˈə2n."
+},
+{
+"id": "messenger-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới messenger hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mˈɛsəndʒɚ hˈaːj lˈə2n."
+},
+{
+"id": "vietsub-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về vietsub rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˌiːət sˈʌb ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "vietsub-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về vietsub rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˈiɛ6t̪ sˈʌb ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "vietsub-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới vietsub hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˌiːət sˈʌb hˈaːj lˈə2n."
+},
+{
+"id": "vietsub-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới vietsub hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˈiɛ6t̪ sˈʌb hˈaːj lˈə2n."
+},
+{
+"id": "toshiko-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về toshiko rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 təʃˈɪkoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "toshiko-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về toshiko rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 toʊʃˈiːkoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "toshiko-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới toshiko hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj təʃˈɪkoʊ hˈaːj lˈə2n."
+},
+{
+"id": "toshiko-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới toshiko hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj toʊʃˈiːkoʊ hˈaːj lˈə2n."
+},
+{
+"id": "elise-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về elise rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ᵻlˈiːz ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "elise-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về elise rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 əlˈiːs ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "elise-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới elise hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ᵻlˈiːz hˈaːj lˈə2n."
+},
+{
+"id": "elise-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới elise hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj əlˈiːs hˈaːj lˈə2n."
+},
+{
+"id": "diamond-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về diamond rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 dˈaɪəmənd ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "diamond-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về diamond rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 dˈaɪmənd ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "diamond-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới diamond hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj dˈaɪəmənd hˈaːj lˈə2n."
+},
+{
+"id": "diamond-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới diamond hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj dˈaɪmənd hˈaːj lˈə2n."
+},
+{
+"id": "norwich-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về norwich rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 nˈɔːɹɪtʃ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "norwich-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về norwich rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 nˈɔːɹwɪtʃ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "norwich-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới norwich hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj nˈɔːɹɪtʃ hˈaːj lˈə2n."
+},
+{
+"id": "norwich-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới norwich hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj nˈɔːɹwɪtʃ hˈaːj lˈə2n."
+},
+{
+"id": "saitama-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về saitama rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 seɪtˈɑːmə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "saitama-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về saitama rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sˌɑːɪtˈɑːmə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "saitama-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới saitama hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj seɪtˈɑːmə hˈaːj lˈə2n."
+},
+{
+"id": "saitama-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới saitama hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sˌɑːɪtˈɑːmə hˈaːj lˈə2n."
+},
+{
+"id": "vinmec-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về vinmec rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˈɪnmɛk ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "vinmec-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về vinmec rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˈin mˈɛɜc ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "vinmec-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới vinmec hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˈɪnmɛk hˈaːj lˈə2n."
+},
+{
+"id": "vinmec-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới vinmec hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˈin mˈɛɜc hˈaːj lˈə2n."
+},
+{
+"id": "effaclar-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về effaclar rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɪfˈæklɚ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "effaclar-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về effaclar rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈɛfəklɚ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "effaclar-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới effaclar hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɪfˈæklɚ hˈaːj lˈə2n."
+},
+{
+"id": "effaclar-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới effaclar hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈɛfəklɚ hˈaːj lˈə2n."
+},
+{
+"id": "kazuya-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về kazuya rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kæzˈuːjə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "kazuya-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về kazuya rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kɑːzˈuːjə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "kazuya-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới kazuya hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kæzˈuːjə hˈaːj lˈə2n."
+},
+{
+"id": "kazuya-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới kazuya hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kɑːzˈuːjə hˈaːj lˈə2n."
+},
+{
+"id": "wang-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về wang rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 wˈæŋɡ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "wang-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về wang rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 wˈæŋ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "wang-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới wang hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj wˈæŋɡ hˈaːj lˈə2n."
+},
+{
+"id": "wang-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới wang hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj wˈæŋ hˈaːj lˈə2n."
+},
+{
+"id": "yeah-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về yeah rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 jˈɛh ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "yeah-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về yeah rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 jˈæ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "yeah-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới yeah hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj jˈɛh hˈaːj lˈə2n."
+},
+{
+"id": "yeah-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới yeah hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj jˈæ hˈaːj lˈə2n."
+},
+{
+"id": "coronavirus-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về coronavirus rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kˈɔːɹənˌævaɪɹəs ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "coronavirus-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về coronavirus rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kɚɹˈoʊnəvˌaɪɹəs ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "coronavirus-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới coronavirus hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kˈɔːɹənˌævaɪɹəs hˈaːj lˈə2n."
+},
+{
+"id": "coronavirus-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới coronavirus hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kɚɹˈoʊnəvˌaɪɹəs hˈaːj lˈə2n."
+},
+{
+"id": "dreamland-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về dreamland rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 dɹˈiːmlənd ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "dreamland-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về dreamland rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 dɹˈiːmlænd ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "dreamland-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới dreamland hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj dɹˈiːmlənd hˈaːj lˈə2n."
+},
+{
+"id": "dreamland-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới dreamland hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj dɹˈiːmlænd hˈaːj lˈə2n."
+},
+{
+"id": "tajikistan-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về tajikistan rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 tˌædʒɪkɪstˈæn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "tajikistan-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về tajikistan rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 tɑːdʒˈiːkɪstˌæn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "tajikistan-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới tajikistan hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj tˌædʒɪkɪstˈæn hˈaːj lˈə2n."
+},
+{
+"id": "tajikistan-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới tajikistan hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj tɑːdʒˈiːkɪstˌæn hˈaːj lˈə2n."
+},
+{
+"id": "micrô-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về micrô rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mˈaɪkɹoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "micrô-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về micrô rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mˈi kˈəː2 ɹˈo ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "micrô-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới micrô hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mˈaɪkɹoʊ hˈaːj lˈə2n."
+},
+{
+"id": "micrô-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới micrô hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mˈi kˈəː2 ɹˈo hˈaːj lˈə2n."
+},
+{
+"id": "mido-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về mido rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mˈaɪdoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "mido-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về mido rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mˈiːdoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "mido-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới mido hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mˈaɪdoʊ hˈaːj lˈə2n."
+},
+{
+"id": "mido-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới mido hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mˈiːdoʊ hˈaːj lˈə2n."
+},
+{
+"id": "varane-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về varane rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˈæɹən ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "varane-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về varane rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vəɹˈɑːn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "varane-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới varane hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˈæɹən hˈaːj lˈə2n."
+},
+{
+"id": "varane-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới varane hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vəɹˈɑːn hˈaːj lˈə2n."
+},
+{
+"id": "hecta-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về hecta rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 hˈɛktə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "hecta-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về hecta rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 hˈɛɜc t̪ˈaː ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "hecta-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới hecta hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj hˈɛktə hˈaːj lˈə2n."
+},
+{
+"id": "hecta-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới hecta hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj hˈɛɜc t̪ˈaː hˈaːj lˈə2n."
+},
+{
+"id": "vega-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về vega rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˈiːɡə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "vega-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về vega rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˈeɪɡə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "vega-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới vega hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˈiːɡə hˈaːj lˈə2n."
+},
+{
+"id": "vega-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới vega hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˈeɪɡə hˈaːj lˈə2n."
+},
+{
+"id": "elon-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về elon rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ᵻlˈɑːn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "elon-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về elon rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈiːlɑːn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "elon-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới elon hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ᵻlˈɑːn hˈaːj lˈə2n."
+},
+{
+"id": "elon-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới elon hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈiːlɑːn hˈaːj lˈə2n."
+},
+{
+"id": "heineken-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về heineken rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 hˈaɪnɛkən ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "heineken-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về heineken rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 hˈaɪnəkən ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "heineken-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới heineken hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj hˈaɪnɛkən hˈaːj lˈə2n."
+},
+{
+"id": "heineken-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới heineken hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj hˈaɪnəkən hˈaːj lˈə2n."
+},
+{
+"id": "siro-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về siro rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sˈaɪɹoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "siro-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về siro rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sˈiːɹoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "siro-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới siro hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sˈaɪɹoʊ hˈaːj lˈə2n."
+},
+{
+"id": "siro-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới siro hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sˈiːɹoʊ hˈaːj lˈə2n."
+},
+{
+"id": "garena-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về garena rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɡˈæɹɛnə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "garena-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về garena rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɡɚɹˈiːnə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "garena-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới garena hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɡˈæɹɛnə hˈaːj lˈə2n."
+},
+{
+"id": "garena-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới garena hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɡɚɹˈiːnə hˈaːj lˈə2n."
+},
+{
+"id": "oppa-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về oppa rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈɑːpə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "oppa-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về oppa rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈoʊpə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "oppa-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới oppa hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈɑːpə hˈaːj lˈə2n."
+},
+{
+"id": "oppa-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới oppa hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈoʊpə hˈaːj lˈə2n."
+},
+{
+"id": "macau-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về macau rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mˈækaʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "macau-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về macau rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mɐkˈaʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "macau-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới macau hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mˈækaʊ hˈaːj lˈə2n."
+},
+{
+"id": "macau-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới macau hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mɐkˈaʊ hˈaːj lˈə2n."
+},
+{
+"id": "vinamilk-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về vinamilk rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˈɪnɐmˌɪlk ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "vinamilk-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về vinamilk rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˈiːnə mˈɪlk ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "vinamilk-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới vinamilk hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˈɪnɐmˌɪlk hˈaːj lˈə2n."
+},
+{
+"id": "vinamilk-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới vinamilk hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˈiːnə mˈɪlk hˈaːj lˈə2n."
+},
+{
+"id": "tevinter-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về tevinter rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 tˈɛvɪntɚ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "tevinter-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về tevinter rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 tˈɛv ɪntˈɜː ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "tevinter-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới tevinter hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj tˈɛvɪntɚ hˈaːj lˈə2n."
+},
+{
+"id": "tevinter-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới tevinter hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj tˈɛv ɪntˈɜː hˈaːj lˈə2n."
+},
+{
+"id": "diego-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về diego rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 dɪˈeɪɡoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "diego-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về diego rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 diːˈeɪɡoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "diego-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới diego hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj dɪˈeɪɡoʊ hˈaːj lˈə2n."
+},
+{
+"id": "diego-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới diego hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj diːˈeɪɡoʊ hˈaːj lˈə2n."
+},
+{
+"id": "seung-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về seung rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sjˈuːŋ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "seung-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về seung rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sˈuːŋ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "seung-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới seung hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sjˈuːŋ hˈaːj lˈə2n."
+},
+{
+"id": "seung-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới seung hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sˈuːŋ hˈaːj lˈə2n."
+},
+{
+"id": "docomo-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về docomo rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 dəkˈoʊmoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "docomo-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về docomo rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 doʊkˈoʊmoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "docomo-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới docomo hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj dəkˈoʊmoʊ hˈaːj lˈə2n."
+},
+{
+"id": "docomo-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới docomo hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj doʊkˈoʊmoʊ hˈaːj lˈə2n."
+},
+{
+"id": "afghanistan-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về afghanistan rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 æfɡˈænɪstˌæn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "afghanistan-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về afghanistan rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɐfɡˈænɪstˌæn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "afghanistan-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới afghanistan hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj æfɡˈænɪstˌæn hˈaːj lˈə2n."
+},
+{
+"id": "afghanistan-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới afghanistan hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɐfɡˈænɪstˌæn hˈaːj lˈə2n."
+},
+{
+"id": "gascogne-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về gascogne rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɡˈæskɑːɡni ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "gascogne-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về gascogne rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɡˈæskˌɑːn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "gascogne-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới gascogne hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɡˈæskɑːɡni hˈaːj lˈə2n."
+},
+{
+"id": "gascogne-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới gascogne hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɡˈæskˌɑːn hˈaːj lˈə2n."
+},
+{
+"id": "telecom-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về telecom rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 tˈɛlᵻkˌɑːm ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "telecom-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về telecom rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 tˈɛləkɑːm ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "telecom-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới telecom hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj tˈɛlᵻkˌɑːm hˈaːj lˈə2n."
+},
+{
+"id": "telecom-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới telecom hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj tˈɛləkɑːm hˈaːj lˈə2n."
+},
+{
+"id": "antonio-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về antonio rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 æntˈoʊnɪˌoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "antonio-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về antonio rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɐntˈoʊniːoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "antonio-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới antonio hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj æntˈoʊnɪˌoʊ hˈaːj lˈə2n."
+},
+{
+"id": "antonio-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới antonio hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɐntˈoʊniːoʊ hˈaːj lˈə2n."
+},
+{
+"id": "shyam-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về shyam rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ʃˈaɪæm ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "shyam-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về shyam rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ʃˈaɪəm ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "shyam-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới shyam hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ʃˈaɪæm hˈaːj lˈə2n."
+},
+{
+"id": "shyam-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới shyam hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ʃˈaɪəm hˈaːj lˈə2n."
+},
+{
+"id": "himalaya-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về himalaya rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 hˌɪməlˈeɪə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "himalaya-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về himalaya rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 hˌɪmɐlˈaɪə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "himalaya-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới himalaya hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj hˌɪməlˈeɪə hˈaːj lˈə2n."
+},
+{
+"id": "himalaya-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới himalaya hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj hˌɪmɐlˈaɪə hˈaːj lˈə2n."
+},
+{
+"id": "soros-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về soros rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sˈɔːɹoʊz ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "soros-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về soros rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sˈɔːɹoʊs ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "soros-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới soros hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sˈɔːɹoʊz hˈaːj lˈə2n."
+},
+{
+"id": "soros-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới soros hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sˈɔːɹoʊs hˈaːj lˈə2n."
+},
+{
+"id": "saigon-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về saigon rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 saɪɡˈɑːn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "saigon-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về saigon rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sˈaː2j ɣˈɔ2n ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "saigon-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới saigon hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj saɪɡˈɑːn hˈaːj lˈə2n."
+},
+{
+"id": "saigon-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới saigon hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sˈaː2j ɣˈɔ2n hˈaːj lˈə2n."
+},
+{
+"id": "category-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về category rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kˈæɾɪɡɚɹi ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "category-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về category rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kˈæɾəɡˌɔːɹi ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "category-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới category hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kˈæɾɪɡɚɹi hˈaːj lˈə2n."
+},
+{
+"id": "category-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới category hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kˈæɾəɡˌɔːɹi hˈaːj lˈə2n."
+},
+{
+"id": "realme-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về realme rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɹˈɛlmi ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "realme-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về realme rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɹˈiːəlmi ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "realme-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới realme hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɹˈɛlmi hˈaːj lˈə2n."
+},
+{
+"id": "realme-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới realme hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɹˈiːəlmi hˈaːj lˈə2n."
+},
+{
+"id": "coc-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về coc rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kˈɔɜk ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "coc-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về coc rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kˈoɜk ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "coc-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới coc hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kˈɔɜk hˈaːj lˈə2n."
+},
+{
+"id": "coc-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới coc hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kˈoɜk hˈaːj lˈə2n."
+},
+{
+"id": "cacbon-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về cacbon rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kˈækbən ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "cacbon-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về cacbon rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kˌaːɜc bˈɔn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "cacbon-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới cacbon hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kˈækbən hˈaːj lˈə2n."
+},
+{
+"id": "cacbon-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới cacbon hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kˌaːɜc bˈɔn hˈaːj lˈə2n."
+},
+{
+"id": "uruguay-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về uruguay rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 jˈʊɹɹuːɡwˌaɪ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "uruguay-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về uruguay rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 jˈʊɹɹəɡwˌaɪ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "uruguay-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới uruguay hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj jˈʊɹɹuːɡwˌaɪ hˈaːj lˈə2n."
+},
+{
+"id": "uruguay-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới uruguay hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj jˈʊɹɹəɡwˌaɪ hˈaːj lˈə2n."
+},
+{
+"id": "akemi-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về akemi rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈeɪkmi ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "akemi-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về akemi rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɑːkˈɛmi ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "akemi-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới akemi hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈeɪkmi hˈaːj lˈə2n."
+},
+{
+"id": "akemi-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới akemi hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɑːkˈɛmi hˈaːj lˈə2n."
+},
+{
+"id": "hoc-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về hoc rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 hˈɑːk ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "hoc-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về hoc rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 hˈɔ6k ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "hoc-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới hoc hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj hˈɑːk hˈaːj lˈə2n."
+},
+{
+"id": "hoc-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới hoc hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj hˈɔ6k hˈaːj lˈə2n."
+},
+{
+"id": "ngoc-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về ngoc rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ŋˈoɜk ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "ngoc-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về ngoc rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ŋˈɔ6k ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "ngoc-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới ngoc hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ŋˈoɜk hˈaːj lˈə2n."
+},
+{
+"id": "ngoc-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới ngoc hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ŋˈɔ6k hˈaːj lˈə2n."
+},
+{
+"id": "mafia-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về mafia rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mˈæfiə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "mafia-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về mafia rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mˈɑːfiə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "mafia-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới mafia hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mˈæfiə hˈaːj lˈə2n."
+},
+{
+"id": "mafia-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới mafia hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mˈɑːfiə hˈaːj lˈə2n."
+},
+{
+"id": "putin-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về putin rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 pjˈuːtɪn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "putin-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về putin rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 pˈuːɾɪn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "putin-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới putin hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj pjˈuːtɪn hˈaːj lˈə2n."
+},
+{
+"id": "putin-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới putin hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj pˈuːɾɪn hˈaːj lˈə2n."
+},
+{
+"id": "ares-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về ares rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈɛɹiːz ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "ares-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về ares rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈɑːɹz ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "ares-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới ares hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈɛɹiːz hˈaːj lˈə2n."
+},
+{
+"id": "ares-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới ares hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈɑːɹz hˈaːj lˈə2n."
+},
+{
+"id": "bitum-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về bitum rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 bˈaɪɾəm ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "bitum-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về bitum rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 bɪtˈuːm ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "bitum-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới bitum hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj bˈaɪɾəm hˈaːj lˈə2n."
+},
+{
+"id": "bitum-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới bitum hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj bɪtˈuːm hˈaːj lˈə2n."
+},
+{
+"id": "mien-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về mien rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mˈiɛn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "mien-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về mien rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mˈiɛ5n ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "mien-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới mien hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mˈiɛn hˈaːj lˈə2n."
+},
+{
+"id": "mien-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới mien hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mˈiɛ5n hˈaːj lˈə2n."
+},
+{
+"id": "coventry-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về coventry rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kˈɑːvɛntɹi ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "coventry-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về coventry rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kˈʌvəntɹi ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "coventry-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới coventry hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kˈɑːvɛntɹi hˈaːj lˈə2n."
+},
+{
+"id": "coventry-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới coventry hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kˈʌvəntɹi hˈaːj lˈə2n."
+},
+{
+"id": "inglis-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về inglis rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɪŋɡlˈaɪz ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "inglis-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về inglis rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈɪŋɡlɪs ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "inglis-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới inglis hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɪŋɡlˈaɪz hˈaːj lˈə2n."
+},
+{
+"id": "inglis-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới inglis hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈɪŋɡlɪs hˈaːj lˈə2n."
+},
+{
+"id": "virut-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về virut rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˈɜːɹʌt ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "virut-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về virut rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˈi ɹˈuɜt̪ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "virut-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới virut hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˈɜːɹʌt hˈaːj lˈə2n."
+},
+{
+"id": "virut-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới virut hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˈi ɹˈuɜt̪ hˈaːj lˈə2n."
+},
+{
+"id": "viêt-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về viêt rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˈi ˈetˈe ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "viêt-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về viêt rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˈiɛɜt̪ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "viêt-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới viêt hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˈi ˈetˈe hˈaːj lˈə2n."
+},
+{
+"id": "viêt-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới viêt hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˈiɛɜt̪ hˈaːj lˈə2n."
+},
+{
+"id": "bodhi-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về bodhi rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 bˈɑːdhaɪ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "bodhi-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về bodhi rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 bˈoʊdi ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "bodhi-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới bodhi hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj bˈɑːdhaɪ hˈaːj lˈə2n."
+},
+{
+"id": "bodhi-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới bodhi hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj bˈoʊdi hˈaːj lˈə2n."
+},
+{
+"id": "palace-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về palace rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 pˈælɪs ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "palace-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về palace rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 pˈæləs ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "palace-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới palace hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj pˈælɪs hˈaːj lˈə2n."
+},
+{
+"id": "palace-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới palace hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj pˈæləs hˈaːj lˈə2n."
+},
+{
+"id": "vieira-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về vieira rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 viːˈiəɹə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "vieira-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về vieira rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 viːˈɛɹə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "vieira-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới vieira hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj viːˈiəɹə hˈaːj lˈə2n."
+},
+{
+"id": "vieira-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới vieira hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj viːˈɛɹə hˈaːj lˈə2n."
+},
+{
+"id": "đầ-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về đầ rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 đầ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "đầ-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về đầ rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɗˈeầ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "đầ-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới đầ hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj đầ hˈaːj lˈə2n."
+},
+{
+"id": "đầ-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới đầ hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɗˈeầ hˈaːj lˈə2n."
+},
+{
+"id": "oliu-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về oliu rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈoʊlɪˌuː ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "oliu-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về oliu rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈoʊliuː ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "oliu-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới oliu hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈoʊlɪˌuː hˈaːj lˈə2n."
+},
+{
+"id": "oliu-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới oliu hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈoʊliuː hˈaːj lˈə2n."
+},
+{
+"id": "stochastic-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về stochastic rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 stətʃˈæstɪk ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "stochastic-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về stochastic rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 stoʊkˈæstɪk ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "stochastic-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới stochastic hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj stətʃˈæstɪk hˈaːj lˈə2n."
+},
+{
+"id": "stochastic-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới stochastic hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj stoʊkˈæstɪk hˈaːj lˈə2n."
+},
+{
+"id": "ya-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về ya rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 jɐ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "ya-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về ya rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 jˈɑː ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "ya-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới ya hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj jɐ hˈaːj lˈə2n."
+},
+{
+"id": "ya-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới ya hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj jˈɑː hˈaːj lˈə2n."
+},
+{
+"id": "popovic-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về popovic rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 pəpˈɑːvɪk ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "popovic-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về popovic rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 pˈɑːpəvɪk ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "popovic-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới popovic hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj pəpˈɑːvɪk hˈaːj lˈə2n."
+},
+{
+"id": "popovic-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới popovic hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj pˈɑːpəvɪk hˈaːj lˈə2n."
+},
+{
+"id": "zaloqq-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về zaloqq rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 zˈɑːloʊ kjˈuːkjˈuː ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "zaloqq-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về zaloqq rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 zˈiː ɐlˈoʊ kjˈuːkjˈuː ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "zaloqq-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới zaloqq hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj zˈɑːloʊ kjˈuːkjˈuː hˈaːj lˈə2n."
+},
+{
+"id": "zaloqq-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới zaloqq hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj zˈiː ɐlˈoʊ kjˈuːkjˈuː hˈaːj lˈə2n."
+},
+{
+"id": "konishi-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về konishi rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kənˈiːʃi ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "konishi-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về konishi rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 koʊnˈiːʃi ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "konishi-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới konishi hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kənˈiːʃi hˈaːj lˈə2n."
+},
+{
+"id": "konishi-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới konishi hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj koʊnˈiːʃi hˈaːj lˈə2n."
+},
+{
+"id": "tac-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về tac rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 tˈæk ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "tac-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về tac rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 t̪ˈaːɜc ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "tac-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới tac hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj tˈæk hˈaːj lˈə2n."
+},
+{
+"id": "tac-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới tac hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj t̪ˈaːɜc hˈaːj lˈə2n."
+},
+{
+"id": "hormon-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về hormon rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 hˈɔːɹmən ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "hormon-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về hormon rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 hˈɔːɹmoʊn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "hormon-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới hormon hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj hˈɔːɹmən hˈaːj lˈə2n."
+},
+{
+"id": "hormon-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới hormon hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj hˈɔːɹmoʊn hˈaːj lˈə2n."
+},
+{
+"id": "subreddit-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về subreddit rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sˈʌbɹɪdˌɪt ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "subreddit-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về subreddit rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sˈʌbɹˌɛdɪt ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "subreddit-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới subreddit hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sˈʌbɹɪdˌɪt hˈaːj lˈə2n."
+},
+{
+"id": "subreddit-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới subreddit hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sˈʌbɹˌɛdɪt hˈaːj lˈə2n."
+},
+{
+"id": "tuchel-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về tuchel rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 tˈʌtʃəl ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "tuchel-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về tuchel rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 tˈuːkəl ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "tuchel-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới tuchel hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj tˈʌtʃəl hˈaːj lˈə2n."
+},
+{
+"id": "tuchel-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới tuchel hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj tˈuːkəl hˈaːj lˈə2n."
+},
+{
+"id": "chao-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về chao rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kˈeɪoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "chao-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về chao rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 tʃˈaːw ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "chao-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới chao hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kˈeɪoʊ hˈaːj lˈə2n."
+},
+{
+"id": "chao-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới chao hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj tʃˈaːw hˈaːj lˈə2n."
+},
+{
+"id": "senegal-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về senegal rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sˈɛnɛɡəl ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "senegal-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về senegal rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sˌɛnəɡˈɔːl ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "senegal-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới senegal hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sˈɛnɛɡəl hˈaːj lˈə2n."
+},
+{
+"id": "senegal-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới senegal hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sˌɛnəɡˈɔːl hˈaːj lˈə2n."
+},
+{
+"id": "tnhì-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về tnhì rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 tˈe ɲˈi2 ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "tnhì-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về tnhì rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 t̪ˈe ɲˈi2 ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "tnhì-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới tnhì hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj tˈe ɲˈi2 hˈaːj lˈə2n."
+},
+{
+"id": "tnhì-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới tnhì hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj t̪ˈe ɲˈi2 hˈaːj lˈə2n."
+},
+{
+"id": "pham-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về pham rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 fˈaːm ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "pham-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về pham rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 fˈaː6m ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "pham-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới pham hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj fˈaːm hˈaːj lˈə2n."
+},
+{
+"id": "pham-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới pham hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj fˈaː6m hˈaːj lˈə2n."
+},
+{
+"id": "cac-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về cac rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kˈæk ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "cac-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về cac rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kˌaːɜc ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "cac-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới cac hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kˈæk hˈaːj lˈə2n."
+},
+{
+"id": "cac-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới cac hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kˌaːɜc hˈaːj lˈə2n."
+},
+{
+"id": "soha-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về soha rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sˈoʊhə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "soha-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về soha rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sˈɔ hˈaː ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "soha-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới soha hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sˈoʊhə hˈaːj lˈə2n."
+},
+{
+"id": "soha-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới soha hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sˈɔ hˈaː hˈaːj lˈə2n."
+},
+{
+"id": "cyếu-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về cyếu rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sˈaɪ ˈeɜˈu ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "cyếu-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về cyếu rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kˈiɛɜw ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "cyếu-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới cyếu hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sˈaɪ ˈeɜˈu hˈaːj lˈə2n."
+},
+{
+"id": "cyếu-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới cyếu hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kˈiɛɜw hˈaːj lˈə2n."
+},
+{
+"id": "rodrigo-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về rodrigo rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɹˈɑːdɹɪɡˌoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "rodrigo-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về rodrigo rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɹədɹˈiːɡoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "rodrigo-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới rodrigo hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɹˈɑːdɹɪɡˌoʊ hˈaːj lˈə2n."
+},
+{
+"id": "rodrigo-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới rodrigo hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɹədɹˈiːɡoʊ hˈaːj lˈə2n."
+},
+{
+"id": "don-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về don rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 zˈɔn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "don-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về don rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 dˈɑːn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "don-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới don hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj zˈɔn hˈaːj lˈə2n."
+},
+{
+"id": "don-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới don hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj dˈɑːn hˈaːj lˈə2n."
+},
+{
+"id": "hien-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về hien rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 hˈiɛn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "hien-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về hien rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 hˈiɛ6n ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "hien-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới hien hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj hˈiɛn hˈaːj lˈə2n."
+},
+{
+"id": "hien-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới hien hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj hˈiɛ6n hˈaːj lˈə2n."
+},
+{
+"id": "chizuru-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về chizuru rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 tʃˈɪzjʊɹɹˌuː ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "chizuru-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về chizuru rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 tʃizˈʊɹuː ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "chizuru-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới chizuru hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj tʃˈɪzjʊɹɹˌuː hˈaːj lˈə2n."
+},
+{
+"id": "chizuru-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới chizuru hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj tʃizˈʊɹuː hˈaːj lˈə2n."
+},
+{
+"id": "dau-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về dau rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 zˈaw ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "dau-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về dau rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɗˈə2w ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "dau-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới dau hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj zˈaw hˈaːj lˈə2n."
+},
+{
+"id": "dau-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới dau hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɗˈə2w hˈaːj lˈə2n."
+},
+{
+"id": "lazada-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về lazada rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 læzˈɑːdə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "lazada-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về lazada rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ləzˈɑːdə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "lazada-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới lazada hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj læzˈɑːdə hˈaːj lˈə2n."
+},
+{
+"id": "lazada-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới lazada hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ləzˈɑːdə hˈaːj lˈə2n."
+},
+{
+"id": "sua-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về sua rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sˈuə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "sua-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về sua rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sˈyə4 ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "sua-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới sua hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sˈuə hˈaːj lˈə2n."
+},
+{
+"id": "sua-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới sua hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sˈyə4 hˈaːj lˈə2n."
+},
+{
+"id": "saas-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về saas rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sˈɑːz ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "saas-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về saas rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 sˈɑːs ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "saas-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới saas hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sˈɑːz hˈaːj lˈə2n."
+},
+{
+"id": "saas-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới saas hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj sˈɑːs hˈaːj lˈə2n."
+},
+{
+"id": "longbien-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về longbien rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 lˈɔŋbiən ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "longbien-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về longbien rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 lˈɔŋ bˈiɛɜn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "longbien-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới longbien hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj lˈɔŋbiən hˈaːj lˈə2n."
+},
+{
+"id": "longbien-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới longbien hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj lˈɔŋ bˈiɛɜn hˈaːj lˈə2n."
+},
+{
+"id": "enrico-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về enrico rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɛnɹˈɪkoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "enrico-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về enrico rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ɛnɹˈiːkoʊ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "enrico-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới enrico hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɛnɹˈɪkoʊ hˈaːj lˈə2n."
+},
+{
+"id": "enrico-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới enrico hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ɛnɹˈiːkoʊ hˈaːj lˈə2n."
+},
+{
+"id": "berlin-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về berlin rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 bɜːlˈɪn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "berlin-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về berlin rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 bɚlˈɪn ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "berlin-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới berlin hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj bɜːlˈɪn hˈaːj lˈə2n."
+},
+{
+"id": "berlin-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới berlin hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj bɚlˈɪn hˈaːj lˈə2n."
+},
+{
+"id": "margaret-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về margaret rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mˈɑːɹɡɹət ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "margaret-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về margaret rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mˈɑːɹɡɚɹɪt ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "margaret-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới margaret hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mˈɑːɹɡɹət hˈaːj lˈə2n."
+},
+{
+"id": "margaret-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới margaret hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mˈɑːɹɡɚɹɪt hˈaːj lˈə2n."
+},
+{
+"id": "phuket-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về phuket rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 fjˈuːkɪt ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "phuket-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về phuket rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 puːkˈɛt ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "phuket-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới phuket hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj fjˈuːkɪt hˈaːj lˈə2n."
+},
+{
+"id": "phuket-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới phuket hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj puːkˈɛt hˈaːj lˈə2n."
+},
+{
+"id": "vinfast-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về vinfast rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˈɪnfæst ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "vinfast-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về vinfast rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 vˈin fˈaːɜt̪ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "vinfast-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới vinfast hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˈɪnfæst hˈaːj lˈə2n."
+},
+{
+"id": "vinfast-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới vinfast hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj vˈin fˈaːɜt̪ hˈaːj lˈə2n."
+},
+{
+"id": "kuczynski-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về kuczynski rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kʌkzˈɪnski ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "kuczynski-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về kuczynski rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kətʃˈɪnski ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "kuczynski-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới kuczynski hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kʌkzˈɪnski hˈaːj lˈə2n."
+},
+{
+"id": "kuczynski-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới kuczynski hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kətʃˈɪnski hˈaːj lˈə2n."
+},
+{
+"id": "makita-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về makita rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mækˈiːɾə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "makita-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về makita rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 mɐkˈiːɾə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "makita-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới makita hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mækˈiːɾə hˈaːj lˈə2n."
+},
+{
+"id": "makita-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới makita hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj mɐkˈiːɾə hˈaːj lˈə2n."
+},
+{
+"id": "crom-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về crom rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kɹˈɑːm ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "crom-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về crom rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 kˈəː2 ɹˈom ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "crom-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới crom hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kɹˈɑːm hˈaːj lˈə2n."
+},
+{
+"id": "crom-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới crom hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj kˈəː2 ɹˈom hˈaːj lˈə2n."
+},
+{
+"id": "peterthomasroth-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về peterthomasroth rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 pᵻtˈɜːθoʊmˌɑːsɹuːθ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "peterthomasroth-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về peterthomasroth rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 pᵻtˈɜːθoʊmˌɑːsɹˌoʊθ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "peterthomasroth-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới peterthomasroth hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj pᵻtˈɜːθoʊmˌɑːsɹuːθ hˈaːj lˈə2n."
+},
+{
+"id": "peterthomasroth-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới peterthomasroth hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj pᵻtˈɜːθoʊmˌɑːsɹˌoʊθ hˈaːj lˈə2n."
+},
+{
+"id": "aima-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về aima rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈeɪmə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "aima-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về aima rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 ˈaɪmə ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "aima-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới aima hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈeɪmə hˈaːj lˈə2n."
+},
+{
+"id": "aima-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới aima hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj ˈaɪmə hˈaːj lˈə2n."
+},
+{
+"id": "berluti-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về berluti rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 bɜːlˈuːɾi ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "berluti-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về berluti rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 bɚlˈuːtˌɪ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "berluti-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới berluti hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj bɜːlˈuːɾi hˈaːj lˈə2n."
+},
+{
+"id": "berluti-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới berluti hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj bɚlˈuːtˌɪ hˈaːj lˈə2n."
+},
+{
+"id": "thấ-0-cu",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về thấ rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 tˈehˈaɜtấ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "thấ-0-moi",
+"lang": "vi",
+"text": "Hôm qua tôi nghe nói về thấ rất nhiều.",
+"ph": "hˈom kwˈaː t̪ˈoj ŋˈɛ nˈɔɜj vˌe2 t̪ˈehˈaːɜt̪ấ ɹˈəɜt̪ ɲˈiɛ2w."
+},
+{
+"id": "thấ-1-cu",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới thấ hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj tˈehˈaɜtấ hˈaːj lˈə2n."
+},
+{
+"id": "thấ-1-moi",
+"lang": "vi",
+"text": "Trong cuộc họp, anh nhắc tới thấ hai lần.",
+"ph": "tʃˈɔŋ kˈuə6c hˈɔ6p, ˈe-ɲ ɲˈaɜc t̪ˌəːɜj t̪ˈehˈaːɜt̪ấ hˈaːj lˈə2n."
+}
+]

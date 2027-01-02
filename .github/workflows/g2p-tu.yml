@@ -1,0 +1,25 @@
+name: g2p-tu
+on:
+  push:
+    branches: [claude/project-thread-50vgpu]
+    paths: [probe/g2p/tu.json, .github/workflows/g2p-tu.yml]
+permissions: {contents: read}
+jobs:
+  tu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy: {fail-fast: false, matrix: {shard: [0, 1, 2, 3, 4, 5, 6, 7]}}
+    env: {CGO_ENABLED: 0, GOEXPERIMENT: simd, GOAMD64: v3}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with: {go-version-file: go.mod, cache: false}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.12"}
+      - run: |
+          python -m pip install -q sherpa-onnx==2.0.4 numpy
+          mkdir -p /tmp/out /tmp/models; cd /tmp/models
+          curl -fsSL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-zipformer-vi-2025-04-20.tar.bz2 | tar xj
+      - run: go run ./cmd/vieneu download 2>&1 | tail -3
+      - run: SHARD=${{ matrix.shard }}/8 PROBE_TU=/tmp/out go test . -run TestProbeTu -v -count=1 -timeout 25m | tail -5; ls /tmp/out | wc -l
+      - run: python probe/g2p/asr_tu.py /tmp/out /tmp/models

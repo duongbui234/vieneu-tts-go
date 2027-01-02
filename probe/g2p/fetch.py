@@ -9,11 +9,9 @@ from concurrent.futures import ThreadPoolExecutor
 API = "https://datasets-server.huggingface.co/"
 SETS = [
     # name, dataset, config, split, rows to take, column, longest text kept of a row
-    ("web", "HuggingFaceFW/fineweb-2", "vie_Latn", "train", 3200, "text", 6000),
-    ("wiki", "wikimedia/wikipedia", "20231101.vi", "train", 2400, "text", 4000),
-    ("law", "undertheseanlp/UTS_VLC", "2026", None, 60, "content", 20000),
+    ("web", "HuggingFaceFW/fineweb-2", "vie_Latn", "train", 3000, "text", 6000),
 ]
-random.seed(20270102)
+random.seed(20270104)
 END = 0  # when to stop asking
 
 
@@ -37,7 +35,7 @@ def main(out):
     with open(out, "w", encoding="utf-8") as f:
         for name, dataset, config, split, want, column, longest in SETS:
             global END
-            END = time.time() + 200
+            END = time.time() + 420
             began = time.time()
             splits = get("splits", dataset=dataset)
             mine = [s for s in splits["splits"] if s["config"] == config] if splits else []
@@ -51,7 +49,7 @@ def main(out):
             columns = [c["name"] for c in first["features"]]
             if column not in columns:
                 column = next(c for c in columns if c in ("text", "content", "markdown"))
-            size = 50
+            size = 25
             starts = [random.randrange(0, max(1, total - size)) for _ in range(want // size)]
             with ThreadPoolExecutor(4) as pool:
                 pages = list(pool.map(lambda o: get("rows", dataset=dataset, config=config, split=split, offset=o, length=size), starts))

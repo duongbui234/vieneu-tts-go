@@ -1,7 +1,7 @@
 vieneu-tts-go
 Bản chuyển sang Go không chính thức của VieNeu-TTS.
 
-Dự án này dựa trên hoặc tham khảo các dự án sau. Model và từ điển được tải từ
+Dự án này dựa trên hoặc tham khảo các dự án sau. Model và các giọng được tải từ
 nguồn gốc lúc dùng, không nằm trong repo.
 
 1. VieNeu-TTS (Apache License 2.0)
@@ -28,8 +28,9 @@ nguồn gốc lúc dùng, không nằm trong repo.
 
 3. sea-g2p (Apache License 2.0)
    https://github.com/pnnbao97/sea-g2p
-   Chuẩn hoá văn bản, chuyển chữ thành âm và từ điển sea_g2p.bin. internal/g2p
-   là bản viết lại bằng Go theo mã gốc v0.13.1. Bảng cách đọc
+   Chuẩn hoá văn bản và chuyển chữ thành âm. internal/g2p
+   là bản viết lại bằng Go theo mã gốc v0.13.1. Từ điển sea_g2p.bin không đi kèm;
+   ai muốn dùng thì tự tải. Bảng cách đọc
    thương hiệu internal/g2p/data/vi_brands.tsv lấy từ mã gốc này, thêm các dòng
    tự viết ở cuối; 33 từ trong en_top_words.txt cũng là từ dự án này thêm vào danh sách của
    họ. Trong internal/g2p/testdata có các câu lấy từ test của dự án này và khoảng
@@ -135,3 +136,9 @@ nguồn gốc lúc dùng, không nằm trong repo.
     THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
     (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
     OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+10. FineWeb-2 (Open Data Commons Attribution License, ODC-By 1.0)
+   https://github.com/huggingface/fineweb-2
+   internal/g2p/data/vi_dropped_accents.txt: những từ tiếng Việt hay bị gõ thiếu dấu,
+   mỗi từ với dấu gặp nhiều nhất, đếm trên một mẫu văn bản tiếng Việt của bộ dữ liệu
+   này rồi sửa tay. Không chép câu nào.

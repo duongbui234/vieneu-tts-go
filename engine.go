@@ -103,7 +103,7 @@ func Open(ctx context.Context, opts Options) (*Engine, error) {
 		return e.text.Close()
 	})
 
-	// The dictionary takes as long as the model.
+	// The dictionary takes its time too.
 	var textErr error
 	done := make(chan struct{})
 	go func() {

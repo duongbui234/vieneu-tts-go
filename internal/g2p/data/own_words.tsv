@@ -1,0 +1,810 @@
+# Words that CMUdict lacks, or has with another sound than they need here, one per line:
+# the word, its language, and how it is read. Vietnamese words are written in syllables, and
+# English ones in the alphabet of the model (see package pronounce).
+a'pieu	en	ɐpjˈuː
+abc	en	ˌeɪbˌiːsˈiː
+abdul	en	ˈɑːbduːl
+abs	en	ˈæbz
+ac	en	ˌeɪsˈiː
+acao	en	ɐkˈaʊ
+acb	en	ˌeɪsˌiːbˈiː
+acc	en	ˈæk
+accent	en	ˈæksɛnt
+adn	en	ˌeɪdˌiːˈɛn
+adsense	en	ˈædsɛns
+advantech	en	ɐdvˈæntɛk
+afc	en	ˌeɪˌɛfsˈiː
+aff	en	ˌeɪˌɛfˈɛf
+afp	en	ˌeɪˌɛfpˈiː
+ahhh	en	ˈɑː
+airbnb	en	ˌɛɹbiːˌɛnbˈiː
+akemi	en	ɑːkˈeɪmi
+alibaba	en	ˌælɪbˈɑːbə
+aliexpress	en	ˌælɪɛkspɹˈɛs
+allopurinol	en	ˌæləpjˈʊɹɹɪnˌɑːl
+alo	en	ɐlˈoʊ
+alt	en	ˈɔlt
+altcoin	en	ˈɔltkˌɔɪn
+am	en	æm
+amd	en	ˌeɪˌɛmdˈiː
+amg	en	ˌeɪˌɛmdʒˈiː
+amin	en	ˈæmɪn
+amoled	en	ˈæmoʊlˌɛd
+amoniac	vi	a mô ni ác
+an	en	æn
+ancelotti	en	ˌænsəlˈɑːɾi
+and	en	ænd
+anime	en	ˈænɪmˌeɪ
+antofagasta	en	ˌæntəfəɡˈɑːstə
+any	en	ˌɛni
+aoki	en	ɑːˈoʊki
+ap	en	ˌeɪpˈiː
+api	en	ˌeɪpˌiːˈaɪ
+apk	en	ˌeɪpˌiːkˈeɪ
+appstore	en	ˈæpstˌɔːɹ
+apxe	vi	áp xe
+arduino	en	ˌɑːɹdwˈiːnoʊ
+are	en	ɑːɹ
+ares	en	ˈɛɹiːz
+arteta	en	ɑːɹtˈɛɾə
+as	en	æz
+asean	en	ˈæsiən
+asiad	vi	a si át
+asiana	en	ˌeɪʒiˈænə
+astm	en	ˌeɪˌɛstˌiːˈɛm
+asus	en	eɪsˈuːs
+at	en	æt
+atf	en	ˌeɪtˌiːˈɛf
+atletico	en	ətlˈɛɾɪkˌoʊ
+atm	en	ˌeɪtˌiːˈɛm
+atp	en	ˌeɪtˌiːpˈiː
+aubameyang	en	ˌoʊbəmjˈæŋ
+audi	en	ˈaʊdi
+autocad	en	ˈɔːɾoʊkˌæd
+auvergne	en	oʊvˈɛɹnjə
+aux	en	ˈɔːks
+av	en	ˌeɪvˈiː
+axetic	vi	a xê tích
+axit	vi	a xít
+axít	vi	a xít
+baccarat	en	bˌækəɹˈɑː
+backlink	en	bˈæklɪŋk
+barcode	en	bˈɑːɹkoʊd
+bass	en	bˈeɪs
+batlle	en	bˈætjeɪ
+bazo	vi	ba dơ
+because	en	bɪkˈʌz
+been	en	bˌɪn
+benfica	en	bɛnfˈiːkə
+benzema	en	bˈɛnzəmˌɑː
+bernabeu	en	bˌɜːnəbˈeɪuː
+besiktas	en	bɛʃˈɪktɑːʃ
+biang	en	bjˈæŋ
+biathlon	en	baɪˈæθlən
+binance	en	bˈaɪnæns
+binhduong	vi	bình dương
+bio	en	bˈaɪoʊ
+biodiesel	en	bˌaɪoʊdˈiːzəl
+biogas	en	bˌaɪoʊɡˈæs
+biontech	en	bˈaɪɑːntˌɛk
+bitmoji	en	bɪtmˈoʊdʒi
+blackpink	en	blˈækpɪŋk
+bluezone	en	blˈuːzoʊn
+bmi	en	bˌiːˌɛmˈaɪ
+boateng	en	bˈoʊətˌɛŋ
+borussia	en	bɔːɹˈʊsiə
+bot	en	bˈɑːt
+bourgogne	en	bʊɹɡˈoʊnjə
+bournemouth	en	bˈɔːɹnməθ
+brom	vi	bờ rôm
+brulee	en	bɹuːlˈeɪ
+bruyne	en	bɹˈɔɪnə
+brôm	vi	bờ rôm
+bundesliga	en	bˈʊndəslˌiːɡə
+burberry	en	bˈɜːbɛɹi
+busan	en	buːsˈɑːn
+but	en	bˌʌt
+byd	en	bˌiːwaɪdˈiː
+bytedance	en	bˈaɪtdæns
+cacbon	vi	các bon
+cacbonat	vi	các bo nát
+cae	en	kˈeɪ
+cafe	en	kæfˈeɪ
+café	en	kæfˈeɪ
+campuchia	en	kæmpˈuːtʃiə
+camtasia	en	kæmtˈeɪʒə
+cantho	vi	cần thơ
+canxi	vi	can xi
+carousel	en	kˌæɹəsˈɛl
+casemiro	en	kˌæzəmˈiəɹoʊ
+casino	en	kəsˈiːnoʊ
+cavani	en	kəvˈɑːni
+ccleaner	en	sˌiːklˈiːnɚ
+cdma	en	sˌiːdˌiːˌɛmˈeɪ
+cech	en	tʃˈɛk
+celta	en	sˈɛltə
+centimet	vi	xen ti mét
+ceo	en	sˌiːˌiːˈoʊ
+ceramic	en	sᵻɹˈæmɪk
+cerave	en	sˈɛɹəvˌeɪ
+cfo	en	sˌiːˌɛfˈoʊ
+chatgpt	en	tʃˌætdʒˌiːpˌiːtˈiː
+chelsea	en	tʃˈɛlsiː
+cheol	en	tʃˈʌl
+choco	en	tʃˈoʊkoʊ
+cholinesterase	en	kˌoʊlɪnˈɛstɚɹˌeɪs
+chronograph	en	kɹˈɑːnəɡɹˌæf
+chronometer	en	kɹənˈɑːmɪɾɚ
+château	en	ʃætˈoʊ
+cia	en	sˌiːˌaɪˈeɪ
+cif	en	sˌiːˌaɪˈɛf
+clo	en	klˈɔ
+clorua	vi	cờ lo rua
+cloudify	en	klˈaʊdɪfˌaɪ
+coinbase	en	kˈɔɪnbeɪs
+collagen	en	kˈɑːlədʒən
+condotel	en	kˈɑːndoʊtˌɛl
+conte	en	kˈɔnteɪ
+convert	en	kənvˈɜːt
+coolmax	en	kˈuːlmæks
+corona	en	kɔːɹˈoʊnə
+coronavirus	en	kɔːɹˈoʊnəvˌaɪɹəs
+corticoid	en	kˈɔːɹɾɪkˌɔɪd
+cosplay	en	kˈɑːsplˌeɪ
+courbet	en	kʊɹbˈeɪ
+coutinho	en	kuːtˈiːnjoʊ
+cov	en	kˈɑːv
+coventry	en	kˈɑːvɛntɹi
+covid	en	kˈoʊvɪd
+cpa	en	sˌiːpˌiːˈeɪ
+cpanel	en	sˈiːpænəl
+cpi	en	sˌiːpˌiːˈaɪ
+cpu	en	sˌiːpˌiːjˈuː
+creatine	en	kɹˈiːətˌiːn
+cristiano	en	kɹˌɪstɪˈɑːnoʊ
+crom	en	kɹˈɔm
+cryptocurrency	en	kɹˈɪptoʊkˌɜːɹənsi
+crôm	vi	cờ rôm
+ctrader	en	sˈiːtɹˌeɪdɚ
+ctrl	en	kəntɹˈoʊl
+curcumin	en	kˈɜːkjuːmˌɪn
+cyclone	en	sˈaɪkloʊn
+dahua	en	dˈɑːhwɑː
+dalat	vi	đà lạt
+danang	vi	đà nẵng
+ddos	en	dˈiːdɑːs
+de	en	də
+decal	en	dˈiːkæl
+defi	en	dˈiːfaɪ
+defragmenter	en	dˌiːfɹˈæɡmɛntɚ
+delphine	en	dɛlfˈiːn
+depay	en	dəpˈaɪ
+deportivo	en	dˌeɪpɔːɹtˈiːvoʊ
+detoxic	en	diːtˈɑːksɪk
+dha	en	dˌiːˌeɪtʃˈeɪ
+dijk	en	dˈaɪk
+diy	en	dˌiːˌaɪwˈaɪ
+djokovic	en	dʒˈoʊkəvˌɪtʃ
+dmitriy	en	dᵻmˈiːtɹi
+dna	en	dˌiːˌɛnˈeɪ
+docx	en	dˈɑːks
+dogecoin	en	dˈoʊdʒkɔɪn
+donetsk	en	dənjˈɛtsk
+dongnai	vi	đồng nai
+doraemon	en	dˌɔːɹɑːˈɛmɑːn
+dordogne	en	dɔːɹdˈoʊnjə
+dortmund	en	dˈɔːɹtmʊnd
+dos	en	dˈɑːs
+dota	en	dˈoʊɾə
+dpi	en	dˌiːpˌiːˈaɪ
+dr	en	dˈɑːktɚ
+drogba	en	dɹˈɑːɡbə
+ducati	en	duːkˈɑːɾi
+durex	en	dˈʊɹɹɛks
+dwin	en	dˈiːwɪn
+dybala	en	dɪbˈɑːlə
+ea	vi	ê a
+ebook	en	ˈiːbʊk
+ecopark	en	ˈiːkoʊpˌɑːɹk
+eduard	en	ˈɛduːˌɑːɹd
+eintracht	en	ˈaɪntɹɑːkt
+ekip	en	ɛkˈiːp
+el	en	ˌɛl
+electrolux	en	ɪlˈɛktɹəlˌʌks
+elon	en	ˈiːlɑːn
+email	en	ˈiːmeɪl
+emails	en	ˈiːmeɪlz
+emirates	en	ˈɛmɪɹəts
+enzym	en	ˈɛnzaɪm
+eps	en	ˌiːpˌiːˈɛs
+erdogan	en	ˈɛɹdəwˌɑːn
+eset	en	ˈiːsɛt
+espn	en	ˌiːˌɛspˌiːˈɛn
+esport	en	ˈiːspɔːɹt
+etanol	vi	ê ta non
+etc	en	ɛtsˈɛɾɚɹə
+eth	en	ˌiːtˌiːˈeɪtʃ
+ethereum	en	ɪθˈiəɹiəm
+eu	en	ˌiːjˈuː
+eur	en	jˈʊɹɹoʊ
+euro	en	jˈʊɹɹoʊ
+euroking	en	jˈʊɹɹoʊkˌɪŋ
+euronews	en	jˈʊɹɹoʊnˌuːz
+euros	en	jˈʊɹɹoʊz
+eurostyle	en	jˈʊɹɹoʊstˌaɪl
+eurozone	en	jˈʊɹɹoʊzˌoʊn
+eva	en	ˈiːvə
+evergrande	en	ˈɛvɚɡɹˌænd
+evn	en	ˌiːvˌiːˈɛn
+exe	en	ˌɛksˈiː
+exynos	en	ˈɛksɪnˌoʊs
+fabet	en	fˈæbɛt
+fanpage	en	fˈænpeɪdʒ
+fbi	en	ˌɛfbˌiːˈaɪ
+fda	en	ˌɛfdˌiːˈeɪ
+fdi	en	ˌɛfdˌiːˈaɪ
+fe	en	fˈɛ
+fifa	en	fˈiːfə
+finance	en	fˈaɪnæns
+fintech	en	fˈɪntɛk
+fiorentina	en	fɪˌɔːɹəntˈiːnə
+firefox	en	fˈaɪɚfˌɑːks
+firewall	en	fˈaɪɚwˌɔːl
+flamengo	en	fləmˈɛŋɡoʊ
+flappy	en	flˈæpi
+fob	en	ˌɛfˌoʊbˈiː
+folate	en	fˈoʊleɪt
+for	en	fɔːɹ
+fortuner	en	fˈɔːɹtʃuːnɚ
+franz	en	fɹˈænts
+freedos	en	fɹˈiːdɑːs
+from	en	fɹʌm
+fujifilm	en	fˈuːdʒifˌɪlm
+fulham	en	fˈʊləm
+gala	en	ɡˈɑːlə
+gangnam	en	ɡˈɑːŋnɑːm
+gara	en	ɡˈɑːɹɹə
+garena	en	ɡɚɹˈiːnə
+geforce	en	dʒˈiːfɔːɹs
+genshin	en	ɡˈɛnʃɪn
+ghz	en	ɡˈɪɡəhˌɜːts
+gif	en	ɡˈɪf
+gifs	en	ɡˈɪfs
+gigabit	en	ɡˈɪɡəbˌɪt
+girona	en	ʒɪɹˈoʊnə
+giroud	en	ʒɪɹˈuː
+github	en	ɡˈɪthʌb
+gitlab	en	ɡˈɪtlæb
+gla	en	ɡlˈɑː
+glucozo	vi	gờ lu cô dơ
+glucozơ	vi	gờ lu cô dơ
+glutathione	en	ɡlˌuːɾəθˈaɪoʊn
+gmo	en	dʒˌiːˌɛmˈoʊ
+gohan	en	ɡˈoʊhɑːn
+goku	en	ɡˈoʊkuː
+golang	en	ɡˈoʊlæŋ
+goyang	en	ɡˈoʊjɑːŋ
+gpu	en	dʒˌiːpˌiːjˈuː
+gta	en	dʒˌiːtˌiːˈeɪ
+guardiola	en	ɡwˌɑːɹdɪˈoʊlə
+guetta	en	ɡˈɛɾə
+guillaume	en	ɡiːjˈoʊm
+gustave	en	ɡuːstˈɑːv
+haccp	en	hˈæsəp
+had	en	hˌæd
+hagl	en	ˌeɪtʃˌeɪdʒˌiːˈɛl
+haha	en	hɑːhˈɑː
+haiphong	vi	hải phòng
+halong	vi	hạ long
+hanoi	vi	hà nội
+hasan	en	hˈɑːsɑːn
+havertz	en	hˈɑːvɚts
+hbo	en	ˌeɪtʃbˌiːˈoʊ
+hdi	en	ˌeɪtʃdˌiːˈaɪ
+hdmi	en	ˌeɪtʃdˌiːˌɛmˈaɪ
+hdpe	en	ˌeɪtʃdˌiːpˌiːˈiː
+he	en	hiː
+he'd	en	hiːd
+he's	en	hiːz
+hecta	vi	héc ta
+hehe	en	hˈeɪheɪ
+heineken	en	hˈaɪnɛkən
+her	en	hɜː
+hermes	en	hˈɜːmiːz
+hidro	vi	hi đờ rô
+hidroxit	vi	hi đờ rô xít
+highgate	en	hˈaɪɡeɪt
+hikvision	en	hˈɪkvɪʒən
+him	en	hˌɪm
+hiphop	en	hˈɪphɑːp
+hiv	en	ˌeɪtʃˌaɪvˈiː
+hiđroxit	vi	hi đờ rô xít
+hiđrô	vi	hi đờ rô
+hmm	en	həm
+hold'em	en	hˈoʊldəm
+homestay	en	hˈoʊmsteɪ
+hongkong	en	hˈɑːŋkˌɑːŋ
+hormon	en	hˈɔːɹmoʊn
+hotspur	en	hˈɑːtspɜː
+hpe	en	ˌeɪtʃpˌiːˈiː
+huawei	en	hwˈɑːweɪ
+hublot	en	uːblˈoʊ
+huyndai	en	hjˈʌndeɪ
+hyaluronic	en	hˌaɪəlʊɹˈɑːnɪk
+hydroxyl	en	haɪdɹˈɑːksɪl
+hyundai	en	hjˈuːndaɪ
+hz	en	hˈɜːts
+i'd	en	aɪd
+i'll	en	aɪl
+i'm	en	aɪm
+i've	en	aɪv
+ibet	en	ˈaɪbɛt
+ibm	en	ˌaɪbˌiːˈɛm
+ibrahimovic	en	ˌiːbɹəhˈiːməvˌɪtʃ
+icu	en	ˌaɪsˌiːjˈuː
+id	en	ˌaɪdˈiː
+idevice	en	ˈaɪdᵻvˌaɪs
+idrive	en	ˈaɪdɹaɪv
+ielts	en	ˈaɪˌɛlts
+if	en	ɪf
+imac	en	ˈaɪmæk
+imei	en	ˌaɪˌɛmˌiːˈaɪ
+implant	en	ˈɪmplænt
+implants	en	ˈɪmplænts
+in	en	ˈɪn
+incense	en	ˈɪnsɛns
+iniesta	en	ˌɪnɪˈɛstə
+innisfree	en	ˈɪnɪsfɹˌiː
+innova	en	ɪnˈoʊvə
+inox	en	ɪnˈɑːks
+instacart	en	ˈɪnstəkˌɑːɹt
+intel	en	ˈɪntɛl
+into	en	ˌɪntʊ
+ioc	en	ˌaɪˌoʊsˈiː
+ion	en	ˈaɪɑːn
+ions	en	ˈaɪɑːnz
+ios	en	ˌaɪˌoʊˈɛs
+iot	vi	i ốt
+ip	en	ˌaɪpˈiː
+ipc	en	ˌaɪpˌiːsˈiː
+ipo	en	ˌaɪpˌiːˈoʊ
+ipx	en	ˌaɪpˌiːˈɛks
+iq	en	ˌaɪkjˈuː
+irobot	en	ˈaɪɹoʊbɑːt
+is	en	ɪz
+isekai	en	ˈiːsəkˌaɪ
+iso	en	ˈaɪsoʊ
+it	en	ɪt
+it's	en	ɪts
+its	en	ɪts
+iupac	en	jˈuːpæk
+iwin	en	ˈaɪwɪn
+jadon	en	dʒˈeɪdən
+jav	en	dʒˈæv
+jeon	en	dʒˈʌn
+jetstar	en	dʒˈɛtstɑːɹ
+jorginho	en	ʒɔːɹʒˈiːnjoʊ
+josé	en	hoʊzˈeɪ
+jotun	en	jˈoʊtən
+jpeg	en	dʒˈeɪpɛɡ
+jungkook	en	dʒˈʊŋkʊk
+juventus	en	juːvˈɛntəs
+kali	vi	ka li
+kamala	en	kˈɑːmələ
+kangen	en	kˈæŋɡən
+kangnam	en	kˈɑːŋnɑːm
+kante	en	kɑːntˈeɪ
+karnataka	en	kɑːɹnˈɑːɾəkə
+kazuya	en	kæzˈuːjə
+kerr	en	kˈɛɹ
+ketamine	en	kˈɛɾəmˌiːn
+kilomet	vi	ki lô mét
+kimura	en	kɪmˈʊɹɹə
+kpi	en	kˌeɪpˌiːˈaɪ
+kpop	en	kˈeɪpˈɑːp
+krông	vi	cờ rông
+ktnn	en	kˌeɪtˌiːˌɛnˈɛn
+kubernetes	en	kˌuːbɚnˈɛɾiːz
+kuiper	en	kˈaɪpɚ
+kute	en	kjˈuːt
+laren	en	lˈæɹən
+las	en	lˌɑːs
+latinh	vi	la tinh
+lavabo	en	lævˈɑːboʊ
+lazada	en	lɐzˈɑːdə
+lazio	en	lˈɑːtsioʊ
+le	en	lə
+leucine	en	lˈuːsiːn
+leverkusen	en	lˈeɪvɚkˌuːzən
+lewandowski	en	lˌɛvəndˈɔfski
+lipid	en	lˈɪpɪd
+livescore	en	lˈaɪvskɔːɹ
+livestream	en	lˈaɪvstɹiːm
+livestreaming	en	lˈaɪvstɹˌiːmɪŋ
+logitech	en	lˈɑːdʒɪtˌɛk
+lol	en	lˈɑːl
+lombardia	en	lˌɑːmbɑːɹdˈiːə
+los	en	lˌɑːs
+loto	en	lˈoʊɾoʊ
+lotteria	en	lˌɑːɾɚɹˈiːə
+louboutin	en	lˈuːbuːtˌæn
+louis	en	lˈuːi
+ltd	en	lˈɪmɪɾᵻd
+macchiato	en	mˌɑːkiˈɑːɾoʊ
+macos	en	mˌækˌoʊˈɛs
+macron	en	mækɹˈɔn
+maduro	en	mədˈʊɹɹoʊ
+mafia	en	mˈæfiə
+mainz	en	mˈaɪnts
+malmo	en	mˈælmoʊ
+marcelo	en	mɑːɹsˈɛloʊ
+mariupol	en	mˌɑːɹiˈuːpəl
+marketplace	en	mˈɑːɹkɪtplˌeɪs
+marseille	en	mɑːɹsˈeɪ
+martin	en	mˈɑːɹtɪn
+maximin	en	mˈæksɪmˌɪn
+mba	en	ˌɛmbˌiːˈeɪ
+mbappe	en	əmbˈæpeɪ
+megapixel	en	mˈɛɡəpˌɪksəl
+melodia	en	mɛlˈoʊdiə
+mercedes	en	mɚsˈeɪdiːz
+messi	en	mˈɛsi
+meta	en	mˈɛɾə
+metan	vi	mê tan
+metaverse	en	mˈɛɾəvˌɜːs
+methionine	en	mɛθˈaɪənˌiːn
+mhz	en	mˈɛɡəhˌɜːts
+mic	en	mˈaɪk
+micellar	en	maɪsˈɛlɚ
+micelle	en	maɪsˈɛl
+microservice	en	mˈaɪkɹoʊsˌɜːvᵻs
+micrô	vi	mi cờ rô
+middlesbrough	en	mˈɪdəlzbɹə
+milan	en	mɪlˈæn
+mililit	vi	mi li lít
+mililít	vi	mi li lít
+milimet	vi	mi li mét
+minecraft	en	mˈaɪnkɹæft
+miui	en	mˌiːjuːˈaɪ
+miyako	en	mɪjˈɑːkoʊ
+mkhitaryan	en	mˌɪkɪtˈɑːɹiən
+mmorpg	en	ˌɛmˌɛmˌoʊˌɑːɹpˌiːdʒˈiː
+mobi	en	mˈoʊbi
+mobifone	en	mˈoʊbifˌoʊn
+mod	en	mˈɑːd
+modric	en	mˈɑːdɹɪtʃ
+mods	en	mˈɑːdz
+mojang	en	moʊjˈæŋ
+mojito	en	moʊhˈiːɾoʊ
+momo	en	mˈoʊmoʊ
+moses	en	mˈoʊzᵻz
+motogp	en	mˌoʊɾoʊdʒˌiːpˈiː
+mourinho	en	mʊɹˈiːnjoʊ
+mozilla	en	məzˈɪlə
+mpos	en	ˈɛmpɑːs
+mr	en	mˈɪstɚ
+mri	en	ˌɛmˌɑːɹɹˈaɪ
+msi	en	ˌɛmˌɛsˈaɪ
+muay	en	mˈuːaɪ
+mytv	en	mˌaɪtˌiːvˈiː
+nano	en	nˈænoʊ
+nanomet	vi	na nô mét
+nanomét	vi	na nô mét
+naoto	en	naʊˈoʊɾoʊ
+napoli	en	nˈɑːpəli
+naruto	en	nɑːɹˈuːɾoʊ
+natri	vi	na tri
+naxít	vi	na xít
+nba	en	ˌɛnbˌiːˈeɪ
+neymar	en	neɪmˈɑːɹ
+nghean	vi	nghệ an
+nginx	en	ˌɛndʒɪnˈɛks
+nhatrang	vi	nha trang
+nhk	en	ˌɛnˌeɪtʃkˈeɪ
+niacinamide	en	nˌaɪəsˈɪnəmˌaɪd
+nilon	vi	ni lông
+nissan	en	niːsˈæn
+nitrat	vi	ni trát
+nitric	vi	ni trích
+nivea	en	nˈɪviə
+nobita	en	noʊbˈiːɾə
+norepinephrine	en	nˌɔːɹɛpᵻnˈɛfɹɪn
+norwich	en	nˈɔːɹɪdʒ
+npk	en	ˌɛnpˌiːkˈeɪ
+nueva	en	nwˈeɪvə
+nvidia	en	ɛnvˈɪdiə
+nylon	vi	ni lông
+nyse	en	ˌɛnwˌaɪˌɛsˈiː
+ocb	en	ˌoʊsˌiːbˈiː
+of	en	ʌv
+ohhh	en	ˈoʊ
+ok	en	ˌoʊkˈeɪ
+oke	en	oʊkˈeɪ
+oled	en	ˈoʊlɛd
+omega	en	oʊmˈeɪɡə
+on	en	ˈɔn
+one	en	wˌʌn
+onedrive	en	wˈʌndɹaɪv
+online	en	ˈɑːnlaɪn
+openai	en	ˌoʊpənˌeɪˈaɪ
+oppo	en	ˈɑːpoʊ
+or	en	ɔːɹ
+os	en	ˌoʊˈɛs
+otaku	en	oʊtˈɑːkuː
+otp	en	ˌoʊtˌiːpˈiː
+ott	en	ˌoʊtˌiːtˈiː
+our	en	ˌaʊɚ
+overwatch	en	ˈoʊvɚwˌɑːtʃ
+oxi	vi	ô xi
+oxit	vi	ô xít
+oxy	vi	ô xy
+ozil	en	ˈoʊzɪl
+pagcor	en	pˈæɡkɔːɹ
+panadol	en	pˈænədˌɑːl
+paracetamol	en	pˌæɹəsˈiːɾəmˌɑːl
+paypal	en	pˈeɪpæl
+pcie	en	pˌiːsˌiːˌaɪˈiː
+per	en	pɜː
+perfect	en	pˈɜːfɪkt
+perfume	en	pˈɜːfjuːm
+persie	en	pˈɜːsi
+petit	en	pətˈiː
+pewdiepie	en	pjˈuːdipˌaɪ
+philippe	en	fɪlˈiːp
+phnom	en	pnˈɑːm
+phospholipase	en	fˌɑːsfoʊlˈaɪpeɪs
+photpho	vi	phốt pho
+phuket	en	puːkˈɛt
+phuquoc	vi	phú quốc
+pikachu	en	pˈiːkətʃˌuː
+pinterest	en	pˈɪntɚɹɪst
+pirlo	en	pˈɪɹloʊ
+platinum	en	plˈætɪnəm
+podcast	en	pˈɑːdkæst
+pogba	en	pˈɑːɡbə
+pokemon	en	pˈoʊkeɪmˌɑːn
+polime	vi	pô li me
+polycarbonate	en	pˌɑːlikˈɑːɹbənˌeɪt
+polyphenol	en	pˌɑːlɪfˈiːnɑːl
+postgres	en	pˈoʊstɡɹɛs
+postgresql	en	pˈoʊstɡɹɛskjˌuːˈɛl
+powerbank	en	pˈaʊɚbˌæŋk
+prednisolone	en	pɹɛdnˈɪsəlˌoʊn
+prôtêin	vi	pờ rô tê in
+prôtôn	vi	pờ rô tôn
+psy	en	sˈaɪ
+pubg	en	pˈʌbdʒi
+pytorch	en	pˈaɪtɔːɹtʃ
+quangnam	vi	quảng nam
+quangninh	vi	quảng ninh
+quaresma	en	kwɚɹˈɛzmə
+radeon	en	ɹˈeɪdiˌɑːn
+rakuten	en	ɹˈækuːtˌɛn
+ramsdale	en	ɹˈæmzdeɪl
+rashford	en	ɹˈæʃfɚd
+raul	en	ɹaʊˈuːl
+read	en	ɹˈiːd
+realme	en	ɹˈiːəlmi
+record	en	ɹˈɛkɚd
+records	en	ɹˈɛkɚdz
+redmi	en	ɹˈɛdmi
+resize	en	ɹiːsˈaɪz
+retinol	en	ɹˈɛtɪnˌɑːl
+rihanna	en	ɹiˈɑːnə
+rmit	en	ˌɑːɹˌɛmˌaɪtˈiː
+rna	en	ˌɑːɹɹˌɛnˈeɪ
+roblox	en	ɹˈoʊblɑːks
+robusta	en	ɹoʊbˈʌstə
+rodríguez	en	ɹɑːdɹˈiːɡɛz
+rohingya	en	ɹoʊhˈɪŋjə
+ronaldinho	en	ɹˌoʊnəldˈiːnjoʊ
+ros	en	ɹˈɑːs
+rsi	en	ˌɑːɹɹˌɛsˈaɪ
+ryu	en	ɹjˈuː
+saccarozo	vi	xa ca rô dơ
+saccarozơ	vi	xa ca rô dơ
+saigon	vi	sài gòn
+saitama	en	sˈaɪtɑːmə
+salah	en	sˈɑːlə
+salicylic	en	sˌælɪsˈɪlɪk
+saone	en	sˈoʊn
+sashimi	en	sˈɑːʃɪmi
+sassuolo	en	sɑːswˈoʊloʊ
+saudi	en	sˈaʊdi
+savills	en	sˈævɪlz
+selen	en	sˈɛlən
+seo	en	ˌɛsˌiːˈoʊ
+serie	en	sˈɛɹiə
+serum	en	sˈɪɹəm
+sevilla	en	səvˈiːjə
+shakhtar	en	ʃˈɑːktɑːɹ
+she	en	ʃiː
+she'd	en	ʃiːd
+she's	en	ʃiːz
+shopee	en	ʃˈɑːpi
+shophouse	en	ʃˈɑːphaʊs
+shopify	en	ʃˈɑːpɪfˌaɪ
+showroom	en	ʃˈoʊɹuːm
+signup	en	sˈaɪnʌp
+sikkim	en	sˈɪkɪm
+simeone	en	sˌɪmiˈoʊni
+singapore	en	sˈɪŋɡəpˌoːɹ
+siri	en	sˈiəɹi
+sitemap	en	sˈaɪtmæp
+skincare	en	skˈɪnkɛɹ
+slna	en	ˌɛsˌɛlˌɛnˈeɪ
+smartwatch	en	smˈɑːɹtwɑːtʃ
+sme	en	ˌɛsˌɛmˈiː
+snes	en	snˈɛs
+soldado	en	soʊldˈɑːdoʊ
+solidworks	en	sˈɑːlɪdwˌɜːks
+solskjaer	en	sˈoʊlʃɛɹ
+some	en	sˌʌm
+songoku	en	sˌɔŋɡoʊkˈuː
+sonát	vi	xô nát
+sos	en	ˌɛsˌoʊˈɛs
+southampton	en	saʊθˈæmptən
+spotify	en	spˈɑːɾᵻfˌaɪ
+ssi	en	ˌɛsˌɛsˈaɪ
+st	en	sˈeɪnt
+startup	en	stˈɑːɹɾʌp
+startups	en	stˈɑːɹɾʌps
+suarez	en	swˈɑːɹɛz
+suisse	en	swˈiːs
+sumire	en	suːmˈɪɹeɪ
+sunfat	vi	sun phát
+sunfuric	vi	xun phu rích
+sunscreen	en	sˈʌnskɹiːn
+supertech	en	sˈuːpɚtˌɛk
+suv	en	ˌɛsjˌuːvˈiː
+swansea	en	swˈɑːnzi
+taekwondo	en	tˌaɪkwˈɑːndoʊ
+tampines	en	tˈæmpɪnˌiːz
+taobao	en	tˈaʊbaʊ
+taskbar	en	tˈæskbɑːɹ
+techcare	en	tˈɛkkɛɹ
+telecom	en	tˈɛlɪkˌɑːm
+tempura	en	tɛmpˈʊɹə
+tencent	en	tˈɛnsɛnt
+thalassemia	en	θˌæləsˈiːmiə
+than	en	ðɐn
+thanhhoa	vi	thanh hóa
+the	en	ðə
+their	en	ðɛɹ
+them	en	ðˌɛm
+they	en	ðeɪ
+they'd	en	ðeɪd
+they'll	en	ðeɪl
+they're	en	ðeɪɚ
+they've	en	ðeɪv
+thibaut	en	tiːbˈoʊ
+thirty	en	θˈɜːɾi
+tik	en	tˈɪk
+tiktok	en	tˈɪktɑːk
+titan	en	tˈaɪtən
+tivi	en	tˈiːvi
+tno	en	tˌiːˌɛnˈoʊ
+to	en	tuː
+toefl	en	tˈoʊfəl
+toeic	en	tˈoʊɪk
+tok	en	tˈɑːk
+tomsk	en	tˈɑːmsk
+toriyama	en	tˌɔːɹɪjˈɑːmə
+tottenham	en	tˈɑːtənəm
+touchpad	en	tˈʌtʃpæd
+tpo	en	tˌiːpˌiːˈoʊ
+trackpad	en	tɹˈækpæd
+transfer	en	tɹˈænsfɜː
+trello	en	tɹˈɛloʊ
+tricare	en	tɹˈaɪkɛɹ
+trichoderma	en	tɹˌɪkoʊdˈɜːmə
+tuchel	en	tˈuːkəl
+typescript	en	tˈaɪpskɹɪpt
+uae	en	jˌuːˌeɪˈiː
+ubud	en	uːbˈuːd
+ubuntu	en	uːbˈʊntuː
+udinese	en	ˌuːdɪnˈeɪzeɪ
+uefa	en	juːˈeɪfə
+ufo	en	jˌuːˌɛfˈoʊ
+uid	en	jˌuːˌaɪdˈiː
+uk	en	jˌuːkˈeɪ
+ukraina	en	juːkɹˈeɪnə
+une	en	jˈuːn
+unicode	en	jˈuːnɪkˌoʊd
+unikey	en	jˈuːnɪkˌiː
+uniswap	en	jˈuːnɪswˌɑːp
+update	en	ˈʌpdeɪt
+url	en	jˌuːˌɑːɹɹˈɛl
+uruguay	en	jˈʊɹɹəɡwˌaɪ
+us	en	ˌʌs
+usa	en	jˌuːˌɛsˈeɪ
+usb	en	jˌuːˌɛsbˈiː
+usd	en	jˌuːˌɛsdˈiː
+usdt	en	jˌuːˌɛsdˌiːtˈiː
+uss	en	jˌuːˌɛsˈɛs
+utc	en	jˌuːtˌiːsˈiː
+utd	en	juːnˈaɪɾᵻd
+uv	en	jˌuːvˈiː
+ux	en	jˌuːˈɛks
+valladolid	en	vˌælədəlˈiːd
+varane	en	vəɹˈɑːn
+varese	en	vɑːɹˈeɪzeɪ
+varus	en	vˈɛɹəs
+vba	en	vˌiːbˌiːˈeɪ
+veneer	en	vɛnˈɪɹ
+vertu	en	vˈɜːtuː
+vga	en	vˌiːdʒˌiːˈeɪ
+vidal	en	viːdˈɑːl
+vientiane	en	vjˌɛntiˈɑːn
+villarreal	en	vˌiːjɑːɹɹeɪˈɑːl
+vinai	en	vˌinˌeɪˈaɪ
+vinbus	en	vˈinbˌʌs
+vincom	vi	vin com
+vinfast	vi	vin phát
+vingroup	en	vˈinɡɹˌuːp
+vinhomes	en	vˈinhˌoʊmz
+vinmart	en	vˈinmˌɑːɹt
+vinmec	vi	vin méc
+vinpearl	en	vˈinpˌɜːl
+vinschool	en	vˈinskˌuːl
+vinsmart	en	vˈinsmˌɑːɹt
+vinuni	en	vˈinjˌuːni
+vios	vi	vi ốt
+vip	en	vˈɪp
+vips	en	vˈɪps
+virut	vi	vi rút
+vita	en	vˈiːɾə
+vlog	en	vlˈɑːɡ
+volkswagen	en	vˈoʊlkswˌæɡən
+vs	en	vˈɜːsəs
+vungtau	vi	vũng tàu
+wannacry	en	wˈɑːnəkɹˌaɪ
+was	en	wʌz
+waze	en	wˈeɪz
+we	en	wiː
+we'd	en	wiːd
+we'll	en	wiːl
+we're	en	wɪɹ
+we've	en	wiːv
+webapp	en	wˈɛbæp
+webcam	en	wˈɛbkæm
+webgame	en	wˈɛbɡeɪm
+weibo	en	wˈeɪboʊ
+wenger	en	vˈɛŋɚ
+were	en	wɜː
+wework	en	wˈiːwɜːk
+what	en	wˌʌt
+whatsapp	en	wˈʌtsæp
+when	en	wˌɛn
+wijnaldum	en	vaɪnˈɑːldəm
+wikipedia	en	wˌɪkipˈiːdiə
+with	en	wɪð
+wordpress	en	wˈɜːdpɹɛs
+wto	en	dˌʌbəljˌuːtˌiːˈoʊ
+wá	vi	quá
+xauusd	en	ˌɛksˌeɪjˌuːjˌuːˌɛsdˈiː
+xavi	en	ʃˈɑːvi
+xenlulozo	vi	xen lu lô dơ
+xiaohongshu	en	ʃˌaʊhɔŋʃˈuː
+xiaomi	en	ʃˈaʊmi
+xingfa	en	ʃˈɪŋfɑː
+xperia	en	ɛkspˈiəɹiə
+xyanua	vi	xi a nua
+yamaha	en	jˈɑːməhɑː
+yangon	en	jˈæŋɡɑːn
+yealink	en	jˈiːlɪŋk
+yggdrasil	en	ˈɪɡdɹəsˌɪl
+yingluck	en	jˈɪŋlʌk
+you	en	juː
+you'd	en	juːd
+you'll	en	juːl
+you're	en	jʊɹ
+you've	en	juːv
+your	en	jʊɹ
+youtube	en	jˈuːtuːb
+zelenskiy	en	zəlˈɛnski
+zelensky	en	zəlˈɛnski
+zidane	en	zidˈɑːn
+zirconia	en	zɜːkˈoʊniə
+zíc	vi	dích
+zích	vi	dích

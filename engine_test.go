@@ -181,6 +181,19 @@ func TestOpenErrors(t *testing.T) {
 	t.Errorf("%d goroutines, %d before", runtime.NumGoroutine(), goroutines)
 }
 
+// TestOwnDictionary speaks without sea_g2p.bin.
+func TestOwnDictionary(t *testing.T) {
+	opts := tinyOptions(t, tinyModel())
+	opts.DictPath = ""
+	e := open(t, opts)
+	if got, want := e.text.Phonemize("nghe podcast"), "ŋˈɛ pˈɑːdkæst."; got != want {
+		t.Errorf("%q, want %q", got, want)
+	}
+	if _, err := e.Synthesize(t.Context(), Request{Text: short, Voice: "doan_trang"}); err != nil {
+		t.Error(err)
+	}
+}
+
 // TestOpenRefusesOtherModels has files whose parts are fine by themselves, but would
 // fail or make noise with a voice or with each other.
 func TestOpenRefusesOtherModels(t *testing.T) {

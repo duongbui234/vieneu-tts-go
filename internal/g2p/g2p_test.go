@@ -351,13 +351,20 @@ func TestCues(t *testing.T) {
 }
 
 // TestUnknownWords has words that the dictionary lacks. They are to be read like the
-// words or the syllables beside them, or with the sounds there.
+// words or the syllables beside them, or with the sounds there. Our own dictionary has some of
+// them, lacks the parts of others, and finds their accents for some Vietnamese parts.
 func TestUnknownWords(t *testing.T) {
-	check := func(t *testing.T, d *Dict) {
+	check := func(t *testing.T, d *Dict, isOwn bool, except string) {
 		for _, row := range readTable(t, "unknown_words.tsv", "word", "as", "reading") {
 			word, lang, want := row[0], map[string]language{"en": english, "vi": vietnamese}[row[1]], row[2]
+			if strings.Contains(" "+except+" ", " "+word+" ") {
+				continue
+			}
 			if _, known := d.lookup(word, english); known {
-				t.Errorf("the dictionary has %q", word)
+				if !isOwn {
+					t.Errorf("the dictionary has %q", word)
+				}
+				continue
 			}
 			if row[1] != "sounds" {
 				var parts []string
@@ -375,8 +382,26 @@ func TestUnknownWords(t *testing.T) {
 			}
 		}
 	}
-	t.Run("mini", func(t *testing.T) { check(t, miniPipeline(t).dict) })
-	t.Run("real", func(t *testing.T) { check(t, openPipeline(t, realDictPath(t)).dict) })
+	t.Run("mini", func(t *testing.T) { check(t, miniPipeline(t).dict, false, "") })
+	t.Run("real", func(t *testing.T) { check(t, openPipeline(t, realDictPath(t)).dict, false, "") })
+	t.Run("own", func(t *testing.T) {
+		check(t, ownDict(t), true, "kisugame takahome cyclophora endogastra jennypham tonytruong dulichphuot")
+	})
+}
+
+// TestReadWithOwnDict has words that the dictionary of this package lacks.
+func TestReadWithOwnDict(t *testing.T) {
+	d := ownDict(t)
+	for word, want := range map[string]string{
+		"kva": "kˌeɪvˌiːˈeɪ", "wti": "dˌʌbəljˌuːtˌiːˈaɪ", "adc": "ˌeɪdˌiːsˈiː", "etf": "ˌiːtˌiːˈɛf", "gbu": "dʒˌiːbˌiːjˈuː",
+		// Those before are abbreviations that nobody can say as words. These can be said.
+		"vlog": "vlˈɑːɡ", "kube": "kjˈuːb", "nhim": "ɲˈim",
+		"runtime": "ɹˈʌn tˈaɪm",
+	} {
+		if got := d.phonemes(word); got != want {
+			t.Errorf("%s: %q, want %q", word, got, want)
+		}
+	}
 }
 
 // TestReadName has what is no name.
@@ -516,7 +541,11 @@ func TestUseAfterClose(t *testing.T) {
 }
 
 func TestPathologicalTextInputs(t *testing.T) {
-	p := miniPipeline(t)
+	t.Run("own", func(t *testing.T) { checkPathologicalTexts(t, openPipeline(t, "")) })
+	t.Run("mini", func(t *testing.T) { checkPathologicalTexts(t, miniPipeline(t)) })
+}
+
+func checkPathologicalTexts(t *testing.T, p *Pipeline) {
 	size := 10_000
 	if raceEnabled() {
 		size = 1000
@@ -551,7 +580,7 @@ func TestPathologicalTextInputs(t *testing.T) {
 }
 
 func TestPhonemizeConcurrently(t *testing.T) {
-	p := miniPipeline(t)
+	p := openPipeline(t, "")
 	cases := readCorpus(t)["own"]
 	var got [8][200]string
 	var wg sync.WaitGroup
@@ -579,7 +608,7 @@ func FuzzPhonemize(f *testing.F) {
 			f.Add(c[0])
 		}
 	}
-	p := miniPipeline(f)
+	p := openPipeline(f, "")
 	f.Fuzz(func(t *testing.T, text string) {
 		p.Normalize(text)
 		if got := p.Phonemize(text); !utf8.ValidString(got) || strings.Contains(got, "..") || strings.Contains(got, " ,") {
@@ -590,7 +619,7 @@ func FuzzPhonemize(f *testing.F) {
 }
 
 func benchmarkPhonemize(b *testing.B, text string) {
-	p := openPipeline(b, realDictPath(b))
+	p := openPipeline(b, "")
 	b.ReportAllocs()
 	for b.Loop() {
 		p.Phonemize(text)

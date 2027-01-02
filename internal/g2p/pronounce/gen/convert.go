@@ -136,7 +136,7 @@ func sound(word string, phones []phone, i int) string {
 				return ""
 			}
 		case "Y":
-			if strings.Contains(p.letters, "i") && i > 0 {
+			if strings.Contains(p.letters, "i") && i > 0 && after.name != "UW" { // "million", but not "view"
 				return "i"
 			}
 		case "R":
@@ -261,8 +261,8 @@ func weakVowel(word string, phones []phone, i int, first bool) string {
 				return "ɪ"
 			}
 		case 'e':
-			if strings.HasPrefix(rest, "st") || rest == "t" || rest == "ts" {
-				return "ɪ"
+			if strings.HasPrefix(rest, "st") || rest == "t" || rest == "ts" || strings.HasPrefix(rest, "ting") || strings.HasPrefix(rest, "ted") || !first && strings.HasPrefix(rest, "x") {
+				return "ɪ" // "market", "marketing", "alexander"
 			}
 			if first && strings.HasPrefix(word, "pre") {
 				return "ɪ"

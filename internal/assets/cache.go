@@ -47,7 +47,8 @@ func (e *ErrAssetMissing) Is(target error) bool {
 // Paths is where the engine reads its files, all of them absolute. Resolve has
 // checked that overrides exist and that cached files have their pinned size, except
 // CustomVoicesDir, which is created on the first saved voice, and a default
-// SpeakerEncoderPath, which ResolveSpeakerEncoder checks.
+// SpeakerEncoderPath, which ResolveSpeakerEncoder checks. DictPath is empty without an
+// override, as the program has a dictionary of its own.
 type Paths struct {
 	Home, ModelPath, DictPath, VoicesDir, CustomVoicesDir, SpeakerEncoderPath string
 }
@@ -118,7 +119,7 @@ func resolve(ctx context.Context, opts ResolveOptions, set assetSet) (Paths, err
 		dir  bool
 	}{
 		{set.model.ID, &opts.ModelPath, false},
-		{set.dict.ID, &opts.DictPath, false},
+		{"dictionary", &opts.DictPath, false},
 		{voicesDirName, &opts.VoicesDir, true},
 		{set.speakerEncoder.ID, &opts.SpeakerEncoderPath, false},
 	} {
@@ -137,9 +138,6 @@ func resolve(ctx context.Context, opts ResolveOptions, set assetSet) (Paths, err
 	if opts.ModelPath == "" {
 		needed = append(needed, set.model)
 	}
-	if opts.DictPath == "" {
-		needed = append(needed, set.dict)
-	}
 	if opts.VoicesDir == "" {
 		needed = append(needed, set.voices...)
 	}
@@ -152,7 +150,7 @@ func resolve(ctx context.Context, opts ResolveOptions, set assetSet) (Paths, err
 	return Paths{
 		Home:               home,
 		ModelPath:          cmp.Or(opts.ModelPath, set.model.pathIn(home)),
-		DictPath:           cmp.Or(opts.DictPath, set.dict.pathIn(home)),
+		DictPath:           opts.DictPath,
 		VoicesDir:          cmp.Or(opts.VoicesDir, filepath.Join(home, voicesDirName)),
 		CustomVoicesDir:    filepath.Join(home, customVoicesDirName),
 		SpeakerEncoderPath: cmp.Or(opts.SpeakerEncoderPath, set.speakerEncoder.pathIn(home)),

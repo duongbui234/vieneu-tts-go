@@ -233,6 +233,9 @@ func (d *Dict) splitSyllables(word string) []piece {
 
 // syllableScore tells how Vietnamese a syllable without accents is.
 func (d *Dict) syllableScore(s string) int {
+	if strings.HasPrefix(s, "nge") || strings.HasPrefix(s, "ngi") {
+		return -1 // it would be "nghe" and "nghi": "kan gen", not "ka ngen"
+	}
 	if topSyllables().has(s) {
 		return 2
 	}

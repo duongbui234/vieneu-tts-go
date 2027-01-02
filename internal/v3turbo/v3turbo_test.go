@@ -1359,7 +1359,6 @@ func TestPhonemesOfInvalidUTF8(t *testing.T) {
 const (
 	needModel  = "no real model: set VIENEU_TEST_GGUF, or put it at .scratch/vieneu-app/engine/q8.gguf or in the cache with `vieneu download`; go test shows this only with -v"
 	needVoices = "no voices: set VIENEU_TEST_VOICES, or put them in .scratch/vieneu-app/engine/voices or in the cache with `vieneu download`; go test shows this only with -v"
-	needDict   = "no dictionary: set VIENEU_TEST_G2P_DICT, or put it at .scratch/vieneu-app/engine/sea_g2p.bin or in the cache with `vieneu download`"
 
 	// "Xin chào, đây là câu nói đầu tiên của VieNeu chạy hoàn toàn bằng Go."
 	sentence = "sˈin tʃˈaː2w, ɗˈəɪ lˌaː2 kˈə1w nˈɔɜj ɗˈə2w t̪ˈiɛn kˌuə4 vˈaɪ nˈuː tʃˈa6j hwˈaː2n t̪wˈaː2n bˈa2ŋ ɣˈɔ."
@@ -1817,11 +1816,6 @@ func TestSay(t *testing.T) {
 			lines = append(lines, line)
 		}
 	}
-	dictionary := os.Getenv("VIENEU_TEST_G2P_DICT")
-	if dictionary == "" {
-		dictionary = firstExisting(filepath.Join("..", "..", ".scratch", "vieneu-app", "engine", "sea_g2p.bin"),
-			filepath.Join(assets.DefaultHome(), "sea_g2p.bin"))
-	}
 	voice := cmp.Or(os.Getenv("VIENEU_TEST_VOICE"), "xuan_vinh")
 	switch {
 	case len(lines) == 0:
@@ -1830,12 +1824,10 @@ func TestSay(t *testing.T) {
 		t.Fatal(needModel)
 	case voicesDir() == "":
 		t.Fatal(needVoices)
-	case dictionary == "":
-		t.Fatal(needDict)
 	case firstExisting(filepath.Join(voicesDir(), voice)) == "":
 		t.Fatalf("no voice %q in %s; the preset ones are %s", voice, voicesDir(), strings.Join(assets.PresetVoiceIDs(), ", "))
 	}
-	pipeline, err := g2p.NewPipeline(dictionary)
+	pipeline, err := g2p.NewPipeline(os.Getenv("VIENEU_TEST_G2P_DICT"))
 	if err != nil {
 		t.Fatal(err)
 	}

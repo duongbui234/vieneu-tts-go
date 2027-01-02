@@ -38,7 +38,7 @@ is still different.
 | `norm_letter_chunk`, `norm_letter_chunk_email`, `en_marked` | `readPathWord`, `readMailWord`, `markLetters` |
 | `translit.rs`, `core/markdown.rs` | `vi_translit.go`, `markdown.go` |
 | `punc.rs`: `soften_short_segments`, `apply_punc_norm` | `punc.go`: `softenShortFragments`, `PuncNorm` |
-| `core/dict.rs` | `seap.go` |
+| `core/dict.rs` | `seap.go`, for who gives a `sea_g2p.bin` |
 | `g2p/mod.rs`: `phonemize`, `propagate_language` | `g2p.go`: `phonemes`, `chooseLanguages` |
 | `resolve_segment_phone`, `segment_oov`, `char_fallback` | `lookup`, `cutWord`, `spell` |
 
@@ -108,6 +108,10 @@ is left out because NUMERIC_DASH_GROUPS, which comes first, takes all it could m
   for some of them. See `normalizeLine` in `chunker.go` of the root package.
 - A sentence of more than 2,000 characters is cut before it is normalized, so that what
   depends on words on both sides of a cut can differ. See `cutSentence` there.
+- Without a path, the dictionary is that of this package. `syllable.go` reads Vietnamese by
+  rule, and `lexicon.go` finds English words in package `pronounce` and some words of both
+  languages in `data/own_words.tsv`. `testdata/vi_dict_differences.tsv` has the syllables
+  that it reads unlike `sea_g2p.bin`.
 - An English word or a name that the dictionary lacks is looked up in CMUdict, cut only if
   its parts make sense ("vin homes"), and guessed otherwise: see `names.go` and package
   `pronounce`. Upstream cuts all such words.

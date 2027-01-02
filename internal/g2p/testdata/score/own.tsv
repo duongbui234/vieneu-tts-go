@@ -118,7 +118,7 @@ unit	Cao 1m65, nặng 52kg.	cao một mét sáu [mươi|] lăm nặng năm mươ
 unit	Chai nước 1,5L.	chai nước một phẩy năm lít	+	+	+
 unit	Màn hình 27 inch 144Hz.	màn hình hai mươi bảy [inh|in|{inch}] một trăm bốn mươi bốn héc	+	+	+
 unit	Ổ cứng 512GB, RAM 16GB.	ổ cứng năm trăm mười hai [gi ga|ghi ga|{gigabyte}|{gigabytes}|gờ bê] [ram|{ram}] mười sáu [gi ga|ghi ga|{gigabyte}|{gigabytes}|gờ bê]	+	+	+
-unit	Pin 5000mAh dùng cả ngày.	pin năm nghìn mi li am pe giờ dùng cả ngày	-	-	-
+unit	Pin 5000mAh dùng cả ngày.	pin năm nghìn mi li am pe giờ dùng cả ngày	-	-	+
 unit	Thêm 200ml nước.	thêm hai trăm mi li lít nước	+	+	+
 unit	Uống 2 viên 500mg.	uống hai viên năm trăm mi li gam	+	+	+
 unit	Diện tích 3,5 ha.	diện tích ba phẩy năm héc ta	+	+	+
@@ -439,7 +439,7 @@ plain	Me chua lắm, đừng ăn.	me chua lắm đừng ăn	+	+	+
 plain	Ban mai trong trẻo.	ban mai trong trẻo	+	+	+
 plain	Thu sang, lá rơi đầy sân.	thu sang lá rơi đầy sân	+	+	+
 plain	Cam sành ngon hơn cam canh.	cam sành ngon hơn cam canh	+	+	+
-plain	Pin yếu rồi, sạc đi.	pin yếu rồi sạc đi	-	-	-
+plain	Pin yếu rồi, sạc đi.	pin yếu rồi sạc đi	-	-	+
 plain	Xin hãy im lặng.	xin hãy im lặng	+	+	+
 nodau	Hom nay troi dep qua.	hom nay troi dep qua	+	+	+
 nodau	Chuc mung nam moi.	chuc mung nam moi	+	+	+

@@ -25,8 +25,9 @@ import (
 //
 //	VIENEU_TEST_GGUF          the model
 //	VIENEU_TEST_VOICES        the directory with the preset voices
-//	VIENEU_TEST_G2P_DICT      sea_g2p.bin
 //	VIENEU_TEST_SPEAKER_ONNX  speaker_encoder.onnx, for cloning only
+//
+// VIENEU_TEST_G2P_DICT may name a sea_g2p.bin to use instead of the built-in dictionary.
 //
 // With VIENEU_TEST_OUT they write what they say into that directory. To see how fast
 // the engine is with a long text, and to hear it, on x86-64:
@@ -76,7 +77,7 @@ func openReal(t testing.TB, cloning, wanted bool) *Engine {
 		Home:        t.TempDir(), // for saved voices
 		ModelPath:   realFile(t, "VIENEU_TEST_GGUF", "q8.gguf", "vieneu-v3-turbo-q8_0.gguf", wanted),
 		VoicesDir:   realFile(t, "VIENEU_TEST_VOICES", "voices", "voices", wanted),
-		DictPath:    realFile(t, "VIENEU_TEST_G2P_DICT", "sea_g2p.bin", "sea_g2p.bin", wanted),
+		DictPath:    os.Getenv("VIENEU_TEST_G2P_DICT"),
 		AllowScalar: true,
 		Logger:      slog.New(slog.NewTextHandler(t.Output(), nil)),
 	}

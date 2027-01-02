@@ -24,6 +24,48 @@ func TestLookup(t *testing.T) {
 		"zzzzz":           "",
 		"":                "",
 		"internationally": "ˌɪntɚnˈæʃənəli",
+		"million":         "mˈɪliən",
+		"review":          "ɹiːvjˈuː",
+	} {
+		got, ok := Lookup(word)
+		if got != want || ok != (want != "") {
+			t.Errorf("%q: %q, %v, want %q", word, got, ok, want)
+		}
+	}
+}
+
+// TestForms has words that are not in the dictionary, but it has words that they are made of.
+func TestForms(t *testing.T) {
+	for word, want := range map[string]string{
+		"bandstands":     "bˈændstændz",
+		"backspace":      "", // two words
+		"blueprints":     "blˈuːpɹɪnts",
+		"bleaches":       "blˈiːtʃᵻz",
+		"bandages":       "bˈændɪdʒᵻz",
+		"ancestries":     "ˈænsɛstɹiz",
+		"asphalted":      "ˈæsfɔltᵻd",
+		"backpacked":     "bˈækpækt",
+		"bobsledding":    "bˈɑːbslɛdɪŋ",
+		"aggregating":    "ˈæɡɹəɡˌeɪɾɪŋ",
+		"apprenticing":   "ɐpɹˈɛntɪsɪŋ",
+		"abstracting":    "ɐbstɹˈæktɪŋ",
+		"cuddling":       "kˈʌdlɪŋ",
+		"mythologically": "mˌɪθəlˈɑːdʒɪkli",
+		"certaines":      "",
+		"boastfully":     "bˈoʊstfəli",
+		"authorised":     "ˈɔːθɚɹˌaɪzd",
+		"authorisations": "ˌɔːθɚɹɪzˈeɪʃənz",
+		"analysing":      "ˈænəlˌaɪzɪŋ",
+		"behavioural":    "bᵻhˈeɪviɚɹəl",
+		"modelled":       "mˈɑːdəld",
+		"levelling":      "lˈɛvəlɪŋ",
+		"cottoning":      "kˈɑːʔn̩ɪŋ",
+		"finessing":      "fɪnˈɛsɪŋ",
+		"controlling":    "kəntɹˈoʊlɪŋ",
+		"tablelessness":  "", // once is enough
+		"blis":           "",
+		"oted":           "",
+		"boxs":           "",
 	} {
 		got, ok := Lookup(word)
 		if got != want || ok != (want != "") {

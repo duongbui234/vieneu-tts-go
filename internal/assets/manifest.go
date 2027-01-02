@@ -7,12 +7,9 @@ import (
 	"path/filepath"
 )
 
-// The commit and the release tag fix the bytes behind every URL. All sizes and
-// SHA-256 values below belong to them, so they can only change together.
-const (
-	hfBase     = "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/"
-	seaG2PBase = "https://github.com/pnnbao97/sea-g2p/releases/download/v0.13.1/"
-)
+// The commit fixes the bytes behind every URL. All sizes and SHA-256 values below belong
+// to it, so they can only change together.
+const hfBase = "https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo/resolve/b5daee790bf7f94da74232259b4d8388dd2b80a7/"
 
 const (
 	voicesDirName       = "voices"
@@ -32,18 +29,18 @@ func (s AssetSpec) pathIn(home string) string {
 
 // assetSet is every pinned file for one model variant.
 type assetSet struct {
-	model, dict, speakerEncoder AssetSpec
-	voices                      []AssetSpec
+	model, speakerEncoder AssetSpec
+	voices                []AssetSpec
 }
 
 // core is what speech with a preset voice needs; only cloning needs the
 // speaker encoder too.
 func (s assetSet) core() []AssetSpec {
-	return append([]AssetSpec{s.model, s.dict}, s.voices...)
+	return append([]AssetSpec{s.model}, s.voices...)
 }
 
 func pinnedSet(variant string) (assetSet, error) {
-	set := assetSet{dict: dictSpec, speakerEncoder: speakerEncoderSpec, voices: voiceSpecs()}
+	set := assetSet{speakerEncoder: speakerEncoderSpec, voices: voiceSpecs()}
 	switch variant {
 	case "", "q8_0":
 		set.model = modelQ8Spec
@@ -91,13 +88,6 @@ var (
 		URL:     hfBase + "gguf/vieneu-v3-turbo-bf16.gguf",
 		SHA256:  "c9c23d51989382e27730077c2373023bcfb0891db63a1efec97fd73b4bd6b7dc",
 		Size:    292024704,
-	}
-	dictSpec = AssetSpec{
-		ID:      "sea_g2p.bin",
-		RelPath: "sea_g2p.bin",
-		URL:     seaG2PBase + "sea_g2p.bin",
-		SHA256:  "4346e690d0711ebc5231e7a42c5c88aaf6e40377e894b4617c018fd81c6f4096",
-		Size:    62829820,
 	}
 	speakerEncoderSpec = AssetSpec{
 		ID:      "speaker_encoder.onnx",

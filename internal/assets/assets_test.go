@@ -414,7 +414,6 @@ func fakeSet(t *testing.T) (assetSet, *atomic.Int64) {
 	}
 	return assetSet{
 		model:          mk("model", "model.gguf"),
-		dict:           mk("dict", "dict.bin"),
 		voices:         []AssetSpec{mk("a/ref", "voices/a/ref_codes.txt"), mk("a/emb", "voices/a/speaker.emb.txt")},
 		speakerEncoder: mk("encoder", "encoder.onnx"),
 	}, hits
@@ -433,13 +432,18 @@ func TestResolveUsesCacheOffline(t *testing.T) {
 	want := Paths{
 		Home:               home,
 		ModelPath:          filepath.Join(home, "model.gguf"),
-		DictPath:           filepath.Join(home, "dict.bin"),
 		VoicesDir:          filepath.Join(home, "voices"),
 		CustomVoicesDir:    filepath.Join(home, "custom-voices"),
 		SpeakerEncoderPath: filepath.Join(home, "encoder.onnx"),
 	}
 	if got != want {
 		t.Fatalf("got %+v\nwant %+v", got, want)
+	}
+
+	// The dictionary that earlier versions have downloaded.
+	writeFile(t, filepath.Join(home, "sea_g2p.bin"), []byte("old"))
+	if got, err := resolve(context.Background(), ResolveOptions{Home: home}, set); err != nil || got != want {
+		t.Errorf("with an old dictionary: %+v, %v", got, err)
 	}
 
 	// One voice file short.
@@ -464,14 +468,14 @@ func TestResolveAutoDownloadFetchesOnlyMissing(t *testing.T) {
 	if _, err := resolve(context.Background(), ResolveOptions{Home: home, AutoDownload: true, Progress: progress}, set); err != nil {
 		t.Fatal(err)
 	}
-	if got := strings.Join(started, " "); got != "dict a/ref a/emb" {
+	if got := strings.Join(started, " "); got != "a/ref a/emb" {
 		t.Errorf("progress of %q", got)
 	}
-	if n := hits.Load(); n != 3 { // dict + two voice files, no speaker encoder
-		t.Fatalf("made %d requests, want 3", n)
+	if n := hits.Load(); n != 2 { // two voice files, no speaker encoder
+		t.Fatalf("made %d requests, want 2", n)
 	}
 	wantContent(t, set.model.pathIn(home), []byte("DATA"))
-	wantContent(t, set.dict.pathIn(home), []byte("data"))
+	wantContent(t, set.voices[1].pathIn(home), []byte("data"))
 }
 
 func TestCachedFileWithWrongSize(t *testing.T) {
@@ -490,7 +494,6 @@ func TestCachedFileWithWrongSize(t *testing.T) {
 		resolve func(ResolveOptions) error
 	}{
 		{set.model, core},
-		{set.dict, core},
 		{set.voices[1], core},
 		{set.speakerEncoder, encoder},
 	} {
@@ -696,7 +699,7 @@ func TestManifestIsWellFormed(t *testing.T) {
 		}
 		all = append(all, set.model)
 		if variant == "bf16" {
-			all = append(append(all, set.dict, set.speakerEncoder), set.voices...)
+			all = append(append(all, set.speakerEncoder), set.voices...)
 		}
 	}
 	ids, paths, sums := map[string]bool{}, map[string]bool{}, map[string]bool{}
@@ -711,7 +714,7 @@ func TestManifestIsWellFormed(t *testing.T) {
 			t.Errorf("duplicate entry: %+v", s)
 		}
 		ids[s.ID], paths[s.RelPath], sums[s.SHA256] = true, true, true
-		if s.ID != "sea_g2p.bin" && !strings.HasPrefix(s.URL, hf) {
+		if !strings.HasPrefix(s.URL, hf) {
 			t.Errorf("%s: URL is not pinned to the commit: %s", s.ID, s.URL)
 		}
 	}
@@ -721,10 +724,6 @@ func TestManifestIsWellFormed(t *testing.T) {
 	if set.model.SHA256 != "a60569e5d7dd6f24cbb7bb2e7c472bb988ad19563a4e78f0cc67cc53fd189bb4" ||
 		set.model.URL != hf+"gguf/vieneu-v3-turbo-q8_0.gguf" {
 		t.Errorf("model: %+v", set.model)
-	}
-	if set.dict.SHA256 != "4346e690d0711ebc5231e7a42c5c88aaf6e40377e894b4617c018fd81c6f4096" ||
-		set.dict.URL != "https://github.com/pnnbao97/sea-g2p/releases/download/v0.13.1/sea_g2p.bin" {
-		t.Errorf("dict: %+v", set.dict)
 	}
 	if set.speakerEncoder.Size != 28303423 || set.speakerEncoder.URL != hf+"speaker_encoder.onnx" {
 		t.Errorf("speaker encoder: %+v", set.speakerEncoder)

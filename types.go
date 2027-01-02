@@ -107,7 +107,10 @@ type Options struct {
 	ModelVariant string
 
 	// These replace single files, and the directory with the preset voices, of Home.
-	ModelPath, DictPath, VoicesDir, SpeakerEncoderPath string
+	ModelPath, VoicesDir, SpeakerEncoderPath string
+	// DictPath is a file to take the sounds of words from: the sea_g2p.bin of sea-g2p. It
+	// is not needed, as the engine has a dictionary of its own.
+	DictPath string
 
 	// Threads is the number of threads to compute with. If it is 0 or less, the engine
 	// chooses, and takes 8 at most.
@@ -208,7 +211,7 @@ type VoiceInfo struct {
 }
 
 // DownloadOptions say what to download. The zero value is fine for speech with the
-// preset voices, which takes about 250 MB.
+// preset voices, which takes about 190 MB.
 type DownloadOptions struct {
 	Home, ModelVariant string // as in Options
 	// IncludeSpeakerEncoder adds the file that CloneVoice needs, of 28 MB.
@@ -219,7 +222,7 @@ type DownloadOptions struct {
 	Progress func(name string, done, total int64)
 }
 
-// Download gets the model files from Hugging Face and GitHub. It checks what is there
+// Download gets the model files from Hugging Face. It checks what is there
 // already, and gets only what is missing or damaged. The files are fixed versions, whose
 // checksums are part of this package. It fails if the server sends nothing for a minute.
 func Download(ctx context.Context, opts DownloadOptions) error {

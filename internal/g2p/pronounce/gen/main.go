@@ -7,6 +7,7 @@ package main
 
 import (
 	"bufio"
+	_ "embed"
 	"flag"
 	"fmt"
 	"log"
@@ -15,6 +16,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 )
@@ -67,9 +69,33 @@ func readCMU(dir string) ([]entry, error) {
 	return entries, nil
 }
 
+// others has the words of which the first reading in CMUdict is not the one to take, such
+// as "without" with the sound of "thin". It was found by listing those that sea-g2p does not
+// read like the first reading but like another, and leaving out those where it is wrong. The
+// second one is meant, or that after the colon.
+//
+//go:embed second.txt
+var others string
+
+var chosen = func() map[string]int {
+	n := map[string]int{}
+	for _, word := range strings.Fields(others) {
+		word, number, found := strings.Cut(word, ":")
+		n[word] = 2
+		if found {
+			n[word], _ = strconv.Atoi(number)
+		}
+	}
+	return n
+}()
+
 // choose takes the first reading, if it has a loudest syllable. If not, it is either one
 // of a word without any, or a shorter one, such as "gam" for "gmbh".
 func (e *entry) choose() {
+	if n := chosen[e.word]; n > 0 && n <= len(e.readings) {
+		e.phones = e.readings[n-1]
+		return
+	}
 	e.phones = e.readings[0]
 	for _, phones := range e.readings {
 		if !isWeak(e.word) && hasStress(phones, "1") {

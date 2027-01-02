@@ -12,8 +12,8 @@ import (
 // A Pipeline turns text into phonemes. It is safe for concurrent use, except Close.
 type Pipeline struct{ dict *Dict } // nil after Close
 
-// NewPipeline opens the dictionary of sea-g2p v0.13.1, which is sea_g2p.bin, and makes
-// everything ready, so that the first text is not read slower than the next ones.
+// NewPipeline opens a dictionary, as OpenDict does, and makes everything ready, so that the
+// first text is not read slower than the next ones.
 func NewPipeline(dictPath string) (*Pipeline, error) {
 	dict, err := OpenDict(dictPath)
 	if err != nil {

@@ -298,14 +298,20 @@ var behindNewest = map[string]string{
 	"ratio": `it reads a score some words after "tỷ số", which is for the reader of scores`,
 }
 
+// onlyOwn has texts that the dictionary of this package is needed for: that of sea-g2p has
+// no battery for "pin", but the English word.
+var onlyOwn = map[string]bool{"Pin 5000mAh dùng cả ngày.": true, "Pin yếu rồi, sạc đi.": true}
+
 // TestScorecard holds this package against sea-g2p v0.13.1 and the newest version, on
 // texts for which a person has written down how they should be read. With
 // VIENEU_TEST_G2P_UPDATE set, it notes in own.tsv which are read right now.
 func TestScorecard(t *testing.T) {
-	texts, listed := readScore(t), readImprovements(t)
-	check := func(t *testing.T, p *Pipeline) {
+	listed := readImprovements(t)
+	check := func(t *testing.T, p *Pipeline, isOwn bool) []scoredText {
+		texts := readScore(t)
 		for i := range texts {
 			c := &texts[i]
+			c.was = c.was && (isOwn || !onlyOwn[c.text])
 			c.normalized, c.phonemes = p.Normalize(c.text), p.Phonemize(c.text)
 			_, c.ours = judge(c.want, c.normalized, p.dict)
 			for _, complaint := range checkVerdicts(*c, p.dict) {
@@ -317,14 +323,16 @@ func TestScorecard(t *testing.T) {
 		for _, complaint := range complaints {
 			t.Error(complaint)
 		}
+		return texts
 	}
-	t.Run("mini", func(t *testing.T) {
-		check(t, miniPipeline(t))
+	t.Run("own", func(t *testing.T) {
+		texts := check(t, openPipeline(t, ""), true)
 		if os.Getenv("VIENEU_TEST_G2P_UPDATE") != "" {
 			noteRight(t, texts)
 		}
 	})
-	t.Run("real", func(t *testing.T) { check(t, openPipeline(t, realDictPath(t))) })
+	t.Run("mini", func(t *testing.T) { check(t, miniPipeline(t), false) })
+	t.Run("real", func(t *testing.T) { check(t, openPipeline(t, realDictPath(t)), false) })
 }
 
 // A scoredText is a text, how it should be read, and who reads all its words right and in
@@ -580,18 +588,20 @@ func TestTraps(t *testing.T) {
 		cases = append(cases, [2]string{row[0], row[1]})
 	}
 	checkSaid(t, miniPipeline(t), cases)
+	checkSaid(t, openPipeline(t, ""), cases)
 }
 
 // TestWriteChanges is for looking at what a change does to ordinary text. With a file of
 // texts, one to a line, in VIENEU_TEST_G2P_TEXTS, it writes how each is read now to the
 // file in VIENEU_TEST_G2P_OUT. Run on an older commit first, and give the file that it wrote
 // there in VIENEU_TEST_G2P_OLD: then only the texts that are read otherwise are written.
+// VIENEU_TEST_G2P_DICT is for using the dictionary of sea-g2p.
 func TestWriteChanges(t *testing.T) {
 	in, out, old := os.Getenv("VIENEU_TEST_G2P_TEXTS"), os.Getenv("VIENEU_TEST_G2P_OUT"), os.Getenv("VIENEU_TEST_G2P_OLD")
 	if in == "" || out == "" {
 		t.Skip("set VIENEU_TEST_G2P_TEXTS and VIENEU_TEST_G2P_OUT")
 	}
-	p := openPipeline(t, realDictPath(t))
+	p := openPipeline(t, os.Getenv("VIENEU_TEST_G2P_DICT"))
 	texts, err := os.ReadFile(in)
 	if err != nil {
 		t.Fatal(err)

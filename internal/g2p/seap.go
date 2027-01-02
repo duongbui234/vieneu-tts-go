@@ -9,7 +9,7 @@ import (
 	"unicode/utf8"
 )
 
-// Dict is the phoneme dictionary of sea-g2p, a file in its "SEAP" format, version
+// A seapLexicon is the phoneme dictionary of sea-g2p, a file in its "SEAP" format, version
 // 1 or 2. All numbers are little-endian uint32, and a string is its number in the
 // table of string offsets:
 //
@@ -23,9 +23,7 @@ import (
 // Vietnamese and English: word, Vietnamese and English phonemes. Both tables are
 // sorted by word. The language sections hold Thai and Indonesian, which this
 // package does not read.
-//
-// It is safe for concurrent use, except Close.
-type Dict struct {
+type seapLexicon struct {
 	data           string // the whole file
 	pool           string // the strings, and all that follows them
 	offsets        string // the table of string offsets
@@ -37,17 +35,9 @@ const (
 	commonRow = 12
 )
 
-// OpenDict reads the dictionary at path. It checks all that a lookup relies on, so
-// a damaged file is an error here and never a panic later.
-func OpenDict(path string) (*Dict, error) {
-	d, err := readDict(path)
-	if err != nil {
-		return nil, fmt.Errorf("g2p: dictionary %s: %w", path, err)
-	}
-	return d, nil
-}
-
-func readDict(path string) (*Dict, error) {
+// readSeap checks all that a lookup relies on, so a damaged file is an error here and
+// never a panic later.
+func readSeap(path string) (*seapLexicon, error) {
 	f, err := os.Open(path)
 	if err != nil {
 		return nil, err
@@ -61,10 +51,10 @@ func readDict(path string) (*Dict, error) {
 	if _, err := io.Copy(&b, f); err != nil {
 		return nil, err
 	}
-	return parseDict(b.String())
+	return parseSeap(b.String())
 }
 
-func parseDict(data string) (*Dict, error) {
+func parseSeap(data string) (*seapLexicon, error) {
 	if len(data) < 32 || data[:4] != "SEAP" {
 		return nil, errors.New("not a SEAP file")
 	}
@@ -78,7 +68,7 @@ func parseDict(data string) (*Dict, error) {
 	default:
 		return nil, fmt.Errorf("SEAP version %d is not supported", version)
 	}
-	d := &Dict{data: data, pool: data[base:]}
+	d := &seapLexicon{data: data, pool: data[base:]}
 	for _, t := range []struct {
 		name              string
 		table             *string
@@ -116,15 +106,7 @@ func u32(s string, at int) uint32 {
 	return uint32(s[0]) | uint32(s[1])<<8 | uint32(s[2])<<16 | uint32(s[3])<<24
 }
 
-// Close lets go of the file. The dictionary is empty after that.
-func (d *Dict) Close() error {
-	*d = Dict{}
-	return nil
-}
-
-// LookupMerged returns the phonemes of a word with one reading. Words are in lower
-// case.
-func (d *Dict) LookupMerged(word string) (phonemes string, ok bool) {
+func (d *seapLexicon) LookupMerged(word string) (phonemes string, ok bool) {
 	row, ok := d.search(d.merged, mergedRow, word)
 	if !ok {
 		return "", false
@@ -132,9 +114,7 @@ func (d *Dict) LookupMerged(word string) (phonemes string, ok bool) {
 	return d.value(row, 4), true
 }
 
-// LookupCommon returns the Vietnamese and the English phonemes of a word of both
-// languages.
-func (d *Dict) LookupCommon(word string) (vi, en string, ok bool) {
+func (d *seapLexicon) LookupCommon(word string) (vi, en string, ok bool) {
 	row, ok := d.search(d.common, commonRow, word)
 	if !ok {
 		return "", "", false
@@ -142,8 +122,7 @@ func (d *Dict) LookupCommon(word string) (vi, en string, ok bool) {
 	return d.value(row, 4), d.value(row, 8), true
 }
 
-// startsWord reports whether a word starts with prefix.
-func (d *Dict) startsWord(prefix string) bool {
+func (d *seapLexicon) startsWord(prefix string) bool {
 	for _, t := range []struct {
 		rows string
 		size int
@@ -157,7 +136,7 @@ func (d *Dict) startsWord(prefix string) bool {
 
 // search looks for word in a table with rows of size bytes. It returns the first row
 // that does not come before word, or "", and whether that is the one of word.
-func (d *Dict) search(table string, size int, word string) (row string, ok bool) {
+func (d *seapLexicon) search(table string, size int, word string) (row string, ok bool) {
 	lo, hi := 0, len(table)/size
 	for lo < hi {
 		mid := (lo + hi) / 2
@@ -178,13 +157,13 @@ func (d *Dict) search(table string, size int, word string) (row string, ok bool)
 }
 
 // text returns the string whose number is at byte i of row.
-func (d *Dict) text(row string, i int) string {
+func (d *seapLexicon) text(row string, i int) string {
 	s := d.pool[u32(d.offsets, 4*int(u32(row, i))):]
 	return s[:strings.IndexByte(s, 0)]
 }
 
 // value is text, or "" if it is not UTF-8, as in sea-g2p.
-func (d *Dict) value(row string, i int) string {
+func (d *seapLexicon) value(row string, i int) string {
 	if s := d.text(row, i); utf8.ValidString(s) {
 		return s
 	}

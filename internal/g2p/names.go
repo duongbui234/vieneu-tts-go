@@ -21,21 +21,27 @@ const maxName = 40
 // letters of other alphabets.
 func (d *Dict) readName(word string) (phonemes string, ok bool) {
 	word = asciiLetters(word)
-	if len(word) > maxName || !strings.ContainsAny(word, vowelLetters) || !hasRoomForApostrophe(word) {
+	if len(word) > maxName || !strings.ContainsAny(word, vowelLetters) {
 		return "", false
+	}
+	if !hasRoomForApostrophe(word) {
+		return d.readAroundApostrophe(word)
 	}
 	if phonemes, ok := pronounce.Lookup(word); ok {
 		return phonemes, true
 	}
-	if strings.HasPrefix(word, "dz") && isPlainSyllable(word[:1]+word[2:]) {
+	if rest, found := strings.CutPrefix(word, "dz"); found && isPlainSyllable("d"+rest) {
 		// "Dzung" is how people write "Dũng" that fear to be read as "Đũng".
-		return d.readParts([]string{word[:1] + word[2:]}, vietnamese), true
+		return readSyllable("d" + rest)
 	}
 	if phonemes, ok := pronounce.ReadLatin(word); ok {
 		return phonemes, true
 	}
 	if phonemes, ok := d.readAfterApostrophe(word); ok {
 		return phonemes, true
+	}
+	if isAbbreviation(word) {
+		return readAbbreviation(word), true
 	}
 	if parts := d.englishParts(word); parts != nil {
 		return d.readParts(parts, english), true
@@ -77,6 +83,19 @@ func (d *Dict) readName(word string) (phonemes string, ok bool) {
 		return d.readPart(word[:n]) + " " + d.readPart(word[n:]), true
 	}
 	return pronounce.Guess(word)
+}
+
+// isAbbreviation reports whether a short word is one that nobody can say, such as "kva" or
+// "etf".
+func isAbbreviation(word string) bool {
+	if len(word) > 4 || !all(word, isASCIILower) || isPlainSyllable(word) {
+		return false
+	}
+	if n := lettersBefore(word); n > 0 {
+		return len(word)-n <= 2
+	}
+	_, canBeSaid := pronounce.Guess(word)
+	return !canBeSaid
 }
 
 // cutBrand cuts a word before one of brandEndings: "kubet".
@@ -135,6 +154,23 @@ func (d *Dict) readAfterApostrophe(word string) (phonemes string, ok bool) {
 	return before + " " + d.readPart(rest), true
 }
 
+// readAroundApostrophe reads "kog'maw", the name of a figure in a game.
+func (d *Dict) readAroundApostrophe(word string) (phonemes string, ok bool) {
+	start, end, _ := strings.Cut(word, "'")
+	if len(start) < 3 || len(end) < 3 || strings.Contains(end, "'") {
+		return "", false
+	}
+	var parts []string
+	for _, part := range []string{start, end} {
+		if isPlainSyllable(part) && !englishWords().has(part) {
+			parts = append(parts, d.readParts([]string{part}, vietnamese))
+		} else {
+			parts = append(parts, d.readPart(part))
+		}
+	}
+	return strings.Join(parts, " "), true
+}
+
 // hasRoomForApostrophe reports whether word has an apostrophe only where one belongs, if
 // at all: "k'ho", "obama's".
 func hasRoomForApostrophe(word string) bool {
@@ -181,7 +217,11 @@ func lettersBefore(word string) int {
 // readPart reads one of the two parts that a word was cut into, which may be no word
 // itself: "ku" and "bet", "v" and "smart".
 func (d *Dict) readPart(word string) string {
-	if phonemes, ok := d.lookup(word, english); ok {
+	if noParts.has(word) {
+		if phonemes, ok := pronounce.Guess(word); ok {
+			return phonemes
+		}
+	} else if phonemes, ok := d.lookup(word, english); ok {
 		return phonemes
 	}
 	if phonemes, ok := d.readName(word); ok {
@@ -197,6 +237,9 @@ func (d *Dict) readParts(parts []string, lang language) string {
 	var out []string
 	for _, part := range parts {
 		phonemes, ok := d.lookup(part, lang)
+		if lang == english && englishWords().has(part) && !d.hasEnglish(part) && part != "viet" {
+			phonemes, ok = pronounce.Lookup(part) // the dictionary has "run" in Vietnamese only
+		}
 		switch {
 		case ok:
 		case lang == english:
@@ -217,6 +260,9 @@ var (
 	// Common words that are more often the end of a name or of a Latin word: "filmore".
 	noLastParts = setOf(`ton son man men ham ring ling aria era ore ode odes ant den ker ares modes hire dens sky chi and
 		own ago ash strum crates irate heron erodes`)
+
+	// What only stands for something if it is alone: "ap" is no A P in "aptech".
+	noParts = setOf(`ac ap av dr ea eu id mr st vs`)
 
 	brandEndings = strings.Fields(`bet vip win club bank land homes home phone smart mart tech game shop show toy viet sub code tour
 		soft link food house plus live life city pay car net web key bar box pro max care media
@@ -286,7 +332,7 @@ func (d *Dict) englishParts(word string) []string {
 			part := word[i:j]
 			isRare := false
 			if !isCommonPart(word, i, j) {
-				if isRare = len(part) < len(word) && isRarePart(word, i, j, canJoin) && d.hasEnglish(part); !isRare {
+				if isRare = len(part) < len(word) && isRarePart(word, i, j, canJoin) && (d.hasEnglish(part) || isPlace(part)); !isRare {
 					continue
 				}
 			}
@@ -348,6 +394,12 @@ func isCommonPart(word string, i, j int) bool {
 func isRarePart(word string, i, j int, canJoin bool) bool {
 	n := j - i
 	return n >= longPart || canJoin && (n == longPart-1 || n == longPart-2 && i == 0 && len(word) >= 10) && isJoint(word, i) && isJoint(word, j)
+}
+
+// isPlace reports whether word is a Vietnamese name without spaces: "hanoi", "saigon".
+func isPlace(word string) bool {
+	own, ok := ownWords()[word]
+	return ok && own.lang == vietnamese && strings.Contains(own.reading, " ")
 }
 
 // isJoint reports whether word may be joined of two parts at i, or starts or ends there:

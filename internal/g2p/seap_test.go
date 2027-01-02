@@ -184,7 +184,16 @@ func TestDamagedDict(t *testing.T) {
 	}
 }
 
-const needDict = "no real dictionary: set VIENEU_TEST_G2P_DICT, or put it at .scratch/vieneu-app/engine/sea_g2p.bin or in the cache with `vieneu download`; go test shows this only with -v"
+// parseDict makes a dictionary of the data of a file.
+func parseDict(data string) (*Dict, error) {
+	l, err := parseSeap(data)
+	if err != nil {
+		return nil, err
+	}
+	return &Dict{l}, nil
+}
+
+const needDict = "no real dictionary: set VIENEU_TEST_G2P_DICT, or put it at .scratch/vieneu-app/engine/sea_g2p.bin or in the cache; go test shows this only with -v"
 
 // raceEnabled reports whether the race detector is on. It makes this package some
 // ten times slower.
@@ -240,20 +249,21 @@ func TestRealDict(t *testing.T) {
 	if raceEnabled() {
 		step = 97
 	}
-	rows := len(d.merged) / mergedRow
-	if rows < 1_000_000 || len(d.common) == 0 {
-		t.Errorf("%d merged words, %d bytes of common ones", rows, len(d.common))
+	l := d.lexicon.(*seapLexicon)
+	rows := len(l.merged) / mergedRow
+	if rows < 1_000_000 || len(l.common) == 0 {
+		t.Errorf("%d merged words, %d bytes of common ones", rows, len(l.common))
 	}
 	for i := 0; i < rows; i += step {
-		row := d.merged[i*mergedRow:][:mergedRow]
-		if got, ok := d.LookupMerged(d.text(row, 0)); !ok || got != d.text(row, 4) {
-			t.Fatalf("%q: %q %v, want %q", d.text(row, 0), got, ok, d.text(row, 4))
+		row := l.merged[i*mergedRow:][:mergedRow]
+		if got, ok := d.LookupMerged(l.text(row, 0)); !ok || got != l.text(row, 4) {
+			t.Fatalf("%q: %q %v, want %q", l.text(row, 0), got, ok, l.text(row, 4))
 		}
 	}
-	for i := 0; i < len(d.common); i += commonRow {
-		row := d.common[i:][:commonRow]
-		if vi, en, ok := d.LookupCommon(d.text(row, 0)); !ok || vi != d.text(row, 4) || en != d.text(row, 8) {
-			t.Fatalf("%q: %q %q %v, want %q %q", d.text(row, 0), vi, en, ok, d.text(row, 4), d.text(row, 8))
+	for i := 0; i < len(l.common); i += commonRow {
+		row := l.common[i:][:commonRow]
+		if vi, en, ok := d.LookupCommon(l.text(row, 0)); !ok || vi != l.text(row, 4) || en != l.text(row, 8) {
+			t.Fatalf("%q: %q %q %v, want %q %q", l.text(row, 0), vi, en, ok, l.text(row, 4), l.text(row, 8))
 		}
 	}
 }

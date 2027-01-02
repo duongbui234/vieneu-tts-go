@@ -86,7 +86,7 @@ Mỗi bộ đọc trả về các đoạn nó chắc chắn. Chạy theo thứ t
 
 ### 4.5 Từ điển riêng
 Thay `sea_g2p.bin` (62,8 MB, phải tải) bằng dữ liệu tự làm, khoảng 4 MB, nằm sẵn trong chương trình:
-- **Tiếng Việt:** sinh bằng luật từ âm đầu, vần và thanh, cộng một bảng ngoại lệ ngắn. Luật thử đã ra đúng 18.061 trên 18.575 mục của sea-g2p. Các mục lệch phải xem từng cái: sửa luật, hoặc ghi vào ngoại lệ, hoặc là lỗi của sea-g2p như "họa".
+- **Tiếng Việt:** đọc bằng luật từ âm đầu, vần và thanh, cộng bảng từ không nhấn. Từ gõ thiếu dấu mà không ai viết như thế thì lấy dấu hay gặp nhất ("khong" là "không"). Mục nào khác `sea_g2p.bin` thì nằm trong `testdata/vi_dict_differences.tsv` kèm lý do, và test hỏng nếu có mục khác nữa.
 - **Tiếng Anh:** 124.880 từ của CMUdict (giấy phép kiểu BSD), đổi sang bảng âm của model bằng một bảng luật theo ngữ cảnh.
 - **Từ lạ:** theo thứ tự: không có nguyên âm thì đánh vần; tên Latin và tên có dấu nháy thì theo luật riêng; cắt được thành các từ tiếng Anh quen thì đọc ghép ("vin-homes"); họ tên viết liền, tiếng Việt viết liền không dấu, từ trộn hai thứ tiếng thì cắt theo âm tiết; tên Trung, đuôi tên hãng, tên Nhật thì theo luật riêng; còn lại thì đoán bằng bảng thống kê chữ với âm học từ CMUdict. Chuỗi không ai đọc nổi thì cắt như 0.13.1.
 - **Tên Việt Nam và thương hiệu:** bảng tự viết cho những tên hay gặp mà đoán không ra ("Zalo", "Shopee", "inox").
@@ -135,10 +135,11 @@ Bây giờ có 3.127 ca phải giống hệt 0.13.1. Luật mới:
 | Từ tiếng Anh thường gặp | ESDB (SCOWL), 33 từ của sea-g2p và các từ tự viết | kiểu MIT |
 | Âm tiết, cặp âm tiết tiếng Việt | 306 văn bản luật, các cặp âm tiết và tên người tự viết | văn bản luật không thuộc phạm vi bảo hộ; UTS_VLC ghi MIT |
 | Cách đọc tiếng Anh | CMUdict, commit `7479086` | kiểu BSD |
+| Từ hay gõ thiếu dấu | đếm trên một mẫu FineWeb-2, sửa tay | ODC-By 1.0, ghi tên trong NOTICE |
 | Chữ giống nhau | Unicode `confusables.txt` | giấy phép Unicode |
 | Bảng viết tắt, tên, thương hiệu | tự viết, soát bằng cụm "tên đầy đủ (VIẾT TẮT)" đếm trên FineWeb-2 | của dự án; ghi tên FineWeb-2 (ODC-By) |
 
-Giấy phép của ESDB, UTS_VLC và CMUdict đã mở ra đọc. Của `confusables.txt` và FineWeb-2 mới ghi theo hiểu biết, phải mở đọc trước khi dùng. Đây không phải tư vấn pháp lý.
+Giấy phép của ESDB, UTS_VLC và CMUdict đã mở ra đọc. Trang của FineWeb-2 và FineWeb ghi ODC-By 1.0. Của `confusables.txt` mới ghi theo hiểu biết, phải mở đọc trước khi dùng. Đây không phải tư vấn pháp lý.
 
 Bộ đổi từ ký hiệu CMUdict sang bảng âm của model là luật viết tay trong mã. Không chép mục nào của `sea_g2p.bin` vào dữ liệu mới.
 

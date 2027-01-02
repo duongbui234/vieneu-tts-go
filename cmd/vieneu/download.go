@@ -12,9 +12,9 @@ import (
 	vieneu "github.com/duongbui234/vieneu-tts-go"
 )
 
-const downloadHelp = `Gets the model, the dictionary, the voices and the files to clone voices with,
-about 280 MB, from Hugging Face and GitHub. It checks what is there already and
-gets only what is missing or damaged, so that it can be run again at any time.
+const downloadHelp = `Gets the model, the voices and the files to clone voices with, about 220 MB, from
+Hugging Face. It checks what is there already and gets only what is missing or
+damaged, so that it can be run again at any time.
 `
 
 func (a *app) downloadCommand(flags *flag.FlagSet) func(ctx context.Context, args []string) error {

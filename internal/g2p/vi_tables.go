@@ -271,8 +271,9 @@ var romanKeywords = setOf(`
 type wordSetOf map[string]struct{}
 
 func setOf(words string) wordSetOf {
-	s := wordSetOf{}
-	for _, w := range strings.Fields(words) {
+	all := strings.Fields(words)
+	s := make(wordSetOf, len(all))
+	for _, w := range all {
 		s[w] = struct{}{}
 	}
 	return s

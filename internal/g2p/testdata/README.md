@@ -20,6 +20,7 @@ the real dictionary of 63 MB.
 | `tables.py` | writes it, and the brands in `../data` |
 | `wordlists.py` | writes the three word lists in `../data`, which are not those of sea-g2p |
 | `unknown_words.tsv` | words that the dictionary lacks, and how G2P should read them |
+| `vi_dict_differences.tsv` | syllables that our rules read unlike the real dictionary, and why |
 | `nfc_golden.tsv` | random strings and their NFC by `unicode-normalization` 0.1.25, as code points |
 
 `regex_golden.tsv` has every pattern of `src/lang/vi/*.rs`, `src/core/markdown.rs`,
@@ -88,6 +89,11 @@ tests, and `go run ./internal/g2p/pronounce/gen -compare sea_g2p.bin CMUDICT` te
 many of 3,000 words of CMUdict it guesses right that it has not learned from.
 
 ## The dictionary
+
+Without a path, `OpenDict` gives the dictionary of this package: rules for Vietnamese
+syllables, `../pronounce` for English and the words in `../data/own_words.tsv`. With the
+real dictionary present, `TestSyllablesAgainstSea` compares the two for every Vietnamese
+syllable. One that differs must be in `vi_dict_differences.tsv`.
 
 `mini_sea_g2p.bin` is a dictionary like the real one (SEAP version 2), with the words
 of all these texts before and after normalizing. Where the real one lacks a word, all parts

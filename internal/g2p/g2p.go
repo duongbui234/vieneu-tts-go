@@ -6,7 +6,7 @@ import (
 )
 
 // This file follows src/g2p/mod.rs: from the words that the normalizer has written to
-// phonemes. Upstream's caches are left out, because a lookup takes less than 1 µs.
+// phonemes. Upstream's caches are left out, because a lookup takes a few µs at most.
 //
 // Many words are both Vietnamese and English ("go", "ban", "can"). Each such word, or
 // a run of them, is read in the language of the nearest word that is only one of the
@@ -49,6 +49,9 @@ func plainReading(phonemes string) string {
 // have no reading here.
 func (d *Dict) phonemes(text string) string {
 	tokens := d.tokens(straightQuotes.Replace(text))
+	if own, ok := d.lexicon.(builtin); ok {
+		own.addAccents(tokens)
+	}
 	chooseLanguages(tokens)
 	parts := make([]string, 0, len(tokens))
 	for _, t := range tokens {
@@ -267,7 +270,11 @@ func (c *cut) isBetter(other *cut) bool {
 
 // readUnknown reads a word in lower case that the dictionary does not have.
 func (d *Dict) readUnknown(word string, lang language) string {
-	if lang == english {
+	if phonemes, ok := readBorrowed(word); ok {
+		return phonemes
+	}
+	_, isOwn := d.lexicon.(builtin)
+	if lang == english || isOwn && isForeign(word) && !isJoined(word) {
 		if phonemes, ok := d.readName(word); ok {
 			return phonemes
 		}
@@ -354,7 +361,7 @@ func isSpelledOut(phonemes string, letters int) bool {
 }
 
 // spell reads each letter for itself, without spaces in between. A letter that the
-// dictionary does not have stays as it is, among them "đ".
+// dictionary does not have stays as it is, among them "đ" in that of sea-g2p.
 func (d *Dict) spell(word string, lang language) string {
 	var b strings.Builder
 	for _, r := range word {

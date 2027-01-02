@@ -23,16 +23,51 @@ var dictData string
 // BlockSize is how many words are in a block.
 const BlockSize = 32
 
-// Lookup returns how a word in lower-case letters sounds.
-func Lookup(word string) (phonemes string, ok bool) {
+// Lookup returns how a word in lower-case letters sounds, if it is in the dictionary or a
+// form of a word that is.
+func Lookup(word string) (phonemes string, ok bool) { return LookupWith(word, nil) }
+
+// LookupWith is Lookup, but asks own first for the word that an unknown one is a form of, if own
+// is not nil. What that returns has to be made of Sounds.
+func LookupWith(word string, own func(base string) (phonemes string, ok bool)) (phonemes string, ok bool) {
+	sounds, ok := lookup(word)
+	if !ok && own != nil {
+		sounds, ok = lookupForm(word, func(base string) (string, bool) {
+			phonemes, ok := own(base)
+			return Encode(phonemes), ok
+		})
+	}
+	if !ok {
+		if sounds, ok = lookupForm(word, lookupSpellings); !ok {
+			sounds, ok = lookupSpellings(word)
+		}
+	}
+	if !ok {
+		return "", false
+	}
 	var b strings.Builder
-	find(word, func(w, sounds []byte) bool {
+	write(&b, sounds)
+	return b.String(), true
+}
+
+func lookup(word string) (sounds string, ok bool) {
+	find(word, func(w, s []byte) bool {
 		if ok = string(w) == word; ok {
-			write(&b, string(sounds))
+			sounds = string(s)
 		}
 		return false
 	})
-	return b.String(), ok
+	return sounds, ok
+}
+
+// StartsWord reports whether a word of the dictionary starts with prefix.
+func StartsWord(prefix string) bool {
+	ok := false
+	find(prefix, func(w, _ []byte) bool {
+		ok = strings.HasPrefix(string(w), prefix)
+		return false
+	})
+	return ok
 }
 
 // find calls yield with the words from the first one on that does not come before word,

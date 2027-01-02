@@ -38,7 +38,7 @@ make -C vieneu-tts-go build
 
 ## Lệnh
 
-`vieneu download` tải model, từ điển và các giọng, khoảng 280 MB, chỉ cần một lần. `vieneu voices` in danh sách giọng.
+`vieneu download` tải model và các giọng, khoảng 220 MB, chỉ cần một lần. Từ điển nằm sẵn trong chương trình, nên file `sea_g2p.bin` mà bản trước tải về không còn dùng nữa, xoá được. `vieneu voices` in danh sách giọng.
 
 ```sh
 vieneu download
@@ -244,6 +244,6 @@ CGO_ENABLED=0 GOAMD64=v3 GOEXPERIMENT=simd go -C vieneu-tts-go test . -run TestE
 
 ## Giấy phép
 
-Mã nguồn theo Apache License 2.0, xem [LICENSE](LICENSE) và [NOTICE](NOTICE). Model, từ điển và các giọng không nằm trong repo mà được tải từ nơi tác giả của chúng đăng.
+Mã nguồn theo Apache License 2.0, xem [LICENSE](LICENSE) và [NOTICE](NOTICE). Model và các giọng không nằm trong repo mà được tải từ nơi tác giả của chúng đăng.
 
-Ba danh sách từ trong `internal/g2p/data` không lấy từ sea-g2p, trừ 33 từ tiếng Anh mà dự án ấy tự viết (Apache 2.0). Danh sách tiếng Anh tạo từ [ESDB](https://github.com/en-wl/wordlist), được dùng và bán lại miễn là giữ lời bản quyền có trong NOTICE. Hai danh sách tiếng Việt đếm từ văn bản luật Việt Nam. Cả ba có thêm một ít từ viết tay. Cách đọc từ tiếng Anh mà từ điển của sea-g2p không có thì lấy và học từ [CMUdict](https://github.com/cmusphinx/cmudict), giấy phép kiểu BSD, cũng chỉ cần giữ lời bản quyền có trong NOTICE. Ai đóng gói thư viện này vào sản phẩm của mình thì gửi kèm file NOTICE.
+Ba danh sách từ trong `internal/g2p/data` không lấy từ sea-g2p, trừ 33 từ tiếng Anh mà dự án ấy tự viết (Apache 2.0). Danh sách tiếng Anh tạo từ [ESDB](https://github.com/en-wl/wordlist), được dùng và bán lại miễn là giữ lời bản quyền có trong NOTICE. Hai danh sách tiếng Việt đếm từ văn bản luật Việt Nam. Cả ba có thêm một ít từ viết tay. Cách đọc tiếng Việt viết bằng luật trong mã. Cách đọc tiếng Anh lấy và học từ [CMUdict](https://github.com/cmusphinx/cmudict), giấy phép kiểu BSD, cũng chỉ cần giữ lời bản quyền có trong NOTICE. Danh sách từ hay bị gõ thiếu dấu đếm trên một mẫu của [FineWeb-2](https://github.com/huggingface/fineweb-2) (ODC-By). Ai đóng gói thư viện này vào sản phẩm của mình thì gửi kèm file NOTICE.

@@ -2,7 +2,7 @@
 // on the computer that it runs on. It is an unofficial port: the authors of VieNeu-TTS
 // have no part in it.
 //
-//	vieneu download                                  # once, about 280 MB
+//	vieneu download                                  # once, about 220 MB
 //	vieneu speak "Xin chào các bạn." --out chao.wav
 //	vieneu stream chuong-1.txt | aplay -f S16_LE -r 48000 -c 1
 //	vieneu clone --name giong-toi clip.wav           # and then --voice giong-toi
@@ -221,7 +221,7 @@ func engineFlags(flags *flag.FlagSet) *vieneu.Options {
 	opts := new(vieneu.Options)
 	homeFlags(flags, &opts.Home, &opts.ModelVariant)
 	flags.StringVar(&opts.ModelPath, "model", "", "`FILE` to use as the model (.gguf) instead of the one in --model-dir")
-	flags.StringVar(&opts.DictPath, "dict", "", "`FILE` to use as the dictionary (sea_g2p.bin) instead of the one in --model-dir")
+	flags.StringVar(&opts.DictPath, "dict", "", "`FILE` of sea-g2p (sea_g2p.bin) to use as the dictionary instead of the built-in one")
 	flags.StringVar(&opts.VoicesDir, "voices-dir", "", "`DIR` to use for the voices that come with the model, instead of the ones in --model-dir")
 	flags.StringVar(&opts.SpeakerEncoderPath, "speaker-encoder", "", "`FILE` to clone voices with (speaker_encoder.onnx) instead of the one in --model-dir")
 	flags.IntVar(&opts.Threads, "threads", 0, "`NUMBER` of threads to compute with (default by the processor, 8 at most)")

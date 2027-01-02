@@ -34,7 +34,10 @@ func LookupWith(word string, own func(base string) (phonemes string, ok bool)) (
 	if !ok && own != nil {
 		sounds, ok = lookupForm(word, func(base string) (string, bool) {
 			phonemes, ok := own(base)
-			return Encode(phonemes), ok
+			if !ok {
+				return "", false
+			}
+			return Encode(phonemes), true
 		})
 	}
 	if !ok {

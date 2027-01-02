@@ -155,7 +155,7 @@ func TestOwnWords(t *testing.T) {
 				t.Errorf("%s: %s is read %q and %q", word, reading, vi, en)
 			}
 		case "en":
-			if en != reading || strings.Trim(reading, strings.Join(pronounce.Sounds, "")) != "" {
+			if en != reading || pronounce.Encode(reading) == "" {
 				t.Errorf("%s: %s is read %q and %q", word, reading, vi, en)
 			}
 			if sounds, _ := pronounce.LookupWith(word, ownBase); sounds == reading {
@@ -163,6 +163,18 @@ func TestOwnWords(t *testing.T) {
 			}
 		default:
 			t.Errorf("%s: odd language %q", word, lang)
+		}
+	}
+}
+
+// The Vietnamese words of our own are not written in sounds, and have no English forms.
+func TestFormsOfOwnWords(t *testing.T) {
+	d := openPipeline(t, "").open()
+	for word := range ownWords() {
+		for _, ending := range []string{"s", "es", "r", "er", "ers", "d", "ed", "ing", "ly", "y", "'s"} {
+			if d.phonemes(word+ending) == "" {
+				t.Errorf("%q has no sound", word+ending)
+			}
 		}
 	}
 }

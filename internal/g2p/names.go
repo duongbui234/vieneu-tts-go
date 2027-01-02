@@ -213,7 +213,7 @@ var (
 	// Short words that are parts of names in some places only.
 	firstParts  = setOf(`my go is tv vn`)
 	middleParts = setOf(`of in on to`)
-	lastParts   = setOf(`go up tv vn`)
+	lastParts   = setOf(`go in up tv vn`)
 	// Common words that are more often the end of a name or of a Latin word: "filmore".
 	noLastParts = setOf(`ton son man men ham ring ling aria era ore ode odes ant den ker ares modes hire dens sky chi and
 		own ago ash strum crates irate heron erodes`)

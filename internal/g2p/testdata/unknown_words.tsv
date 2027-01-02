@@ -1,22 +1,115 @@
-word	parts
-finetune	fine tune
-vinhomes	vin homes
-morehome	more home
-minispa	mini spa
-onetech	one tech
-mobiphone	mobi phone
-unikey	uni key
-agribank	agri bank
-sacombank	sa com bank
-dulux	du lux
-dabaco	da baco
-vinatex	vina tex
-bibica	bi bica
-totolink	toto link
-vietriders	viet riders
-binomo	bi nomo
-sohoa	so hoa
-aboutus	about us
-godofwar	god of war
-endofline	end of line
-isadmin	is admin
+word	as	reading
+finetune	en	fine tune
+morehome	en	more home
+onetech	en	one tech
+bestcargo	en	best cargo
+kubernetescluster	en	kubernetes cluster
+cultofmac	en	cult of mac
+sportslink	en	sports link
+truesmart	en	true smart
+godofwar	en	god of war
+endofline	en	end of line
+aboutus	en	about us
+isadmin	en	is admin
+newzealand	en	new zealand
+vinhomes	en	vin homes
+mobiphone	en	mobi phone
+unikey	en	uni key
+minispa	en	mini spa
+vinatex	en	vina tex
+vietriders	en	viet riders
+vsmart	en	v smart
+kmax	en	k max
+xbet	en	x bet
+nlplab	en	nlp lab
+sohoa	vi	so hoa
+ketqua	vi	ket qua
+nhaccuatui	vi	nhac cua tui
+danviet	vi	dan viet
+matkhaumoi	vi	mat khau moi
+xayda	vi	xay da
+xemphimonline	sounds	sˈɛm fˈim ˈɑːnlaɪn
+vlxx	sounds	vˈiː ˈɛlˈɛksˈɛks
+eldric	sounds	ˈɛldɹɪk
+binomo	sounds	binˈoʊmoʊ
+sakurazora	sounds	sˌɑːkʊɹɑːzˈɔːɹə
+kisugame	en	kisu game
+noctuidae	sounds	nˈɑːktjuːᵻdˌiː
+neckeraceae	sounds	nˌɛkɚˈeɪsiiː
+goretzka	sounds	ɡˈɔːɹtskə
+k'ho	sounds	kˈəː2 hˈɔ
+h'mong	sounds	hˈəː2 mˈɔŋ
+l'adroit	sounds	lɐdɹˈɔɪt
+dzung	sounds	zˈuŋ
+baoliang	sounds	bˌaʊljˈɑːŋ
+ticwatch	sounds	tˈɪk wˈɑːtʃ
+eurowindow	sounds	jˈʊɹɹoʊ wˈɪndoʊ
+müllerova	sounds	mˌuːlɛɹˈoʊvə
+volkers	sounds	vˈoʊlkɚz
+motobike	en	moto bike
+takahome	en	taka home
+ebikeshop	en	e bike shop
+echannel	en	e channel
+thebeatles	en	the beatles
+davidguetta	en	david guetta
+stevejobs	en	steve jobs
+vietqr	en	viet qr
+cyclophora	en	cyclo phora
+endogastra	en	endo gastra
+motosaigon	en	moto saigon
+readygo	en	ready go
+visitvietnam	en	visit vietnam
+wintowin	en	win to win
+hanoimilk	en	hanoi milk
+samsungpay	en	samsung pay
+gearvn	en	gear vn
+indiechart	en	indie chart
+itcenter	en	it center
+hotro	vi	ho tro
+xoso	vi	xo so
+bentre	vi	ben tre
+hoctienganh	vi	hoc tieng anh
+quanaotreem	vi	quan ao tre em
+phungthieng	vi	phung thieng
+bachhoaxanh	vi	bach hoa xanh
+lamchame	vi	lam cha me
+vpnapp	sounds	vˌiːpˌiːˈɛn ˈæp
+fptonline	sounds	ˌɛfpˌiːtˈiː ˈɑːnlaɪn
+jackiechan	sounds	dʒˈæki tʃˈaːn
+jennypham	sounds	dʒˈɛni fˈaːm
+tonytruong	sounds	tˈoʊni tʃˈyəŋ
+shopgiay	sounds	ʃˈɑːp zˈaj
+webphim	sounds	wˈɛb fˈim
+shopquanao	sounds	ʃˈɑːp kwˈaːn ˈaːw
+phimsex	sounds	fˈim sˈɛks
+causticity	sounds	kˈɑːstɪsˌɪɾi
+mcqueens	sounds	məkwˈiːnz
+antagonises	sounds	ɐntˈæɡənaɪzᵻz
+stockling	sounds	stˈɑːklɪŋ
+gethat	sounds	ɡˈɪθət
+panoramen	sounds	pˌænɚɹˈæmən
+xenamo	sounds	zˈiːnəmˌoʊ
+cecanha	sounds	sɛkˈɑːnhə
+schrelt	sounds	ʃɹˈɛlt
+shrelt	sounds	ʃɹˈɛlt
+d'ran	sounds	ɗˈəː2 ɹˈaːn
+trichotoma	sounds	tɹˌitʃoʊtˈoʊmə
+somaliensis	sounds	səmˈɑːliˌɛnsɪs
+zhaoliying	sounds	dʒˌaʊliːjˈɪŋ
+ngotacto	sounds	ŋoʊtˈæktoʊ
+dulichphuot	sounds	zˈu lˈi6c fˈu ˈəːɜt̪
+vinatai	sounds	vˈiːnə t̪ˈaːj
+topshell	en	top shell
+ngocbich	vi	ngoc bich
+haohao	vi	hao hao
+vemaybaygiare	vi	ve may bay gia re
+peterle	sounds	pˈiːɾɚ lˈɛ
+danielata	sounds	dæniˈɛləɾə
+absheron	sounds	ˈæbʃˌɛɹən
+vapp	sounds	vˈæp
+theatricity	sounds	θiːˈætɹɪsˌɪɾi
+holesky	sounds	hˈoʊlski
+himantopus	sounds	hˌɪmɐntˈoʊpəs
+nutrience	sounds	nˈuːtɹiəns
+markhamia	sounds	mˈɑːɹkəmiə
+plantsvszombies	sounds	plˈænts vˈiːˈɛs zˈɑːmbiz

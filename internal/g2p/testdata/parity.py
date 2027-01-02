@@ -132,6 +132,7 @@ def main():
     others = [cell for row in read_tsv("traps.tsv")[1:] for cell in row]
     others += [cell for row in read_tsv("../improvements.tsv")[1:] for cell in row]
     others += [cell for row in read_tsv("../unknown_words.tsv")[1:] for cell in row]
+    others.append("bờ cờ đờ gờ hờ lờ mờ nờ pờ rờ sờ tờ vờ")  # for readAfterApostrophe
     known = set().union(*(table for table, _ in read_dictionary()))
     needed = set()
     for text in [case[i] for case in sum(cases.values(), []) for i in (0, 1)] + [cell for row in score for cell in (row[0], row[1], row[3])] + [row[2] for row in wanted] + others:

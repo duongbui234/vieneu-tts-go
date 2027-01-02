@@ -599,9 +599,9 @@ func TestWordLists(t *testing.T) {
 		list, sum string
 		belongs   func(string) bool
 	}{
-		"en_top_words.txt":     {englishWordList, "2c90b01c2474ef572512fecea46bf932c281c62ebcb7779a609e7df48d221952", isWord},
+		"en_top_words.txt":     {englishWordList, "3f858119eb282894ad6ccf15635f9d6e67c193b1069f3a1bd7f78b6cbed7e11b", isWord},
 		"vi_top_syllables.txt": {topSyllableList, "0f3a0ac43db2976fe51d07683e436ec8604bdefc4544c6ae5c51382b98253cb7", isSyllable},
-		"vi_bigrams.txt":       {syllablePairList, "aedcaa58c47f45ade49ccb0e0e938c997f4f8616922bf68e677869455edf4c72", nil},
+		"vi_bigrams.txt":       {syllablePairList, "509a444f05ca150ec573222f6d66712c941d3ed3265f1c3d8aa49b1e973a8b9e", nil},
 	} {
 		if sum := sha256.Sum256([]byte(c.list)); hex.EncodeToString(sum[:]) != c.sum {
 			t.Errorf("%s has another checksum: %x", name, sum)

@@ -265,7 +265,17 @@ func (c *cut) isBetter(other *cut) bool {
 	return c.vowels < other.vowels
 }
 
-// readUnknown cuts a word in lower case that the dictionary does not have into words
+// readUnknown reads a word in lower case that the dictionary does not have.
+func (d *Dict) readUnknown(word string, lang language) string {
+	if lang == english {
+		if phonemes, ok := d.readName(word); ok {
+			return phonemes
+		}
+	}
+	return d.cutWord(word, lang)
+}
+
+// cutWord cuts a word in lower case that the dictionary does not have into words
 // that it has, as few as it can: "xinchàobạn" is "xin chào bạn". Up to three letters in
 // a row can be spelled, at a high price: "chunkr" is "chunk" and "r". Among equal
 // ways it takes one with only common English words ("more home", not "mo rehome"), or
@@ -273,7 +283,7 @@ func (c *cut) isBetter(other *cut) bool {
 // a consonant ("du lux", not "dul ux"), and then the one with the longest last part ("vin
 // homes", not "vinho mes"). It keeps only the best way to each letter, so that what comes
 // after that can not change it any more.
-func (d *Dict) readUnknown(word string, lang language) string {
+func (d *Dict) cutWord(word string, lang language) string {
 	ends := make([]int, 1, len(word)+1) // where each letter ends, after 0
 	for i := range word {
 		if i > 0 {

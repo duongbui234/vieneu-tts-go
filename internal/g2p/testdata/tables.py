@@ -19,8 +19,43 @@ def table(path, name):
     return dict.fromkeys(found)
 
 
-# Brands that sea-g2p lacks.
-OWN_BRANDS = {"vietinbank": "việt tin bank", "vietin": "việt tin"}
+# Brands, and words from other languages written without accents, that sea-g2p lacks.
+OWN_BRANDS = {
+    "vietinbank": "việt tin bank",
+    "vietin": "việt tin",
+    "sacombank": "sa com bank",
+    "lienvietpostbank": "liên việt post bank",
+    "dulux": "đu lắc",
+    "hoasen": "hoa sen",
+    "dongtam": "đồng tâm",
+    "rangdong": "rạng đông",
+    "kinhdo": "kinh đô",
+    "trungnguyen": "trung nguyên",
+    "socola": "sô cô la",
+    "socoola": "sô cô la",
+    "hoocmon": "hoóc môn",
+    "matxa": "mát xa",
+    "litva": "lít va",
+    "ximang": "xi măng",
+    "valy": "va li",
+    "xichlo": "xích lô",
+    "xucxich": "xúc xích",
+    "phomai": "phô mai",
+    "dantri": "dân trí",
+    "viglacera": "vi gla xê ra",
+    "petrolimex": "pê trô li mếch",
+    "ohui": "ô hui",
+    "coteccons": "cô tếch con",
+    "calmette": "can mét",
+    "ciputra": "xi pu tra",
+    "tuynel": "tuy nen",
+    "hanoimoi": "hà nội mới",
+    "gamebai": "game bài",
+    "vietlott": "việt lốt",
+    "genz": "gen dét",
+    "pittong": "pít tông",
+    "finhay": "fin hay",
+}
 
 RESOURCES = "vi/resources.rs"
 tables = {

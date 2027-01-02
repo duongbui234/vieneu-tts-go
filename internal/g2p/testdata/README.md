@@ -19,7 +19,7 @@ the real dictionary of 63 MB.
 | `tables.tsv` | the size and checksum of each table in the source of sea-g2p |
 | `tables.py` | writes it, and the brands in `../data` |
 | `wordlists.py` | writes the three word lists in `../data`, which are not those of sea-g2p |
-| `unknown_words.tsv` | words that the dictionary lacks, and where G2P should cut them |
+| `unknown_words.tsv` | words that the dictionary lacks, and how G2P should read them |
 | `nfc_golden.tsv` | random strings and their NFC by `unicode-normalization` 0.1.25, as code points |
 
 `regex_golden.tsv` has every pattern of `src/lang/vi/*.rs`, `src/core/markdown.rs`,
@@ -80,11 +80,18 @@ fails for a text that this package has read right before and no longer does, and
 category in which it is worse than v0.13.1, or than the newest sea-g2p unless
 `behindNewest` says why. `TestWriteChanges` shows what a change does to any file of texts.
 
+## Words that the dictionary lacks
+
+`unknown_words.tsv` has such words with how they should be read: as English (`en`) or
+Vietnamese words (`vi`), or with these `sounds`. Package `pronounce` has its own data and
+tests, and `go run ./internal/g2p/pronounce/gen -compare sea_g2p.bin CMUDICT` tells how
+many of 3,000 words of CMUdict it guesses right that it has not learned from.
+
 ## The dictionary
 
 `mini_sea_g2p.bin` is a dictionary like the real one (SEAP version 2), with the words
 of all these texts before and after normalizing. Where the real one lacks a word, all parts
-of it that are words are in here, because G2P cuts such a word into known ones. With
+of it that are words are in here, because G2P cuts some such words into known ones. With
 the real dictionary present, the tests also run on that.
 
 `../UPSTREAM.md` tells where each part of sea-g2p went, for whoever follows a later

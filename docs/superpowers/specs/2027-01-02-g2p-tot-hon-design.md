@@ -85,10 +85,10 @@ Mỗi bộ đọc trả về các đoạn nó chắc chắn. Chạy theo thứ t
 - Chỉ dùng cặp từ thôi là chưa đủ: thử trên 1.729 chỗ đang đọc kiểu Anh thì nó lật nhầm "the", "man", "le". Nên cần cả bốn dấu hiệu.
 
 ### 4.5 Từ điển riêng
-Thay `sea_g2p.bin` (62,8 MB, phải tải) bằng dữ liệu tự làm, khoảng 3 MB, nằm sẵn trong chương trình:
+Thay `sea_g2p.bin` (62,8 MB, phải tải) bằng dữ liệu tự làm, khoảng 4 MB, nằm sẵn trong chương trình:
 - **Tiếng Việt:** sinh bằng luật từ âm đầu, vần và thanh, cộng một bảng ngoại lệ ngắn. Luật thử đã ra đúng 18.061 trên 18.575 mục của sea-g2p. Các mục lệch phải xem từng cái: sửa luật, hoặc ghi vào ngoại lệ, hoặc là lỗi của sea-g2p như "họa".
-- **Tiếng Anh:** 126.052 từ của CMUdict (giấy phép kiểu BSD), đổi sang bảng âm của model bằng một bảng luật theo ngữ cảnh.
-- **Từ lạ:** theo thứ tự: không có nguyên âm thì đánh vần; cắt được thành các từ quen thì đọc ghép ("vin-homes"); còn lại thì đoán bằng bảng thống kê chữ với âm học từ CMUdict.
+- **Tiếng Anh:** 124.880 từ của CMUdict (giấy phép kiểu BSD), đổi sang bảng âm của model bằng một bảng luật theo ngữ cảnh.
+- **Từ lạ:** theo thứ tự: không có nguyên âm thì đánh vần; tên Latin và tên có dấu nháy thì theo luật riêng; cắt được thành các từ tiếng Anh quen thì đọc ghép ("vin-homes"); họ tên viết liền, tiếng Việt viết liền không dấu, từ trộn hai thứ tiếng thì cắt theo âm tiết; tên Trung, đuôi tên hãng, tên Nhật thì theo luật riêng; còn lại thì đoán bằng bảng thống kê chữ với âm học từ CMUdict. Chuỗi không ai đọc nổi thì cắt như 0.13.1.
 - **Tên Việt Nam và thương hiệu:** bảng tự viết cho những tên hay gặp mà đoán không ra ("Zalo", "Shopee", "inox").
 
 `sea_g2p.bin` vẫn mở được qua `Options.DictPath`, để ai cần giống hệt sea-g2p và để chạy bộ đối chiếu.
@@ -185,7 +185,7 @@ Hai chữ dùng nhiều ở dưới:
 | 10 | Một câu lâu nhất trong 99% số câu | không đo riêng | 1,86 ms | 0,52 ms | dưới 1 ms |
 | 11 | Mở lên | không đo riêng | 70 ms | 59 ms | dưới 30 ms |
 | 12 | **Bộ nhớ** | 124 MB, trong đó 39 MB là riêng, còn lại chủ yếu là file từ điển mà hệ máy thu hồi được | 116 MB, riêng 22 MB | **143 MB, gần như đều là riêng: kém hơn** | dưới 30 MB |
-| 13 | File phải tải kèm | 62,8 MB | như 0.13.1 | 62,8 MB | 0, từ điển khoảng 3 MB nằm sẵn trong chương trình |
+| 13 | File phải tải kèm | 62,8 MB | như 0.13.1 | 62,8 MB | 0, từ điển khoảng 4 MB nằm sẵn trong chương trình |
 | 14 | **Giấy phép** | ba danh sách từ chưa rõ quyền, từ điển không ghi nguồn | như 0.13.1 | như sea-g2p | nguồn nào cũng ghi tên, đều cho dùng thương mại |
 | 15 | Cần cài gì | gói Rust biên dịch sẵn theo từng hệ máy | như vậy | không cần gì | giữ nguyên |
 | 16 | **Tính năng** | có bảng tự đặt cách đọc, đọc công thức LaTeX, soát chỗ đáng ngờ | như vậy | **thiếu cả ba trong SDK: kém hơn** | có bảng tự đặt cách đọc và công thức LaTeX |
@@ -197,7 +197,7 @@ Dòng 9 đến 12 đo trên máy ảo 4 nhân Xeon với 6.000 câu. Dòng 12 c�
 
 Dòng 4: 50 câu tiếng Anh, 2 giọng, model thật đọc, whisper-small.en nghe lại. 39 và 43 từ sai trên 920 từ là bằng nhau, chưa đủ để nói từ điển tự làm hay hơn. Nó chỉ cho thấy đổi từ điển không làm giọng tệ đi.
 
-Dòng 5: 1.500 từ có trong CMUdict (phần lớn là tên người, tên đất) mà sea-g2p không có, giữ riêng không cho bản thử học. Tên ghép như "Techcombank", "Vinhomes" thì cách cắt của sea-g2p lại hay hơn, nên bản mới giữ cách cắt đó cho tên ghép và chỉ đoán phần còn lại. Mình xét bằng mắt 90 từ lạ lấy từ web thì sea-g2p sai rõ khoảng 1/3. Trên 1.200 từ cả hai bên đều có, bản thử chỉ đoán thôi đã đúng 78%, từ điển sea-g2p đúng 64%. Hai số này chấm theo CMUdict nên hơi thiên về phía bản thử.
+Dòng 5: 1.500 từ có trong CMUdict (phần lớn là tên người, tên đất) mà sea-g2p không có, giữ riêng không cho bản thử học. Tên ghép như "Techcombank", "Vinhomes" thì cách cắt của sea-g2p lại hay hơn, nên bản mới giữ cách cắt đó cho tên ghép và chỉ đoán phần còn lại. Mình xét bằng mắt 90 từ lạ lấy từ web thì sea-g2p sai rõ khoảng 1/3. Trên 1.200 từ cả hai bên đều có, bản thử chỉ đoán thôi đã đúng 78%, từ điển sea-g2p đúng 64%. Hai số này chấm theo CMUdict nên hơi thiên về phía bản thử. Bản trong repo từ Task 3 đúng 60,6%, sai âm 9,6%.
 
 ### Lỗi nào hay gặp nhất
 

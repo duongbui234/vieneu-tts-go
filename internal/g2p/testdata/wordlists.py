@@ -27,7 +27,7 @@ auth oauth cron repo git hub dir msg req res err addr ack pub sub push pop stdin
 sem thread timed kernel app apps online offline website websites login logout signup backend frontend wifi
 laptop smartphone download upload tech admin github gitlab google iphone ipad linux ubuntu docker redis kafka
 mysql postgres nginx ebook email emails webcam hotline booking logo video audio photo studio mini bank banks
-mobi viet vina
+mobi viet vina mac zealand
 backup server username password homepage wireless bluetooth internet intranet wordpress pixel emoji meme selfie
 decor beauty nail nails salon makeup skincare detox organic vegan menu buffet pizza sushi bakery fastfood pub bar cafe
 tour tours travel hostel hotel villa condo penthouse mart store outlet showroom media marketing digital seo sms
@@ -45,7 +45,7 @@ pepsi cocacola heineken tiger budweiser starbucks highlands lotteria jollibee do
 canada america australia singapore malaysia thailand japan korea china taiwan india london paris berlin sydney
 """.split()
 
-# Everyday words of two syllables that laws have little use for.
+# Everyday words of two syllables that laws have little use for, and places.
 PAIRS = """
 tin học|toán học|văn học|lý thuyết|giáo án|bài tập|lớp học|học trò|cô giáo|thầy giáo|quán ăn|quán cà|cà phê
 trà sữa|bánh mì|bánh ngọt|bún bò|phở bò|món ăn|món ngon|đồ ăn|ăn uống|ăn vặt|nấu ăn|ẩm thực|hoạt hình|phim ảnh
@@ -54,7 +54,22 @@ mua sắm|giảm giá|khuyến mãi|thời trang|quần áo|giày dép|túi xác
 hoa tươi|quà tặng|sinh nhật|gia đình|trẻ em|mẹ bé|bạn bè|tình yêu|tâm sự|sức khoẻ|căn hộ|nhà đẹp|nội thất
 phòng trọ|nhà trọ|chung cư|du lịch|khách sạn|đặt phòng|vé máy|máy bay|máy tính|máy lạnh|điện thoại|tủ lạnh
 xe máy|ô tô|xe đạp|tin tức|tin nóng|thời tiết|lịch âm|phong thuỷ|tử vi|xổ số|giá vàng|việc làm|tuyển dụng
-tiếng anh|tiếng việt|tiếng nhật|từ điển|thú cưng|cây cảnh|đăng nhập|mật khẩu|trang chủ|liên hệ|giới thiệu
+tiếng anh|tiếng việt|tiếng nhật|từ điển|thú cưng|cây cảnh|đăng nhập|mật khẩu|trang chủ|liên hệ|giới thiệu|số hoá|nhạc của|của tui
+hỗ trợ|họ tên|vé xe|xe rẻ|sửa xe|rửa xe|thuê xe|mua xe|sửa máy|máy giặt|đọc báo|đọc sách|sách hay|báo mới|đặt bàn|đặt món|đặt vé
+đồng ý|học mãi|học tốt|tự học|học bài|góc tâm|tâm hồn|làm cha|cha mẹ|lịch vạn|vạn niên|tử vi|tỷ số|tỷ lệ|kèo nhà|vật lý|hoá học
+mua thẻ|thẻ cào|nạp thẻ|đổi thẻ|nạp tiền|rút tiền|sim số|số đẹp|sim đẹp|sách nói|phim hay|phim mới|xem phim|xem bói|bói bài
+trà đá|trà chanh|bún chả|nem rán|chả cá|lẩu nướng|ốc đảo|hải sản|đặc sản|trái cây|hoa quả|rau sạch|sữa chua|nước mắm
+phượt thủ|tin nhanh|chợ tốt|chợ lớn|rao vặt|mua bán|bán nhà|thuê nhà|nhà phố|nhà xinh|nhà mới|vay tiền|vay vốn
+chữa bệnh|sống khoẻ|khoẻ đẹp|giảm cân|tăng cân|trị mụn|nám da|da đẹp|tóc đẹp|nha khoa|cây thuốc|thuốc bắc|thuốc nam
+làm bánh|nấu chè|đồ cũ|đồ gỗ|gỗ quý|cửa cuốn|cửa kính|rèm cửa|bàn ghế|sơn nhà|xây nhà|in ấn|in áo|may mặc|vải vóc
+bến tre|kon tum|côn đảo|mộc châu|mũi né|đắk lắk|đắk nông|bắc kạn|bắc giang|bắc ninh|bạc liêu|cà mau|cao bằng|điện biên|gia lai
+hà giang|hà nam|hà tĩnh|hải dương|hải phòng|hậu giang|hoà bình|hưng yên|khánh hoà|kiên giang|lai châu|lạng sơn|lào cai|long an
+nam định|nghệ an|ninh bình|ninh thuận|phú thọ|phú yên|quảng bình|quảng nam|quảng ngãi|quảng ninh|quảng trị|sóc trăng|sơn la
+tây ninh|thái bình|thái nguyên|thanh hoá|tiền giang|trà vinh|tuyên quang|vĩnh long|vĩnh phúc|yên bái|đồng nai|đồng tháp|bình dương
+bình định|bình phước|bình thuận|an giang|bà rịa|vũng tàu|lâm đồng|đà lạt|đà nẵng|cần thơ|nha trang|hội an|hạ long|tam đảo|ba vì
+phú quốc|cát bà|cửa lò|sầm sơn|sa đéc|châu đốc|mỹ tho|quy nhơn|phan thiết|phan rang|tuy hoà|buôn ma|ma thuột|lý sơn
+cầu giấy|đống đa|ba đình|hoàn kiếm|thanh xuân|hà đông|long biên|tây hồ|hoàng mai|gò vấp|tân bình|tân phú|thủ đức|bình thạnh|bạch mai
+hoà mi|hoà phát|trường hải|tân hiệp|hiệp phát|đức giang|hoà thuỷ
 """.strip().replace("\n", "|").split("|")
 
 # Names of people, which laws have few of: each family name goes with each given one.
@@ -65,7 +80,7 @@ thuỳ diễm trúc lan
 """.split()
 GIVEN_NAMES = """
 anh hương linh trang lan mai hoa hùng dũng tuấn minh nam sơn long thảo thuỷ hằng nga yến hà phương quỳnh chi my vy uyên
-nhung ngân hiền hạnh tâm thành hải phong khoa khang khôi duy đạt đức tiến toàn tú việt vinh quân quang phúc hiếu hoàng
+nhung ngân hiền hạnh tâm thành hải phong khoa khang khôi huy duy đạt đức tiến toàn tú việt vinh quân quang phúc hiếu hoàng
 kiên trung thịnh lộc tài nhi như oanh ngọc diệp đào cúc huệ liên loan vân tuyết giang đông bảo an bình cường đại kiệt
 nghĩa nhân phát trí tín trường vương
 """.split()

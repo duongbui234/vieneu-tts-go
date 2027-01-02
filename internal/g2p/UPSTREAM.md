@@ -40,7 +40,7 @@ is still different.
 | `punc.rs`: `soften_short_segments`, `apply_punc_norm` | `punc.go`: `softenShortFragments`, `PuncNorm` |
 | `core/dict.rs` | `seap.go` |
 | `g2p/mod.rs`: `phonemize`, `propagate_language` | `g2p.go`: `phonemes`, `chooseLanguages` |
-| `resolve_segment_phone`, `segment_oov`, `char_fallback` | `lookup`, `readUnknown`, `spell` |
+| `resolve_segment_phone`, `segment_oov`, `char_fallback` | `lookup`, `cutWord`, `spell` |
 
 A function that is not here has the same name in Go's spelling (`expand_symbols` is
 `expandSymbols`) or is part of the one that calls it. `pipeline.go` follows
@@ -108,11 +108,15 @@ is left out because NUMERIC_DASH_GROUPS, which comes first, takes all it could m
   for some of them. See `normalizeLine` in `chunker.go` of the root package.
 - A sentence of more than 2,000 characters is cut before it is normalized, so that what
   depends on words on both sides of a cut can differ. See `cutSentence` there.
-- `readUnknown` chooses otherwise among ways to cut a word that cost the same: see its
-  comment. Upstream takes the one with the most common English words.
+- An English word or a name that the dictionary lacks is looked up in CMUdict, cut only if
+  its parts make sense ("vin homes"), and guessed otherwise: see `names.go` and package
+  `pronounce`. Upstream cuts all such words.
+- `cutWord`, which does that for the rest, chooses otherwise among ways to cut a word that
+  cost the same: see its comment. Upstream takes the one with the most common English
+  words.
 - Two common English words make a text without accents English only if one of them is no
   Vietnamese syllable: "sang nay 7h30" is not. See `detectLanguage`.
-- `data/vi_brands.tsv` has two more brands, at its end.
+- `data/vi_brands.tsv` has some more brands, at its end.
 - The word lists are others. `en/top_words.rs`, `vi/vi_top_syllables.rs` and
   `vi/vi_bigrams.rs` are not used.
 

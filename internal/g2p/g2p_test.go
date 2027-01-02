@@ -350,28 +350,43 @@ func TestCues(t *testing.T) {
 	})
 }
 
-// TestUnknownWords has words that the dictionary lacks, and where G2P should cut them.
+// TestUnknownWords has words that the dictionary lacks. They are to be read like the
+// words or the syllables beside them, or with the sounds there.
 func TestUnknownWords(t *testing.T) {
 	check := func(t *testing.T, d *Dict) {
-		for _, row := range readTable(t, "unknown_words.tsv", "word", "parts") {
-			if _, known := d.lookup(row[0], english); known {
-				t.Errorf("the dictionary has %q", row[0])
+		for _, row := range readTable(t, "unknown_words.tsv", "word", "as", "reading") {
+			word, lang, want := row[0], map[string]language{"en": english, "vi": vietnamese}[row[1]], row[2]
+			if _, known := d.lookup(word, english); known {
+				t.Errorf("the dictionary has %q", word)
 			}
-			var want []string
-			for part := range strings.FieldsSeq(row[1]) {
-				phonemes, known := d.lookup(part, english)
-				if !known {
-					t.Errorf("the dictionary lacks %q", part)
+			if row[1] != "sounds" {
+				var parts []string
+				for part := range strings.FieldsSeq(row[2]) {
+					phonemes, known := d.lookup(part, lang)
+					if !known {
+						t.Errorf("the dictionary lacks %q", part)
+					}
+					parts = append(parts, phonemes)
 				}
-				want = append(want, phonemes)
+				want = strings.Join(parts, " ")
 			}
-			if got := d.readUnknown(row[0], english); got != strings.Join(want, " ") {
-				t.Errorf("%s: %q, want %q as %q", row[0], got, want, row[1])
+			if got := d.readUnknown(word, english); got != want {
+				t.Errorf("%s: %q, want %q as %q", word, got, want, row[2])
 			}
 		}
 	}
 	t.Run("mini", func(t *testing.T) { check(t, miniPipeline(t).dict) })
 	t.Run("real", func(t *testing.T) { check(t, openPipeline(t, realDictPath(t)).dict) })
+}
+
+// TestReadName has what is no name.
+func TestReadName(t *testing.T) {
+	d := miniPipeline(t).dict
+	for _, word := range []string{"", "'", "vlxx", "東京", "ab1", "xabcxyz", "abc'v", "a'b'c", "x's's", strings.Repeat("ka", 21)} {
+		if phonemes, ok := d.readName(word); ok {
+			t.Errorf("%q: %q", word, phonemes)
+		}
+	}
 }
 
 // TestPhonemes has texts that were not normalized.
@@ -409,7 +424,7 @@ func TestPhonemes(t *testing.T) {
 		{"Tôi/ok-go_và", "t̪ˈoj ˌoʊkˈeɪ ɣˈɔ _ vˌaː2"},
 		{"... ,, đi ,,, .. ! ? ;: !!", "., ɗˈi,.!?,!!"},
 		{"5 và ½ 你好 ²", "5 vˌaː2 你好"},
-		{"chunkr", "tʃˈʌŋk ˈɑːɹ"},
+		{"chunkr", "tʃˈʌŋkɚ"},
 		{"qwrtpsd", "kjˈuː dˈʌbəljˌuːˈɑːɹtˈiː pˈiːˈɛsdˈiː"},
 		{"zzz", "zˌiːzˌiːzˈiː"},
 		{"finetuning", "fˈaɪn tˈuːnɪŋ"},
@@ -433,9 +448,11 @@ func TestHalfKnownWord(t *testing.T) {
 		t.Fatal(err)
 	}
 	checkReadings(t, d.phonemes, [][2]string{
-		{"<en>ab ba</en>", "V E"},
+		{"<en>ab ba</en>", "ˈæb E"}, // "ab" is from our own dictionary
 		{"chà ab ba", "C V "},
-		{"chà abba", "C V E"},
+	})
+	checkReadings(t, func(s string) string { return d.cutWord(s, english) }, [][2]string{
+		{"abba", "V E"},
 		{"abcd", "V Sd"},
 		{"bcabx", "M x"},
 	})
@@ -461,13 +478,15 @@ func TestUntidyDictionary(t *testing.T) {
 		{"qq", ""},
 		{"qqqq đi", " đi"},
 		{"xw xw", "X X"},
-		{"qab chà", "Q b C"},
 		{"qqđ", "đ"},
 		{"zqw, chà", ", C"},
 		{"q b", " <en>B"},
 		{"<en>q b ab</en>", " b E"},
 		{"chà ab", "C V"},
 	})
+	if got := d.cutWord("qab", english); got != "Q b" {
+		t.Errorf("qab: %q", got)
+	}
 }
 
 func TestNewPipelineErrors(t *testing.T) {

@@ -2,6 +2,7 @@
 
 Date: 2026-12-31
 Status: Approved
+Changed since: sections 5.3 and 6.1 by [the design of 2027-01-02](2027-01-02-g2p-tot-hon-design.md). The G2P is to read better than `sea-g2p` `v0.13.1`, no longer exactly like it.
 
 ## 1. Intent & Sequencing
 
@@ -150,7 +151,7 @@ Text (+ voice name OR ref WAV)
   - Pure-Go `SEAP` v1/v2 binary dictionary reader (~100 lines, `os.ReadFile` — zero `cgo`) loading `sea_g2p.bin` (48-byte header, NUL-terminated string pool, sorted binary-search `merged` and `common` tables) for Vietnamese + English code-switching lookups (`propagate_language`, `segment_oov`).
   - Dedicated regex boundary/lookaround helper layer (`reutil.go`) compensating for Go `regexp` (RE2) limitations: explicit Unicode word-boundary checks matching Rust `regex` `\w` (`unicode.IsLetter(r) || unicode.IsMark(r) || unicode.IsDigit(r) || r == '_'`, NOT `unicode.IsNumber` which erroneously treats superscripts/fractions like `'²'` and `'½'` in `"50m²"` as word runes, and never ASCII-only `\b` on Vietnamese words like `"độ ẩm 80"`) and left-to-right scanning wrappers for `sea-g2p`'s `fancy_regex` lookahead/lookbehind patterns.
   - Text cleanup, Unicode NFC normalization, punctuation handling (`punc.rs`), inline emotion cues (`[cười]`, `[hắng giọng]`, etc. mapped to model emotion token IDs `8..15`).
-  - Vietnamese normalizers matching `v0.13.1`: numbers (`num2vi`, `num2en`, `numerical`), math (`math.rs`), dates & times (`datestime`), units (`units`), brands/abbreviations/currency/symbols (`misc`, `brands.tsv`), URLs/emails/technical tokens (`technical`), transliteration (`translit`), and word disambiguation using embedded `vi_bigrams` & `vi_top_syllables` tables.
+  - Vietnamese normalizers matching `v0.13.1`: numbers (`num2vi`, `num2en`, `numerical`), math (`math.rs`), dates & times (`datestime`), units (`units`), brands/abbreviations/currency/symbols (`misc`, `brands.tsv`), URLs/emails/technical tokens (`technical`), transliteration (`translit`), and word disambiguation using embedded `vi_bigrams` & `vi_top_syllables` tables (since 2027-01-02 from other sources than those of `sea-g2p`, see `NOTICE`).
   - Grapheme-to-phoneme conversion producing the exact phoneme string expected by `tokenizer.json` (419-token vocab).
 - Pure-Go JSON tokenizer reader parsing `tokenizer.json` embedded inside the GGUF.
 
@@ -210,7 +211,7 @@ Text (+ voice name OR ref WAV)
 
 During development, the existing `.scratch/vieneu-app/engine/` (`audio.cpp` + `libsea_g2p`) and `VieNeu-TTS-Rust` / Python reference outputs act strictly as **external offline test oracles** (never imported or required by `vieneu-tts-go` builds):
 
-1. **G2P parity test:** automated differential test porting the Vietnamese test corpus from upstream `pnnbao97/sea-g2p` `v0.13.1` (`tests/python/test_normalize.py`, `test_phonemize.py`, `test_punc_norm.py`, `test_math.py`, `test_bilingual_phonemize.py`, `test_vi_*.py`, `tests/vi_*.rs` + real Vietnamese novel excerpts — hundreds of cases covering Unicode word boundaries like `"độ ẩm 80"`, lookarounds, `"Đi đâu thế?"`, numbers, math, dates, units, brands, technical tokens, emotion tags, and En–Vi code-switching) against `libsea_g2p_rs.so` `v0.13.1`, requiring exact phoneme parity.
+1. **G2P parity test:** automated differential test porting the Vietnamese test corpus from upstream `pnnbao97/sea-g2p` `v0.13.1` (`tests/python/test_normalize.py`, `test_phonemize.py`, `test_punc_norm.py`, `test_math.py`, `test_bilingual_phonemize.py`, `test_vi_*.py`, `tests/vi_*.rs` + real Vietnamese novel excerpts — hundreds of cases covering Unicode word boundaries like `"độ ẩm 80"`, lookarounds, `"Đi đâu thế?"`, numbers, math, dates, units, brands, technical tokens, emotion tags, and En–Vi code-switching) against `libsea_g2p_rs.so` `v0.13.1`, requiring exact phoneme parity, except for the texts in `internal/g2p/testdata/improvements.tsv`, which are read otherwise on purpose.
 2. **Kernel & zero-alloc tests:** unit tests checking `simd/archsimd` vs scalar parity (`maxAbs < 1e-5` / `cosine > 0.999999`), `testing.AllocsPerRun == 0` on hot GEMV/attention kernels, `GOEXPERIMENT=simd` without `GOAMD64=v3` falling back to scalar cleanly, and CI test execution across Linux x64, Linux ARM64, and macOS Apple Silicon (`.github/workflows/ci.yml`).
 3. **CAM++ parity test:** run pure-Go Kaldi fbank + CAM++ on sample WAVs and compare 192-dim output against reference embeddings (`cosine >= 0.9999`).
 4. **MOSS Encoder & Decoder parity tests:** verify pure-Go MOSS Decoder against reference audio from identical RVQ codes (`cosine >= 0.999`, streaming vs full-utterance continuity without boundary clicks), and verify MOSS Encoder round-trip codes + voice cloning audio similarity.

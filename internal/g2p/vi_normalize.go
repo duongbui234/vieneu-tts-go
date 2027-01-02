@@ -140,21 +140,22 @@ func foldCharacters(text string) string {
 var reLatinWord = lazy(`\b[a-zA-Z]{2,}\b`)
 
 // detectLanguage takes a text without accents for English if it has three words with
-// small letters, or two that are common English words.
+// small letters, or two that are common English words and not both Vietnamese syllables.
 func detectLanguage(text string) sentence {
 	s := sentence{vietnamese: strings.ContainsFunc(text, func(r rune) bool { return isNotASCII(r) && isAlphabetic(r) })}
 	if s.vietnamese {
 		return s
 	}
-	words, common := 0, 0
+	words, common, foreign := 0, 0, false
 	reLatinWord().each(text, func(c *captures) bool {
 		if word := c.text(0); strings.ContainsFunc(word, isASCIILower) {
 			words++
 			if englishWords().has(word) {
 				common++
+				foreign = foreign || !isPlainSyllable(word)
 			}
 		}
-		s.english = words >= 3 || common >= 2
+		s.english = words >= 3 || common >= 2 && foreign
 		return !s.english
 	})
 	return s

@@ -29,17 +29,11 @@ nguồn gốc lúc dùng, không nằm trong repo.
 3. sea-g2p (Apache License 2.0)
    https://github.com/pnnbao97/sea-g2p
    Chuẩn hoá văn bản, chuyển chữ thành âm và từ điển sea_g2p.bin. internal/g2p
-   là bản viết lại bằng Go theo mã gốc v0.13.1. Các danh sách từ trong
-   internal/g2p/data lấy từ mã gốc này. Theo ghi chú ở đầu file gốc:
-   - en_top_words.txt sinh từ google-10000-english; script của dự án gốc có
-     thêm một số từ và tên thương hiệu phổ biến ở Việt Nam.
-   - vi_top_syllables.txt sinh từ bảng tần suất vi_50k.
-   - vi_bigrams.txt sinh từ Viet74K.
-   - vi_brands.tsv là bảng của dự án này.
-   Chưa xác nhận được điều khoản của vi_50k, Viet74K và google-10000-english có
-   cho phép dùng như vậy hay không.
-   Trong internal/g2p/testdata có các câu lấy từ test của dự án này và 3.446 từ
-   trích từ từ điển, chỉ dùng để test.
+   là bản viết lại bằng Go theo mã gốc v0.13.1. Bảng cách đọc
+   thương hiệu internal/g2p/data/vi_brands.tsv lấy từ mã gốc này, thêm hai dòng
+   cuối; 33 từ trong en_top_words.txt cũng là từ dự án này thêm vào danh sách của
+   họ. Trong internal/g2p/testdata có các câu lấy từ test của dự án này và khoảng
+   4.000 từ trích từ từ điển, chỉ dùng để test.
 
 4. 3D-Speaker, CAM++ (Apache License 2.0)
    https://github.com/modelscope/3D-Speaker
@@ -62,3 +56,41 @@ nguồn gốc lúc dùng, không nằm trong repo.
    https://github.com/unicode-rs/unicode-normalization
    Các bảng ghép dấu trong internal/g2p/nfc_tables.go được sinh từ dữ liệu này,
    theo bản có trong crate.
+
+7. English Speller Database (ESDB, tên cũ là SCOWL), commit 92f7c7b
+   https://github.com/en-wl/wordlist
+   internal/g2p/data/en_top_words.txt là danh sách từ tạo ra từ dữ liệu này, cỡ
+   35, chính tả Mỹ và Anh, cộng thêm các từ viết tay trong
+   internal/g2p/testdata/wordlists.py. Thông báo bản quyền của dự án gốc:
+
+    Copyright 2000-2026 by Kevin Atkinson
+
+    Permission to use, copy, modify, distribute, and sell any part of the English
+    Speller Database (ESDB, previously known as SCOWLv2), or word lists
+    created from it, is hereby granted without fee, provided that the above
+    copyright notice appears in all copies and that both the above copyright
+    notice and this notice appear in supporting documentation.  Kevin Atkinson
+    makes no representations about the suitability of this database for any
+    purpose.  It is provided "as is" without express or implied warranty.
+
+    ESDB is derived from many sources, most of which are in the Public Domain.
+    Data from the Corpus of Contemporary American English (COCA) was also used.
+
+    All data from COCA comes from 3-gram data that is not freely available;
+    however, the usage is within the rights given by the NDA that was signed when
+    purchasing the data.  Data from COCA is also used in such a way that a
+    separate COCA license is not required as long as this notice is preserved.
+    More information on COCA is available at https://www.english-corpora.org/.
+
+    The primary source of words for ESDB comes from 12dicts and ENABLE2K.  Both
+    are in the Public Domain, but Alan Beale <biljir@pobox.com> deserves special
+    credit as he is the author of 12dicts and a major contributor to ENABLE2K.  In
+    addition, he gave me an incredible amount of feedback and created a number of
+    special lists in order to help improve the overall quality of ESDB.
+
+8. Văn bản luật Việt Nam, qua bộ dữ liệu UTS_VLC (MIT), bản decbf8d
+   https://huggingface.co/datasets/undertheseanlp/UTS_VLC
+   internal/g2p/data/vi_top_syllables.txt và vi_bigrams.txt là các âm tiết và cặp
+   âm tiết hay gặp, đếm từ 306 văn bản luật trong bộ này, cộng các cặp âm tiết và
+   tên người viết tay trong wordlists.py. Không chép câu nào. Văn bản quy phạm pháp luật không
+   thuộc đối tượng được bảo hộ quyền tác giả theo Điều 15 Luật Sở hữu trí tuệ.

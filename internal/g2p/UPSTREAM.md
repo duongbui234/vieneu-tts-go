@@ -108,19 +108,29 @@ is left out because NUMERIC_DASH_GROUPS, which comes first, takes all it could m
   for some of them. See `normalizeLine` in `chunker.go` of the root package.
 - A sentence of more than 2,000 characters is cut before it is normalized, so that what
   depends on words on both sides of a cut can differ. See `cutSentence` there.
+- `readUnknown` chooses otherwise among ways to cut a word that cost the same: see its
+  comment. Upstream takes the one with the most common English words.
+- Two common English words make a text without accents English only if one of them is no
+  Vietnamese syllable: "sang nay 7h30" is not. See `detectLanguage`.
+- `data/vi_brands.tsv` has two more brands, at its end.
+- The word lists are others. `en/top_words.rs`, `vi/vi_top_syllables.rs` and
+  `vi/vi_bigrams.rs` are not used.
+
+`testdata/improvements.tsv` has the texts of the corpus that are read otherwise because of
+that.
 
 ## Tables and word lists
 
-`testdata/tables.py` writes `data/` from the source of sea-g2p. It also writes a checksum
-of each table to `testdata/tables.tsv`, with which `TestTables` compares `vi_tables.go` and
-the lists in other files. Those are edited by hand; they were written out of the source
-once. After a change the test names the tables to edit. Where the source gives a key
+`testdata/tables.py` writes `data/vi_brands.tsv` from the source of sea-g2p, with a few
+brands added. It also writes a checksum of each table to `testdata/tables.tsv`, with which
+`TestTables` compares `vi_tables.go` and the tables in other files. Those are edited by
+hand; they were written out of the source once. After a change the test names the tables to edit. Where the source gives a key
 twice, the last reading counts.
 
 - Terms of two words are left out of `dateKeywords` and `mathKeywords`, as they never
   equal one word of the text.
-- `data/vi_bigrams.txt` has the second syllables of each first one on a line.
-- The sources of the lists are in the comment in `vi_technical.go`.
+- `testdata/wordlists.py` writes the word lists and names their sources. `data/vi_bigrams.txt`
+  has the second syllables of each first one on a line.
 
 What the source has as code and not as a table is not in `tables.tsv`: the signs and
 functions of `math.rs`, the separators of `technical.rs` and the units of `num2en.rs`.

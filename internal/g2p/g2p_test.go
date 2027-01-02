@@ -350,6 +350,30 @@ func TestCues(t *testing.T) {
 	})
 }
 
+// TestUnknownWords has words that the dictionary lacks, and where G2P should cut them.
+func TestUnknownWords(t *testing.T) {
+	check := func(t *testing.T, d *Dict) {
+		for _, row := range readTable(t, "unknown_words.tsv", "word", "parts") {
+			if _, known := d.lookup(row[0], english); known {
+				t.Errorf("the dictionary has %q", row[0])
+			}
+			var want []string
+			for part := range strings.FieldsSeq(row[1]) {
+				phonemes, known := d.lookup(part, english)
+				if !known {
+					t.Errorf("the dictionary lacks %q", part)
+				}
+				want = append(want, phonemes)
+			}
+			if got := d.readUnknown(row[0], english); got != strings.Join(want, " ") {
+				t.Errorf("%s: %q, want %q as %q", row[0], got, want, row[1])
+			}
+		}
+	}
+	t.Run("mini", func(t *testing.T) { check(t, miniPipeline(t).dict) })
+	t.Run("real", func(t *testing.T) { check(t, openPipeline(t, realDictPath(t)).dict) })
+}
+
 // TestPhonemes has texts that were not normalized.
 func TestPhonemes(t *testing.T) {
 	checkReadings(t, miniPipeline(t).dict.phonemes, [][2]string{
@@ -385,9 +409,8 @@ func TestPhonemes(t *testing.T) {
 		{"Tôi/ok-go_và", "t̪ˈoj ˌoʊkˈeɪ ɣˈɔ _ vˌaː2"},
 		{"... ,, đi ,,, .. ! ? ;: !!", "., ɗˈi,.!?,!!"},
 		{"5 và ½ 你好 ²", "5 vˌaː2 你好"},
-		{"vietinbank", "vˈi ˈɛtɪn bˈæŋk"},
 		{"chunkr", "tʃˈʌŋk ˈɑːɹ"},
-		{"qwrtpsd", "kjˈuːdˈʌbəljˌuːˈɑːɹ tˈiːpˈiː ˈɛsdˈiː"},
+		{"qwrtpsd", "kjˈuː dˈʌbəljˌuːˈɑːɹtˈiː pˈiːˈɛsdˈiː"},
 		{"zzz", "zˌiːzˌiːzˈiː"},
 		{"finetuning", "fˈaɪn tˈuːnɪŋ"},
 		{"xinchàobạn", "sˈin tʃˈaː2w bˈaː6n"},
@@ -511,18 +534,24 @@ func TestPathologicalTextInputs(t *testing.T) {
 func TestPhonemizeConcurrently(t *testing.T) {
 	p := miniPipeline(t)
 	cases := readCorpus(t)["own"]
+	var got [8][200]string
 	var wg sync.WaitGroup
-	for i := range 8 {
+	for i := range got {
 		wg.Go(func() {
-			for n := range 200 {
-				c := cases[(i*53+n)%len(cases)]
-				if got := p.Phonemize(c[0]); got != c[2] {
-					t.Errorf("%q: %q, want %q", c[0], got, c[2])
-				}
+			for n := range got[i] {
+				got[i][n] = p.Phonemize(cases[(i*53+n)%len(cases)][0])
 			}
 		})
 	}
 	wg.Wait()
+	for i := range got {
+		for n, got := range got[i] {
+			text := cases[(i*53+n)%len(cases)][0]
+			if want := p.Phonemize(text); got != want {
+				t.Errorf("%q: %q, want %q", text, got, want)
+			}
+		}
+	}
 }
 
 func FuzzPhonemize(f *testing.F) {

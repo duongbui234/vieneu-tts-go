@@ -17,7 +17,9 @@ the real dictionary of 63 MB.
 | `parity.py` | writes the JSON file, `score/sea.tsv` and the dictionary |
 | `improvements.tsv` | what this package reads unlike v0.13.1 on purpose, and why |
 | `tables.tsv` | the size and checksum of each table in the source of sea-g2p |
-| `tables.py` | writes it, and the word lists in `../data` |
+| `tables.py` | writes it, and the brands in `../data` |
+| `wordlists.py` | writes the three word lists in `../data`, which are not those of sea-g2p |
+| `unknown_words.tsv` | words that the dictionary lacks, and where G2P should cut them |
 | `nfc_golden.tsv` | random strings and their NFC by `unicode-normalization` 0.1.25, as code points |
 
 `regex_golden.tsv` has every pattern of `src/lang/vi/*.rs`, `src/core/markdown.rs`,

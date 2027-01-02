@@ -91,10 +91,10 @@ var fileSuffixes = setOf(`
 	html css sql db iso apk
 `)
 
-// The word lists of sea-g2p. Its scripts made them from the sources that the heads of
-// its files name: common English words (google-10000-english, and some brands that
-// this lacks), common syllables without accents (vi_50k, a frequency list), and pairs
-// of syllables that make a word, by the first one (Viet74K).
+// Common English words, common syllables without accents, and pairs of syllables that
+// often follow each other, by the first one. sea-g2p has other lists for that, from
+// sources that do not allow every use; testdata/wordlists.py makes these. NOTICE has the
+// terms of their sources.
 var (
 	//go:embed data/en_top_words.txt
 	englishWordList string

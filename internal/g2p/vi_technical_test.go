@@ -1,6 +1,9 @@
 package g2p
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestReadTechnicalInVietnamese(t *testing.T) {
 	checkReadings(t, sentence{vietnamese: true}.readTechnical, [][2]string{
@@ -10,7 +13,8 @@ func TestReadTechnicalInVietnamese(t *testing.T) {
 		{`C:\Users\thongbao.txt`, "xê hai chấm gạch chéo users gạch chéo thong bao chấm tê ích tê"},
 		{"/usr/bin/main.py", "gạch chéo usr gạch chéo bin gạch chéo main chấm phê y"},
 		{"file.tar.gz, a.jpg.zip", "file chấm tar chấm gờ dét, a chấm giây phê gờ chấm zip"},
-		{"TTS.v2.ABCDE", "tê tê ét chấm vê hai chấm abc de"},
+		// The word list of sea-g2p has "abcde", and "aaa".
+		{"TTS.v2.ABCDE", "tê tê ét chấm vê hai chấm a bê xê đê e"},
 		{"192.168.1.1", "192.168.1.1"},
 		{"x.y.com@a.b", "ích chấm y chấm com@a.b"},
 		{"a.b.%5", "a.b.%5"},
@@ -19,9 +23,26 @@ func TestReadTechnicalInVietnamese(t *testing.T) {
 		{"xnhoc.com", "ích nờ hát oc chấm com"},
 		{"smarthome.io", "smarthome chấm i ô"},
 		{"a.b.kykyky", "a chấm bê chấm ky ky ky"},
-		{"AAAAAAA.b.c", "a aaa aaa chấm bê chấm xê"},
+		{"AAAAAAA.b.c", "a a a a a a a chấm bê chấm xê"},
 		{"..a.b.#com", "..a.b.#com"},
 	})
+}
+
+// TestAddresses has words of web addresses and how they should be split.
+func TestAddresses(t *testing.T) {
+	d := miniPipeline(t).dict
+	for _, want := range []string{
+		"toyota long bien", "dell hai phong", "intel my dinh", "backup server ha noi", "hoc hitachi",
+		"cong an", "hoc tieng anh", "nguyen xuan huong", "phan huong", "kim anh", "hon da nang",
+	} {
+		var got []string
+		for _, p := range d.splitSyllables(strings.ReplaceAll(want, " ", "")) {
+			got = append(got, p.text)
+		}
+		if strings.Join(got, " ") != want {
+			t.Errorf("%q, want %q", got, want)
+		}
+	}
 }
 
 func TestReadTechnicalInEnglish(t *testing.T) {

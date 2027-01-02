@@ -245,17 +245,35 @@ const vowels = "aeiouyàáảãạăằắẳẵặâầấẩẫậèéẻẽ�
 // spelled. A word of the dictionary costs 1.
 const spellingCost = 4
 
+// A cut is a way to cut the start of an unknown word: the last part, and how good it is
+// all in all.
+type cut struct {
+	from     int // where the last part starts; the best way to there comes before it
+	cost     int
+	strange  bool   // not every part is a common English word
+	vowels   int    // parts that start with a vowel
+	phonemes string // of the last part
+}
+
+func (c *cut) isBetter(other *cut) bool {
+	switch {
+	case c.cost != other.cost:
+		return c.cost < other.cost
+	case c.strange != other.strange:
+		return other.strange
+	}
+	return c.vowels < other.vowels
+}
+
 // readUnknown cuts a word in lower case that the dictionary does not have into words
 // that it has, as few as it can: "xinchàobạn" is "xin chào bạn". Up to three letters in
 // a row can be spelled, at a high price: "chunkr" is "chunk" and "r". Among equal
-// ways it takes the one with the most common English words ("fine tune", not "fin
-// etune"), then the one with the longest last part ("vin homes", not "vinho mes").
+// ways it takes one with only common English words ("more home", not "mo rehome"), or
+// else the one that starts the fewest parts with a vowel, as syllables like to start with
+// a consonant ("du lux", not "dul ux"), and then the one with the longest last part ("vin
+// homes", not "vinho mes"). It keeps only the best way to each letter, so that what comes
+// after that can not change it any more.
 func (d *Dict) readUnknown(word string, lang language) string {
-	type way struct {
-		from         int // where the last part starts; the best way to there comes before it
-		cost, common int
-		phonemes     string // of the last part
-	}
 	ends := make([]int, 1, len(word)+1) // where each letter ends, after 0
 	for i := range word {
 		if i > 0 {
@@ -263,8 +281,8 @@ func (d *Dict) readUnknown(word string, lang language) string {
 		}
 	}
 	ends = append(ends, len(word))
-	best := make([]*way, len(ends)) // to read the first letters
-	best[0] = &way{}
+	best := make([]*cut, len(ends)) // to read the first letters
+	best[0] = &cut{}
 	for i, base := range best[:len(best)-1] {
 		if base == nil {
 			continue
@@ -275,13 +293,17 @@ func (d *Dict) readUnknown(word string, lang language) string {
 			if letters > 3 && !d.startsWord(part) {
 				break // nor is any longer part a word
 			}
+			first, _ := nextRune(part, 0)
 			last, _ := lastRune(part, len(part))
 			if strings.ContainsRune(vowels, last) {
 				hasVowel = true
 			} else if isAlphabetic(last) {
 				hasConsonant = true
 			}
-			next := way{from: i, cost: base.cost + 1, common: base.common}
+			next := cut{from: i, cost: base.cost + 1, strange: base.strange || !englishWords().has(part), vowels: base.vowels}
+			if strings.ContainsRune(vowels, first) {
+				next.vowels++
+			}
 			ok := false
 			if hasVowel && hasConsonant {
 				if next.phonemes, ok = d.lookup(part, lang); ok && isSpelledOut(next.phonemes, letters) {
@@ -297,11 +319,8 @@ func (d *Dict) readUnknown(word string, lang language) string {
 				}
 				next.cost = base.cost + spellingCost + letters
 			}
-			if englishWords().has(part) {
-				next.common++
-			}
 			// The later i is, the shorter is the last part.
-			if old := best[j]; old == nil || next.cost < old.cost || next.cost == old.cost && next.common > old.common {
+			if best[j] == nil || next.isBetter(best[j]) {
 				best[j] = &next
 			}
 		}

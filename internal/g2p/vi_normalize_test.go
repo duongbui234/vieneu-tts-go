@@ -18,7 +18,7 @@ import (
 
 // checkReadings compares read(a) with b for all pairs of a and b. The readings in the
 // tests of this package are those of sea-g2p v0.13.1, most of them for texts of its
-// own tests.
+// own tests, unless a comment says otherwise.
 func checkReadings(t *testing.T, read func(string) string, pairs [][2]string) {
 	t.Helper()
 	for _, p := range pairs {
@@ -111,7 +111,8 @@ func TestNormalize(t *testing.T) {
 		{"0900 000 000, 090-000-0000, 1-2-3, 19000000", "không chín không không, không không không, không không không, không chín không, không không không, không không không không, một đến hai ba, một chín không không không không không không"},
 		{"012 345 678", "không một hai, ba bốn năm, sáu bảy tám"},
 		{"10^3, 10^-3", "mười mũ ba, mười mũ trừ ba"},
-		{"5 − 3, -2,5 kg, -$5, -5 kg", "five trừ three, minus two, five kilograms, five dollars, five kilograms"},
+		// The word list of sea-g2p has "kg", so that it takes this for English.
+		{"5 − 3, -2,5 kg, -$5, -5 kg", "năm trừ ba, âm hai phẩy năm ki lô gam, âm năm <en>u s d</en>, âm năm ki lô gam"},
 		{"5-1000, 700-900, 5 -3", "tháng năm một nghìn, bảy trăm đến chín trăm, năm âm ba"},
 		{"số,0900 000 000 và (+84 28) 0012 3456 và 030-000-0000", "số, không chín không không, không không không, không không không và cộng tám bốn, hai tám, không không một hai, ba bốn năm sáu và không ba không, không không không, không không không không"},
 		{"tài khoản –12345678, 5‐6, 7⟨8⟩, 90℉, café n\u0303", "tài khoản âm một hai ba bốn năm sáu bảy tám, năm đến sáu, bảy, tám, chín mươi độ ép, café nờ"},
@@ -336,6 +337,11 @@ func TestDetectLanguage(t *testing.T) {
 		{"Arsenal Chelsea", false, false},
 		{"three small zzz", false, true},
 		{"free page", false, true},
+		// "hen", "sang" and "qua" are English words, too.
+		{"hen gap 20/11", false, false},
+		{"sang nay 7h30", false, false},
+		{"tot qua 10/10", false, false},
+		{"sang page", false, true},
 		{"Free Page", false, false},
 		{"50km 3 x 4", false, false},
 		{"5 €", false, false},
@@ -346,12 +352,12 @@ func TestDetectLanguage(t *testing.T) {
 	}
 }
 
-// TestMailInAddress pins what sea-g2p does, which is hardly meant: it reads the name
-// of the mask for the mail out loud. See protect.
+// TestMailInAddress pins a fault that is from sea-g2p: the name of the mask for the mail
+// is read out loud. See protect.
 func TestMailInAddress(t *testing.T) {
 	checkReadings(t, func(s string) string { return normalize(s, nil, false) }, [][2]string{
 		{"https://vidu.vn/dat-lai?email=vidu@vidu.vn", "https colon slash slash vidu dot <en>v n</en> slash dat dash lai question mark email equals maskaaaamask"},
-		{"Xem https://vidu.vn/dat-lai?email=vidu@vidu.vn nhé", "xem hát tê tê phê ét hai chấm gạch chéo gạch chéo vi du chấm vê nờ gạch chéo dat gạch nối lai hỏi chấm email bằng mask aaa am ask nhé"},
+		{"Xem https://vidu.vn/dat-lai?email=vidu@vidu.vn nhé", "xem hát tê tê phê ét hai chấm gạch chéo gạch chéo vi du chấm vê nờ gạch chéo dat gạch nối lai hỏi chấm email bằng mas ka a a am ask nhé"},
 	})
 }
 
@@ -498,8 +504,8 @@ func TestSyllableScore(t *testing.T) {
 	}
 }
 
-// TestTables compares every table and word list with the one in the source of sea-g2p,
-// by the checksums that testdata/tables.py took there.
+// TestTables compares every table with the one in the source of sea-g2p, by the checksums
+// that testdata/tables.py took there. The word lists are our own.
 func TestTables(t *testing.T) {
 	words := func(words wordSetOf) map[string]string {
 		entries := map[string]string{}
@@ -514,12 +520,6 @@ func TestTables(t *testing.T) {
 			entries[string(sign)] = reading
 		}
 		return entries
-	}
-	pairs := map[string]string{}
-	for first, seconds := range syllablePairs() {
-		for _, second := range strings.Fields(seconds) {
-			pairs[first+" "+second] = ""
-		}
 	}
 	tables := map[string]map[string]string{
 		"letterNames":        letterNames,
@@ -553,9 +553,6 @@ func TestTables(t *testing.T) {
 		"differentials":      words(differentials),
 		"notTeams":           words(notTeams),
 		"plainLetters":       signs(plainLetters),
-		"englishWords":       words(englishWords()),
-		"topSyllables":       words(topSyllables()),
-		"syllablePairs":      pairs,
 		"brands":             brands(),
 	}
 	for _, start := range syllableStarts {
@@ -590,6 +587,40 @@ func TestTables(t *testing.T) {
 	}
 	if n != len(tables) {
 		t.Errorf("%d checksums for %d tables", n, len(tables))
+	}
+}
+
+// TestWordLists checks that the lists are those that testdata/wordlists.py wrote, and
+// their form.
+func TestWordLists(t *testing.T) {
+	isWord := func(s string) bool { return len(s) > 1 && all(s, isASCIILower) }
+	isSyllable := func(s string) bool { return isWord(s) && isPlainSyllable(s) }
+	for name, c := range map[string]struct {
+		list, sum string
+		belongs   func(string) bool
+	}{
+		"en_top_words.txt":     {englishWordList, "2c90b01c2474ef572512fecea46bf932c281c62ebcb7779a609e7df48d221952", isWord},
+		"vi_top_syllables.txt": {topSyllableList, "0f3a0ac43db2976fe51d07683e436ec8604bdefc4544c6ae5c51382b98253cb7", isSyllable},
+		"vi_bigrams.txt":       {syllablePairList, "aedcaa58c47f45ade49ccb0e0e938c997f4f8616922bf68e677869455edf4c72", nil},
+	} {
+		if sum := sha256.Sum256([]byte(c.list)); hex.EncodeToString(sum[:]) != c.sum {
+			t.Errorf("%s has another checksum: %x", name, sum)
+		}
+		if c.belongs == nil {
+			continue
+		}
+		words := strings.Split(strings.TrimSuffix(c.list, "\n"), "\n")
+		for i, w := range words {
+			if !c.belongs(w) || i > 0 && words[i-1] >= w {
+				t.Fatalf("%s: line %d: %q", name, i+1, w)
+			}
+		}
+	}
+	for first, seconds := range syllablePairs() {
+		words := strings.Fields(seconds)
+		if !isPlainSyllable(first) || !slices.IsSorted(words) || slices.ContainsFunc(words, func(w string) bool { return !isPlainSyllable(w) }) {
+			t.Errorf("vi_bigrams.txt: %q: %q", first, seconds)
+		}
 	}
 }
 

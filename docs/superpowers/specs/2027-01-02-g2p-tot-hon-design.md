@@ -132,8 +132,8 @@ Bây giờ có 3.127 ca phải giống hệt 0.13.1. Luật mới:
 
 | Dữ liệu | Nguồn | Giấy phép |
 |---|---|---|
-| Từ tiếng Anh thường gặp | ESDB (SCOWL) và 149 từ tự viết | kiểu MIT |
-| Âm tiết, cặp âm tiết tiếng Việt | 306 văn bản luật, 100 cặp tự viết | văn bản luật không thuộc phạm vi bảo hộ; UTS_VLC ghi MIT |
+| Từ tiếng Anh thường gặp | ESDB (SCOWL), 33 từ của sea-g2p và các từ tự viết | kiểu MIT |
+| Âm tiết, cặp âm tiết tiếng Việt | 306 văn bản luật, các cặp âm tiết và tên người tự viết | văn bản luật không thuộc phạm vi bảo hộ; UTS_VLC ghi MIT |
 | Cách đọc tiếng Anh | CMUdict, commit `7479086` | kiểu BSD |
 | Chữ giống nhau | Unicode `confusables.txt` | giấy phép Unicode |
 | Bảng viết tắt, tên, thương hiệu | tự viết, soát bằng cụm "tên đầy đủ (VIẾT TẮT)" đếm trên FineWeb-2 | của dự án; ghi tên FineWeb-2 (ODC-By) |

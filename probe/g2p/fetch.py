@@ -11,7 +11,7 @@ SETS = [
     # name, dataset, config, split, rows to take, column, longest text kept of a row
     ("web", "HuggingFaceFW/fineweb-2", "vie_Latn", "train", 3000, "text", 6000),
 ]
-random.seed(20270105)
+random.seed(20270106)
 END = 0  # when to stop asking
 
 
